@@ -3,7 +3,7 @@ let csrf;
 async function request(options) {
   const response = await fetch('api.php', {
     cache: 'no-store',
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(25000),
     ...options,
   });
   const body = await response.json();
