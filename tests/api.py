@@ -54,7 +54,8 @@ print("Input validation, concurrent admission, session boundaries, resumption, e
 
 assert host.call("create",name="...")["error"]=="name"
 assert host.call("create",name="‌")["error"]=="name"
-assert host.call("create",name="Room",capacity=5)["error"]=="invalid"
+assert host.call("create",name="Room",capacity=5)["error"]=="pro"
+assert host.call("create",name="Room",capacity=7)["error"]=="invalid"
 info=host.call("create",name="Host",capacity=4,protocol=2)
 control=dict(member=info["member"],epoch=1)
 link=info["code"]
