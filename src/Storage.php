@@ -17,8 +17,15 @@ final class Storage
         ]);
         $this->db->exec('PRAGMA busy_timeout=1800');
         $this->db->exec('PRAGMA foreign_keys=ON');
-        if (!$this->run('PRAGMA user_version')->fetchColumn()) {
-            $this->transaction(fn() => $this->db->exec(file_get_contents(dirname(__DIR__) . '/migrations/001.sql')));
+        if ((int)$this->run('PRAGMA user_version')->fetchColumn() < 2) {
+            $this->transaction(function () {
+                // Another worker may have finished the migration while this one waited.
+                $version = (int)$this->run('PRAGMA user_version')->fetchColumn();
+                for ($number = $version + 1; $number <= 2; ++$number) {
+                    $path = dirname(__DIR__) . sprintf('/migrations/%03d.sql', $number);
+                    $this->db->exec(file_get_contents($path));
+                }
+            });
         }
     }
 
@@ -29,9 +36,9 @@ final class Storage
         return $stmt;
     }
 
-    public function transaction(callable $work): mixed
+    public function transaction(callable $work, bool $readOnly = false): mixed
     {
-        $this->db->exec('BEGIN IMMEDIATE');
+        $this->db->exec($readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE');
         try {
             $result = $work();
             $this->db->exec('COMMIT');

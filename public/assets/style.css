@@ -821,7 +821,7 @@ dialog::backdrop {
     padding-inline: 24px;
   }
 }
-@media (max-height: 810px) and (min-width: 601px) {
+@media (max-height: 875px) and (min-width: 601px) {
   .top {
     padding-block: 19px;
   }
@@ -1060,5 +1060,423 @@ dialog::backdrop {
     background: linear-gradient(155deg, #15274491, #121c37ab 50%, #15204499);
     backdrop-filter: blur(18px) saturate(120%);
     -webkit-backdrop-filter: blur(18px) saturate(120%);
+  }
+}
+/* Room size and multi-participant controls */
+#capacity,
+.choices,
+.room-meta,
+.room-meta > span,
+.tools,
+.chat-bar,
+.share-actions,
+#capacity > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#capacity {
+  margin: 14px 0 0;
+  justify-content: space-between;
+  color: #d5def1;
+  font-weight: 500;
+  font-size: 13px;
+}
+#capacity svg,
+.room-meta svg {
+  width: 17px;
+  height: 17px;
+}
+.choices {
+  gap: 3px;
+  padding: 3px;
+  background: #06132e66;
+  border: 1px solid #a6cfff20;
+  border-radius: 14px;
+}
+.choices button {
+  border-radius: 11px;
+  padding: 6px 14px;
+  min-height: 34px;
+  color: var(--quiet);
+  font-size: 13px;
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s;
+}
+.choices [aria-pressed='true'] {
+  background: #60e7f21a;
+  box-shadow:
+    inset 0 0 0 1px #8adff24a,
+    var(--inset);
+  color: #8effef;
+}
+.beta {
+  font-size: 12px;
+  color: #b1cbeb;
+  text-align: right;
+  margin-top: 5px;
+}
+.tools {
+  gap: 10px;
+}
+.room-meta {
+  margin-top: 18px;
+  gap: 16px;
+  color: #baccdf;
+  font-size: 13px;
+  padding-top: 13px;
+  border-top: 1px solid #b0cee321;
+}
+.room-meta > span {
+  gap: 6px;
+}
+.room-meta > span:last-child {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.room-meta .warning,
+#lockState {
+  color: #ffdc94;
+}
+#room .seats {
+  margin: 16px 0 20px;
+}
+.seats.solo,
+.seats.three {
+  grid-template-columns: 1fr;
+}
+#room .seats.group:not(.three) .seat {
+  min-height: 161px;
+  padding: 20px 12px 13px;
+}
+#room .seats.group .avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 25px;
+  margin-bottom: 14px;
+}
+#room .seat:nth-child(3) .avatar {
+  background:
+    radial-gradient(ellipse 40% 18% at 49% 8%, #f3feff9c, transparent),
+    linear-gradient(140deg, #ffd899, #ff9bb8);
+}
+#room .seat:nth-child(4) .avatar {
+  background:
+    radial-gradient(ellipse 40% 18% at 49% 8%, #f3feff9c, transparent),
+    linear-gradient(140deg, #b2f5bd, #50eada);
+}
+#room .seat:nth-child(3):not(.empty) {
+  background: linear-gradient(145deg, #ffb88514, #ff9bc207);
+}
+#room .seat:nth-child(4):not(.empty) {
+  background: linear-gradient(145deg, #a6eaff03, #6efefa12);
+}
+.member-menu {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  color: #ccdaef;
+}
+.member-menu:hover {
+  background: #c6efff13;
+}
+#volume {
+  width: 100%;
+  margin: 8px 0;
+  accent-color: var(--mint);
+}
+#modalTitle {
+  overflow-wrap: anywhere;
+}
+#content code {
+  font-size: 14px;
+  line-height: 1.85;
+  word-break: break-all;
+}
+#content canvas {
+  width: 168px;
+  max-width: 100%;
+  height: auto;
+  justify-self: center;
+  border-radius: 15px;
+  image-rendering: pixelated;
+}
+#content canvas + p {
+  text-align: center;
+}
+#content {
+  grid-template-columns: minmax(0, 1fr);
+}
+#content .share-actions button {
+  flex: 1;
+}
+#retry {
+  margin: 12px auto 0;
+}
+#room .dock {
+  border-radius: 32px;
+  background: #040f254f;
+  border: 1px solid #ffffff1a;
+  padding: 6px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+#room .dock .icon {
+  width: 48px;
+  height: 48px;
+}
+.chat-bar {
+  justify-content: space-between;
+  padding: 0 3px;
+}
+.chat-bar .icon {
+  color: var(--quiet);
+}
+#chat {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 16px;
+}
+#messages {
+  margin-top: 4px;
+}
+#messages p {
+  min-width: 0;
+}
+@media (min-width: 601px) {
+  .seats.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .seats.three .seat {
+    min-height: 176px;
+  }
+}
+@media (min-width: 960px) {
+  #room.chatting {
+    width: min(976px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 318px;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 25px;
+  }
+  #room.chatting > :not(#chat) {
+    grid-column: 1;
+  }
+  #room.chatting #chat {
+    grid-column: 2;
+    grid-row: 1/7;
+    display: flex;
+    flex-direction: column;
+    min-height: 350px;
+    padding: 0 23px 0 0;
+    margin: 0;
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  #room.chatting #messages {
+    flex: 1 0 0;
+    max-height: none;
+    align-content: start;
+    scrollbar-width: thin;
+  }
+  #room.chatting .seats:not(.group) {
+    min-height: 226px;
+  }
+  #room.chatting .dock {
+    align-self: end;
+  }
+}
+@media (max-width: 600px) {
+  #room .seats.group .seat {
+    padding: 18px 6px 12px;
+    min-height: 150px;
+  }
+  #room .seats.group .avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+  #room .seats.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #room .seats.three > .seat:first-child {
+    grid-column: 1/-1;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .member-menu {
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+  }
+  #room h1 {
+    font-size: 20px;
+  }
+  #room .muted {
+    font-size: 12px;
+  }
+  .room-meta {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .room-meta > span {
+    gap: 4px;
+  }
+  .room-meta svg {
+    width: 14px;
+  }
+  .choices button {
+    padding-inline: 11px;
+    min-height: 36px;
+  }
+  #capacity {
+    font-size: 12px;
+  }
+  #room #invite {
+    padding: 0 12px;
+  }
+  .tools .soft {
+    font-size: 13px;
+  }
+  #messages {
+    max-height: 250px;
+  }
+  #room .dock {
+    padding: 5px;
+    gap: 9px;
+  }
+}
+@media (max-width: 372px) {
+  #capacity > span svg {
+    display: none;
+  }
+  #room .tools .soft {
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .room-meta {
+    gap: 7px;
+  }
+  .choices button {
+    padding-inline: 9px;
+  }
+  #room .dock .icon {
+    width: 44px;
+    height: 44px;
+  }
+  #room .seats.group .seat {
+    padding-inline: 4px;
+  }
+  #room .seats.group .avatar {
+    width: 46px;
+    height: 46px;
+  }
+}
+.room-meta > span:last-child {
+  margin-inline-start: 0;
+  margin-right: auto;
+}
+#room .seat .member-menu:focus-visible {
+  outline-offset: -5px;
+}
+#room .seat .member-menu {
+  z-index: 1;
+}
+#room .seats.three .seat strong {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  #room.chatting .seats {
+    margin: 12px 0 14px;
+    gap: 6px;
+  }
+  #room.chatting .seats .seat,
+  #room.chatting .seats.group .seat {
+    min-height: 64px;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 1px 9px;
+    padding: 10px 9px 10px 6px;
+    text-align: right;
+    justify-items: start;
+    border-radius: 17px;
+  }
+  #room.chatting .seat .avatar {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    grid-row: span 2;
+    font-size: 16px;
+  }
+  #room.chatting .avatar:after {
+    inset: -3px;
+  }
+  #room.chatting .seat strong {
+    width: 100%;
+    font-size: 13px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding-left: 4px;
+  }
+  #room.chatting .seat:has(.member-menu) strong {
+    padding-left: 24px;
+  }
+  #room.chatting .member-menu {
+    height: 34px;
+    width: 34px;
+    left: 0;
+    top: 0;
+  }
+  #room.chatting .member-menu svg {
+    width: 16px;
+  }
+  #room.chatting .seat small {
+    margin: 0;
+    font-size: 10px;
+    gap: 3px;
+  }
+  #room.chatting .seat small svg {
+    width: 13px;
+  }
+  #room.chatting .seat.empty {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+  }
+  #room.chatting .empty svg {
+    width: 20px;
+  }
+  #room.chatting .seat.talking .avatar {
+    box-shadow: 0 0 0 4px #38f0d93a;
+  }
+  #room.chatting #messages {
+    max-height: clamp(105px, calc(100svh - 645px), 230px);
+  }
+  #room.chatting .chat-bar .icon {
+    height: 36px;
+  }
+  #room.chatting #chat {
+    margin-top: 11px;
+    padding-top: 4px;
+  }
+}
+@media (max-width: 370px) {
+  #room.chatting .seat .avatar {
+    display: none;
+  }
+  #room.chatting .seats .seat,
+  #room.chatting .seats.group .seat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #room .room-head {
+    gap: 6px;
   }
 }

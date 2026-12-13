@@ -1,13 +1,13 @@
-import { $, notify } from './ui.js';
+import { $, notify } from './ui.js?v=2';
 
 let stream,
   context,
   serial = 0,
   deaf = false,
   desired = false;
-let remoteAudio = new Audio();
-remoteAudio.autoplay = true;
-remoteAudio.setAttribute('playsinline', '');
+const outputs = new Map();
+const levels = new Map();
+const pending = new Set();
 export const preferences = {
   deviceId: '',
   echoCancellation: true,
@@ -22,22 +22,45 @@ export function unlock() {
   if (!context && globalThis.AudioContext) context = new AudioContext();
   context?.resume().catch(() => {});
 }
-export function attachRemote(s) {
-  remoteAudio.srcObject = s;
-  if (s)
-    remoteAudio.play().catch(() => {
-      if (remoteAudio.srcObject === s) $('play').hidden = false;
-    });
-  else $('play').hidden = true;
+async function play(output) {
+  try {
+    await output.play();
+    pending.delete(output);
+  } catch {
+    if (output.srcObject) pending.add(output);
+  }
+  $('play').hidden = !pending.size;
+}
+export function attachRemote(id, stream) {
+  const previous = outputs.get(id);
+  if (previous) {
+    previous.pause();
+    previous.srcObject = null;
+    pending.delete(previous);
+    outputs.delete(id);
+  }
+  $('play').hidden = !pending.size;
+  if (!stream) return;
+  const output = new Audio();
+  output.setAttribute('playsinline', '');
+  output.muted = deaf;
+  output.volume = volume(id);
+  output.srcObject = stream;
+  outputs.set(id, output);
+  play(output);
+}
+export function volume(id, level) {
+  const output = outputs.get(id);
+  if (level !== undefined) {
+    levels.set(id, Math.min(1, Math.max(0, level)));
+    if (output) output.volume = levels.get(id);
+  }
+  return levels.get(id) ?? 1;
 }
 $('play').onclick = async () => {
-  try {
-    await remoteAudio.play();
-    $('play').hidden = true;
-    unlock();
-  } catch {
-    notify('پخش صدا در مرورگر مجاز نیست.');
-  }
+  unlock();
+  await Promise.all([...pending].map(play));
+  if (pending.size) notify('پخش صدا در مرورگر مجاز نیست.');
 };
 export function meter(source, seat) {
   if (!source || !context) return () => {};
@@ -104,15 +127,15 @@ export async function mic(on, changed, refresh = false) {
 }
 export function deafen(changed) {
   deaf = !deaf;
-  remoteAudio.muted = deaf;
+  for (const output of outputs.values()) output.muted = deaf;
   if (track()) track().enabled = !deaf;
   changed();
 }
 export function stop() {
   mic(false, () => {});
   deaf = false;
-  remoteAudio.muted = false;
-  attachRemote(null);
+  for (const id of outputs.keys()) attachRemote(id, null);
+  levels.clear();
   context?.close().catch(() => {});
   context = null;
 }
