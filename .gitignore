@@ -1,0 +1,9 @@
+/var/
+/config/local.php
+.env*
+*.log
+*.sqlite*
+*.db*
+.DS_Store
+__pycache__/
+node_modules/
