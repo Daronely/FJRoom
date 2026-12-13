@@ -1,35 +1,66 @@
-# FJRoom
+<p align="center"><img src="./docs/voice.svg" alt="FJRoom · An audio waveform in a glass sphere" width="100%" /></p>
 
-FJRoom is a Persian, right-to-left browser app for temporary voice rooms. Two people can join by link or code, talk and exchange text without installing an app or creating an account. This first release is an **experimental two-person pilot**.
+<p align="center" dir="ltr">
+  <strong>English</strong> &nbsp; · &nbsp;
+  <a href="./README.fa.md" dir="rtl">فارسی</a> &nbsp; · &nbsp;
+  <a href="./README.ru.md" dir="ltr">Русский</a> &nbsp; · &nbsp;
+  <a href="./README.zh-CN.md" dir="ltr">简体中文</a>
+</p>
 
-![FJRoom lobby with an animated audio emblem, room controls and a blue glass background](docs/lobby.png)
+<h2 align="center">One link. Two voices.</h2>
 
-## Try a call
+<p align="center">Open a temporary room and invite a friend to talk or type in the browser.<br />No account or installation required. The interface is in Persian, laid out right to left.</p>
 
-1. Choose a display name. Set a room password if needed. Microphone capture defaults to off.
-2. Create a room and choose the invite action. Share the link privately and communicate any password separately.
-3. Open the invitation on a second device or in a separate browser profile. Choose a different name and join.
-4. Turn on the microphone when ready. The headphones control silences both playback and transmission. The host can end the room for both people.
+<p align="center"><b>Experimental release</b> &nbsp; · &nbsp; 1 host + 1 guest &nbsp; · &nbsp; Up to 4 hours</p>
 
-A muted guest can listen and use chat. A guest who denies microphone permission can still join. Chat stays in the current page's memory. Reloading discards it. Rooms last up to four hours and close when the owner leaves explicitly or their presence lease expires.
+<a href="./docs/call.jpg"><img src="./docs/call.jpg" alt="The Persian lobby on desktop and a connected two-person call with text chat in a mobile viewport." width="100%" /></a>
+
+<p align="center"><a href="./docs/deployment.md">Deployment</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">Architecture &amp; privacy</a> &nbsp; · &nbsp; <a href="./docs/testing.md">Testing</a></p>
+
+## Your first call
+
+<ol>
+  <li>Enter a display name, add a password if you like, then choose <b dir="rtl">ساخت اتاق</b> (Create room). The microphone is off by default.</li>
+  <li>Choose <b dir="rtl">دعوت</b> (Invite). Send the link or code privately. Share the password separately.</li>
+  <li>Your guest opens the link or pastes the code under <b dir="rtl">ورود به اتاق</b> (Join room), enters a different name and joins. Testing alone? Use a separate browser profile for the guest.</li>
+  <li>Turn on the microphone to speak. You can still listen and type if you deny microphone access. The headphones button mutes both your mic and the other person’s voice.</li>
+</ol>
+
+Refreshing the page clears your local chat. The room closes for both people when the host leaves explicitly, when the server stops hearing from the host for 90 seconds, or when the four-hour limit is reached.
 
 ## Run locally
 
-Use a supported PHP 8.4 release with PDO SQLite, SQLite 3.24 or newer, mbstring and intl. The PHP process needs a writable private storage directory. No JavaScript build, package installation or persistent signaling process is required on the host.
+<p>Use a supported <b>PHP 8.4</b> release with <code>pdo_sqlite</code>, <code>mbstring</code>, <code>intl</code> and SQLite 3.24 or newer. There’s no JavaScript build step. In a fresh checkout on Linux or macOS, run the following commands.</p>
 
-1. Copy `config/example.php` to `config/local.php`.
-2. Set `origin` to `http://127.0.0.1:3011` for local testing and keep the SQLite path outside `public/`.
-3. Run `php -S 127.0.0.1:3011 -t public` and visit that exact origin. The first API request creates the database.
+```sh
+git clone https://github.com/Daronely/FJRoom.git
+cd FJRoom
+if [ ! -e config/local.php ]; then
+  sed 's|https://voice.example.com|http://127.0.0.1:3011|' \
+    config/example.php > config/local.php
+fi
+php -S 127.0.0.1:3011 -t public
+```
 
-For two devices, use a properly secured HTTPS deployment. See [deployment](docs/deployment.md), [architecture and privacy](docs/architecture.md) and [testing](docs/testing.md).
+<p>Open <code dir="ltr">http://127.0.0.1:3011</code> exactly as written. The first API request creates the database. PHP needs write access to <code>var/</code>, which must stay outside <code>public/</code>. If you already have a local configuration, edit its <code>origin</code> instead of overwriting the file.</p>
 
-## Scope and limitations
+<p><b>Calling from two devices?</b> First, <a href="./docs/deployment.md">deploy over HTTPS</a>. Serve only <code>public/</code>. The development server above is for testing on one computer.</p>
 
-- Each room admits the host and one guest. Group mesh, file transfer, push-to-talk, per-peer gain and advanced moderation are future milestones.
-- The host runs the room API and exchanges WebRTC signaling. Audio and chat use the peer connection. Networks that prevent a direct route can block both. No TURN service is bundled.
-- The browser may disclose IP addresses to peers and the STUN provider. Participants may record conversations. Treat invitation links as sensitive.
-- Actual capacity, mobile background behavior, and inter-network call success require more device testing.
+## Where your call goes
+
+<ul>
+  <li><b>PHP and SQLite</b> handle admission, presence and the setup messages that help the browsers connect. The server can retain connection metadata. It does not receive the voice stream or chat messages.</li>
+  <li><b>WebRTC</b> encrypts audio and text in transit between browsers. A network that blocks direct connections can prevent both from working. This release uses Google STUN by default and ships without a TURN relay.</li>
+  <li><b>Privacy.</b> The other participant and the STUN provider may see your IP address. Participants can record calls. Keep invite links private. This pilot has not had an independent security audit.</li>
+</ul>
+
+<details>
+<summary><b>Pilot limits and testing</b></summary>
+
+<p>This version supports two people. Group rooms, file transfers, push-to-talk, individual volume controls and advanced moderation are outside its scope. Capacity, background audio on mobile and calls across different networks still need real-device testing. <a href="./docs/testing.md">Test guide</a></p>
+
+</details>
 
 ## Credits
 
-Daronely.Dev. The locally hosted [Vazirmatn](public/assets/fonts/vazirmatn-LICENSE.txt) and [Manrope](public/assets/fonts/manrope-LICENSE.txt) typefaces use their accompanying licenses. The SVG symbols come from [Lucide](public/assets/lucide-LICENSE.txt). These assets avoid third-party font and icon requests. The wave background is a custom mathematical rendering.
+<p>Built by <a href="https://github.com/Daronely" dir="ltr">Daronely.Dev</a>. The <a href="./public/assets/fonts/vazirmatn-LICENSE.txt">Vazirmatn</a> and <a href="./public/assets/fonts/manrope-LICENSE.txt">Manrope</a> fonts and <a href="./public/assets/lucide-LICENSE.txt">Lucide</a> icons are served locally under their respective licenses. The wave background is a custom mathematical rendering.</p>
