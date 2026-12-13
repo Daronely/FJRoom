@@ -2,7 +2,7 @@
 
 ## Control flow
 
-The Persian UI is a static page with native JavaScript modules. A same-origin PHP endpoint receives short JSON requests. PDO opens a private SQLite database. The PHP server handles authentication, admission, presence and signaling. It never accepts a stream of chat or audio data.
+The bilingual UI is a static page with native JavaScript modules. A same-origin PHP endpoint receives short JSON requests. PDO opens a private SQLite database. The PHP server handles authentication, admission, presence and signaling. It never accepts a stream of chat or audio data.
 
 The first GET sets a random, host-only HttpOnly cookie and returns a derived CSRF token and public ICE server settings. The production cookie uses Secure and SameSite Strict. POSTs require the configured origin, JSON and the CSRF header. The application stores session digests. A guest name only identifies a participant within the current room.
 
@@ -10,7 +10,7 @@ A 128-bit random invitation is encoded as 32 hexadecimal digits. The client read
 
 ## Membership and invitations
 
-Each room has two to four seats including its owner. Admission checks the current invitation, room lock, available seats, unique normalized display names and session restrictions together under the same write lock. New group rooms require protocol version 2. Rooms without explicit policy rows retain two seats after migration.
+Each room has two to four free seats including its owner, with a Pro option for five or six. Admission checks the current invitation, room lock, available seats, unique normalized display names and session restrictions together under the same write lock. New group rooms require protocol version 2. Rooms without explicit policy rows retain two seats after migration.
 
 The owner can lock new admissions, rotate the invitation or remove a guest. The API checks ownership and the current policy revision. Removal revokes that session for the room, deletes its membership and rotates the invitation in one transaction. Revocations expire with the room. Locking allows existing members to resume within their lease. A SHA-256 digest in the owner's snapshot lets the client discard an outdated invitation after a lost response. The owner can generate another link if necessary.
 
@@ -36,10 +36,19 @@ Guest room membership remains independent of the account. The login flow binds o
 
 A successful verification creates or finds the account and issues an independent random HttpOnly account cookie for up to 30 days. A fresh bootstrap still supplies the CSRF token for requests. Sign-out revokes the current login. Account deletion removes the profile, history and all login sessions. Neither action implicitly ends a guest voice connection.
 
-The profile stores an email address, optional name and a 160 × 160 JPEG. The client crops and re-encodes a selected image. Only the account owner receives the thumbnail in a JSON response. On admission a signed-in participant gets an entry containing their own room name, host status, capacity, start time and random membership identifier. The last ten entries are retained for up to 30 days. Expired entries are excluded from results before request-triggered cleanup removes them. Hosting logs, mail and backups have separate retention policies.
+The profile stores an email address, optional name and a 160 × 160 JPEG. The client crops and re-encodes a selected image. Current participants can fetch the thumbnail, display name, friend tag and active Pro cover through a room membership check. A version number allows the client to update the image without repeating it on every poll. Email is excluded. On admission a signed-in participant gets an entry containing their own room name, host status, capacity, start time and random membership identifier. The last ten entries are retained for up to 30 days. Expired entries are excluded from results before request-triggered cleanup removes them. Hosting logs, mail and backups have separate retention policies.
 
 ## Voice processing
 
 Browser input constraints request echo cancellation, automatic gain and standard noise suppression where supported. Studio mode uses a local AudioWorklet at 48 kHz and attempts to fall back to browser suppression if initialization fails. The optional high-pass filter attenuates low-frequency wind rumble. Speech presence, manual gain and compression run before the processed stream is shared with peer connections. Results depend on the microphone, environment and browser.
 
-Push to talk gates both the input and outgoing tracks. Releasing the key or pointer, losing focus, opening a dialog or hiding the document ends transmission. Deafen also silences playback. A local test captures its own stream and meter. Stopping the test or closing the panel releases that stream. A live call continues separately during a test.
+Push to talk gates both the input and outgoing tracks. Releasing the key or pointer, losing focus, opening a dialog or hiding the document ends transmission. Deafen also silences playback. A local test captures its own stream and meter. Stopping the test or closing the panel releases that stream. The test detaches the outgoing mic track and mutes playback. A local AudioWorklet buffers at most 15 seconds of mono samples. Stopping the test replays those samples locally, then restores the call. Closing the panel cancels the preview. No recording is stored on the server.
+
+
+## Discovery, presence and Pro
+
+The directory exposes only active, explicitly listed rooms. It returns a room identifier, host name, occupancy and policy flags. It omits invitation codes and password hashes. The API verifies the password and rechecks the invitation digest, lock, available seats, removal state and accepted friendship as applicable. A friends-only link has the same requirements as a directory join. Friend requests are private to the two accounts. Removing a friendship blocks future friends-only admissions.
+
+The local network badge measures one HTTP sync round trip including host processing. Remote badges use the selected WebRTC candidate pair or an audio round-trip report. Missing measurements are left blank until available. Browser and network conditions affect all timings.
+
+Subscription requests open a Telegram draft containing the term and friend code. The user decides whether to send it. A manager grants 30, 90, 180 or 360 days. The API checks entitlements for larger rooms, profile covers and persistent room creation. A saved room keeps the title, visibility, capacity and password hash while the plan is active. Closing its call clears the roster. Reopening rotates the invitation. Expiry or revocation ends saved rooms. Unexpired Pro renewals extend their expiry.
