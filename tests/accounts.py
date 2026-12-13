@@ -52,9 +52,14 @@ with sync_playwright() as pw:
     expect(p.locator('#personal canvas')).to_be_visible()
     assert p.locator('html').get_attribute('lang')=='en'
     assert p.evaluate("""async code=>{
-      const api=await import('./assets/v4/api.js?v=4');
-      await api.bootstrap();
-      try { await api.post('verify',{code});return false; } catch(e) { return e.message==='otp'; }
+      // Check the consumed code without loading another copy of the UI modules.
+      const {csrf}=await (await fetch('api.php',{cache:'no-store'})).json();
+      const res=await fetch('api.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-FJ-CSRF':csrf},
+        body:JSON.stringify({action:'verify',code})
+      });
+      return !res.ok && (await res.json()).error==='otp';
     }""",code)
     p.click('#start')
     p.click('#hangup')
@@ -64,6 +69,8 @@ with sync_playwright() as pw:
     if out: p.screenshot(path=str(Path(out)/'profile.png'),full_page=True)
     p.set_viewport_size({'width':320,'height':640})
     p.click('#language')
+    expect(p.locator('html')).to_have_attribute('lang','fa')
+    expect(p.locator('#create')).to_have_text('اتاق جدید')
     assert p.evaluate('document.body.scrollWidth<=innerWidth')
     if out:p.screenshot(path=str(Path(out)/'profile-mobile.png'),full_page=True)
     p.click('#account')
