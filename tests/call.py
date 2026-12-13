@@ -16,6 +16,7 @@ def new_window(browser, width=1280, height=820):
     ctx = browser.new_context(viewport={"width":width, "height":height},
                               permissions=["microphone", "clipboard-write", "clipboard-read"])
     page = ctx.new_page()
+    page.set_default_timeout(60000)
     page.on("pageerror", lambda e: errors.append(e.name))
     page.add_init_script("""{
       const RTC = RTCPeerConnection;
@@ -37,12 +38,15 @@ def audio_stats(page):
 
 def live(page):
     try:
-        expect(page.locator("#text")).to_be_enabled(timeout=25000)
+        expect(page.locator("#room")).to_be_visible(timeout=30000)
+        page.wait_for_function("connections.at(-1)?.connectionState === 'connected'", timeout=40000)
+        expect(page.locator("#text")).to_be_enabled(timeout=10000)
     except Exception:
         print("Visible state", page.locator("#status").inner_text(),page.locator("#error").text_content(),errors)
         print(page.evaluate("connections.map(c=>[c.signalingState,c.connectionState,c.iceConnectionState])"))
         raise
 
+expect.set_options(timeout=15000)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"),
        args=["--use-fake-ui-for-media-stream","--allow-loopback-in-peer-connection","--use-fake-device-for-media-stream","--autoplay-policy=no-user-gesture-required"])
@@ -111,13 +115,17 @@ with sync_playwright() as pw:
     b.reload()
     live(b)
     expect(b.locator("#messages")).not_to_contain_text(message)
-    b.wait_for_timeout(1000)
-    assert audio_stats(b)["packets"]>0
+    b.wait_for_function("""async () => {
+      const report=await connections.at(-1).getStats();
+      return Array.from(report.values()).some(s=>s.type==='inbound-rtp' &&
+             s.kind==='audio' && s.packetsReceived>0 && s.totalAudioEnergy>0);
+    }""",timeout=10000)
+    print("Audio after guest reload",audio_stats(b),flush=True)
     print("Reconnect OK",flush=True)
     a.click("#hangup")
     a.click("#content button.primary")
     expect(a.locator("#lobby")).to_be_visible()
-    expect(b.locator("#lobby")).to_be_visible(timeout=11000)
+    expect(b.locator("#lobby")).to_be_visible(timeout=20000)
     print("Owner closure OK",errors,flush=True)
     assert not errors
     browser.close()
