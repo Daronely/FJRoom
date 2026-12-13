@@ -8,6 +8,7 @@ header('X-Content-Type-Options: nosniff');
 $root = dirname(__DIR__);
 require $root.'/src/Storage.php';
 require $root.'/src/Rooms.php';
+require $root.'/src/Accounts.php';
 
 function dispatch(string $root): array
 {
@@ -41,11 +42,22 @@ function dispatch(string $root): array
     $action=field($data,'action',10);
     $db=new Storage($cfg['database']);
     $session=hash('sha256',$token);
+    $account = new Accounts($db,$cfg,$session,(bool)$local,$addr);
+    if (in_array($action,['email','verify','account','profile','clear','logout','delete'],true)) {
+        return $account->handle($action,$data);
+    }
     $rooms=new Rooms($db,$cfg,$session);
     if ($action==='create' || $action==='join') {
         $db->limit('admit'.$addr,40);
         $db->limit('admit'.$session,12);
-        return $rooms->enter($data,$action==='create');
+        $info = $rooms->enter($data,$action==='create');
+        // Saving history is optional and must never strand a successful admission.
+        try {
+            $account->record($info);
+        } catch (Throwable) {
+            $info['historySkipped'] = true;
+        }
+        return $info;
     }
     if (!empty($data['out']) || $action!=='sync' || !empty($data['ack'])) {
         $db->limit('write'.$session,100);

@@ -17,11 +17,11 @@ final class Storage
         ]);
         $this->db->exec('PRAGMA busy_timeout=1800');
         $this->db->exec('PRAGMA foreign_keys=ON');
-        if ((int)$this->run('PRAGMA user_version')->fetchColumn() < 2) {
+        if ((int)$this->run('PRAGMA user_version')->fetchColumn() < 3) {
             $this->transaction(function () {
                 // Another worker may have finished the migration while this one waited.
                 $version = (int)$this->run('PRAGMA user_version')->fetchColumn();
-                for ($number = $version + 1; $number <= 2; ++$number) {
+                for ($number = $version + 1; $number <= 3; ++$number) {
                     $path = dirname(__DIR__) . sprintf('/migrations/%03d.sql', $number);
                     $this->db->exec(file_get_contents($path));
                 }
