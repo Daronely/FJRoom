@@ -8,3 +8,10 @@
 6. Keep the previous runtime and configuration in a private location until verification finishes. For rollback, stop admission, restore the previous release and its matching handler settings, then recheck the URL. Avoid resurrecting expired sessions. For a first deployment with no prior app, disable the new virtual host if verification fails.
 
 The PHP development server is intended for loopback tests only. No cron job is required for request-triggered cleanup. Use a scheduled cleanup policy if the deployment requires deletion while idle.
+
+## Upgrade from the two-person pilot
+
+1. Keep a private backup of the old release and a consistent SQLite backup. Check free disk space. Use the same document root, configuration and database. Leave the old JavaScript folder available for open tabs.
+2. Upload the new `public/assets/modules/` folder, stylesheet, icon sheet and license. Install `migrations/002.sql` alongside the first migration. Update `src/Storage.php` before `src/Rooms.php`. The first request applies missing migrations in a single transaction. Existing rooms keep their two seats.
+3. Confirm a successful HTTPS bootstrap from `api.php` and publish `public/index.html` last. Check the new module requests and test the complete room lifecycle. A browser that loaded the earlier pilot must refresh before joining a group.
+4. If a rollback is necessary, stop admission and drain active group rooms before restoring the previous runtime and assets. Leave the additive tables in place. Restoring an older database can revive revoked invitations or discard newer room state.
