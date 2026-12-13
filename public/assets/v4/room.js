@@ -1,9 +1,10 @@
-import { t, locale } from './language.js?v=3';
-import { Controls, digits } from './controls.js?v=3';
-import { $, el, icon, action, notify, modal, health } from './ui.js?v=3';
-import { post, describe } from './api.js?v=3';
-import * as audio from './audio.js?v=3';
-import { Peer } from './peer.js?v=3';
+import { updatePeople } from './visuals.js?v=4';
+import { t, locale } from './language.js?v=4';
+import { Controls, digits } from './controls.js?v=4';
+import { $, el, icon, action, notify, modal, health } from './ui.js?v=4';
+import { post, describe } from './api.js?v=4';
+import * as audio from './audio.js?v=4';
+import { Peer } from './peer.js?v=4';
 
 const storageKey = 'fj-active';
 export function savedRoom() {
@@ -67,7 +68,12 @@ export class Room {
         el(
           'p',
           this.info.owner
-            ? t('با خروج تو اتاق برای همه بسته می‌شود.', 'Leaving closes this room for everyone.')
+            ? this.info.permanent
+              ? t(
+                  'تماس برای همه پایان می‌گیرد. اتاق ذخیره می‌ماند.',
+                  'The call ends for everyone. Your room stays saved.',
+                )
+              : t('با خروج تو اتاق برای همه بسته می‌شود.', 'Leaving closes this room for everyone.')
             : t('می‌خواهی از اتاق خارج شوی؟', 'Leave this room?'),
         ),
         action(
@@ -207,6 +213,7 @@ export class Room {
     grid.classList.toggle('group', nodes.length > 2);
     grid.classList.toggle('solo', nodes.length === 1);
     grid.classList.toggle('three', nodes.length === 3);
+    grid.classList.toggle('large', nodes.length > 4);
   }
   refresh() {
     const entries = [...this.peers.values()];
@@ -342,6 +349,8 @@ export class Room {
         }
       },
       mic: (value) => {
+        if (!active()) return;
+        audio.remoteMic(other.id, value);
         entry.on = value;
         state('connected');
       },
@@ -382,6 +391,7 @@ export class Room {
         delay = 60;
         return;
       }
+      const began = performance.now();
       const data = await post('sync', {
         ...this.details(),
         ack: this.ack,
@@ -401,7 +411,9 @@ export class Room {
         return;
       }
       this.controls.update(data);
+      const elapsed = performance.now() - began;
       await this.roster(data.peers);
+      if (!this.done) updatePeople(this, data, elapsed);
       this.refresh();
       for (const signal of data.signals) {
         if (this.done) return;
@@ -447,6 +459,7 @@ export class Room {
   finish(send, reason) {
     if (this.done) return;
     this.done = true;
+    window.dispatchEvent(new Event('roomclosing'));
     if (send)
       post('leave', this.details()).catch(() =>
         notify(

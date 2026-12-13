@@ -1,0 +1,60 @@
+<!doctype html>
+<html dir="rtl" lang="fa">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>مدیریت FJRoom</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="../assets/style.css?v=4" />
+    <link rel="stylesheet" href="../assets/glass.css?v=4" />
+    <link rel="stylesheet" href="panel.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <div class="ocean"></div>
+    <header class="top">
+      <a class="brand" dir="ltr" href="/"><img src="../assets/mark.svg" alt="" width="32" />FJRoom</a
+      ><button class="soft" id="exit" hidden>خروج از مدیریت</button>
+    </header>
+    <main>
+      <section class="glass" id="login" hidden>
+        <h1>ورود به مدیریت</h1>
+        <form id="auth">
+          <label
+            >نام کاربری<input dir="ltr" class="input" name="name" autocomplete="username" required
+          /></label>
+          <label
+            >رمز عبور<input
+              dir="ltr"
+              class="input"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <button class="primary">ورود</button>
+        </form>
+      </section>
+      <section class="glass" id="panel" hidden>
+        <h1>مدیریت حساب‌ها</h1>
+        <form id="search">
+          <input
+            class="input"
+            id="query"
+            type="search"
+            placeholder="جست‌وجوی نام، ایمیل یا شناسه"
+            aria-label="جست‌وجو"
+            maxlength="254"
+          /><button class="soft">جست‌وجو</button>
+        </form>
+        <div id="results"></div>
+        <div class="room-head">
+          <button class="soft" id="prev">قبلی</button><span id="page"></span
+          ><button class="soft" id="next">بعدی</button>
+        </div>
+      </section>
+      <div id="toast" role="alert" hidden></div>
+    </main>
+  </body>
+</html>

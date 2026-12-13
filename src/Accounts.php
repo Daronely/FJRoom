@@ -36,7 +36,10 @@ final class Accounts
         if ($action === 'clear') {
             $this->db->run('DELETE FROM recent_calls WHERE account=?',[$id]);
         } elseif ($action === 'delete') {
-            $this->db->run('DELETE FROM accounts WHERE id=?',[$id]);
+            $this->db->transaction(function () use ($id) {
+                $this->db->run("DELETE FROM rooms WHERE creator=? AND (permanent=1 OR visibility='friends')",[$id]);
+                $this->db->run('DELETE FROM accounts WHERE id=?',[$id]);
+            });
             $this->setLogin('',0);
             return ['user'=>null];
         } elseif ($action === 'profile') {
@@ -52,7 +55,7 @@ final class Accounts
                     throw new Failure(422,'portrait');
                 }
             }
-            $this->db->run('UPDATE accounts SET name=?,portrait=? WHERE id=?',[$name,$photo,$id]);
+            $this->db->run('UPDATE accounts SET name=?,portrait=?,version=version+1 WHERE id=?',[$name,$photo,$id]);
         } else throw new Failure(422,'invalid');
         return $this->details();
     }
@@ -118,7 +121,7 @@ final class Accounts
             $used = $this->db->run('DELETE FROM mail_challenges WHERE browser=? AND verifier=? AND expires>?',
                 [$this->browser,$challenge['verifier'],time()]);
             if ($used->rowCount()!==1) throw new Failure(403,'otp');
-            $this->db->run('INSERT INTO accounts(id,email) VALUES (?,?) ON CONFLICT(email) DO NOTHING',
+            $this->db->run('INSERT INTO accounts(id,email,tag) VALUES (?,?,lower(hex(randomblob(6)))) ON CONFLICT(email) DO NOTHING',
                 [identifier(),$challenge['email']]);
             $id = $this->db->run('SELECT id FROM accounts WHERE email=?',[$challenge['email']])->fetchColumn();
             $this->db->run('DELETE FROM account_sessions WHERE digest=?',[$this->digest]);
@@ -135,7 +138,7 @@ final class Accounts
         $this->digest = hash('sha256',$token);
     }
 
-    private function current(): string|false
+    public function current(): string|false
     {
         return $this->db->run('SELECT account FROM account_sessions WHERE digest=? AND expires>?',
             [$this->digest,time()])->fetchColumn();
@@ -145,7 +148,7 @@ final class Accounts
     {
         $id = $this->current();
         if (!$id) return ['user'=>null];
-        $user = $this->db->run('SELECT email,name,portrait FROM accounts WHERE id=?',[$id])->fetch();
+        $user = $this->db->run('SELECT email,name,portrait,tag,pro_until,version FROM accounts WHERE id=?',[$id])->fetch();
         if (!$user) return ['user'=>null];
         $user['calls'] = $this->db->run('SELECT name,owner,capacity,started FROM recent_calls
           WHERE account=? AND started>? ORDER BY started DESC,rowid DESC LIMIT 10',[$id,time()-30*86400])->fetchAll();

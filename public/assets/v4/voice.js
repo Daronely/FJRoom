@@ -4,11 +4,11 @@ let binary;
 async function denoiser(ctx) {
   if (ctx.sampleRate !== 48000 || !ctx.audioWorklet) throw new Error('worklet');
   if (!modules.has(ctx)) {
-    modules.set(ctx, ctx.audioWorklet.addModule(new URL('../voice/rnnoise.js?v=3', import.meta.url)));
+    modules.set(ctx, ctx.audioWorklet.addModule(new URL('../voice/rnnoise.js?v=4', import.meta.url)));
   }
   await modules.get(ctx);
   if (!binary) {
-    const res = await fetch(new URL('../voice/rnnoise.wasm?v=3', import.meta.url));
+    const res = await fetch(new URL('../voice/rnnoise.wasm?v=4', import.meta.url));
     if (!res.ok) throw new Error('model');
     const bytes = await res.arrayBuffer();
     await WebAssembly.compile(bytes);

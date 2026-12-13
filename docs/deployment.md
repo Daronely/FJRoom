@@ -23,3 +23,13 @@ Keep a private release backup. Upload the new font, icon sheet, glass stylesheet
 Set `mail_from` in the private configuration to an approved sender on the hosting domain. PHP's mail transport must be available for sign-in. Configure the hosting provider's email authentication records and check a delivery to an address you control. A successful mail submission alone cannot confirm inbox delivery. Guest calls remain available without mail.
 
 Preserve the provider's PHP settings while applying the current Content Security Policy. Studio mode needs same-origin AudioWorklet assets and the narrow `wasm-unsafe-eval` permission for WebAssembly. Serve the model with the WebAssembly media type. Confirm the account endpoint and bootstrap work before publishing `public/index.html`. Verify both languages, the mic test and one-to-one and group calls over HTTPS. To roll back, restore the previous application and policy while retaining the additive database tables privately.
+
+## Social rooms and administration
+
+The repository includes the minified script and stylesheet. After editing the client, place esbuild 0.25.12 on your path and run `scripts/package-client.sh` at the repository root. Commit the resulting `public/assets/v4/start.min.js` and `public/assets/room.min.css` with the source. Change the version in both script references and the stylesheet link in `public/index.html` for a new release. The server only needs the static files and PHP.
+
+Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
+
+The manager page is under `public/admin/`. Configure a private, ignored `config/admin.php` file returning an array with `name` and `hash` keys. Use a unique strong password and a PHP `password_hash` digest. Never include the actual password, private settings or hashes in a release archive. Management is disabled when this configuration is absent. Rotating the hash invalidates old manager sessions. The secure manager cookie expires in 30 minutes. Sign out when finished.
+
+Search accounts by email, name or the code in the Telegram draft. Verify the order before applying a term. Each confirmed renewal adds time to the later of now and the current subscription expiry. Revocation also closes saved rooms. Keep administrative account data out of screenshots and logs.

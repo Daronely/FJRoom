@@ -9,6 +9,8 @@ $root = dirname(__DIR__);
 require $root.'/src/Storage.php';
 require $root.'/src/Rooms.php';
 require $root.'/src/Accounts.php';
+require $root.'/src/Manager.php';
+require $root.'/src/Community.php';
 
 function dispatch(string $root): array
 {
@@ -46,11 +48,18 @@ function dispatch(string $root): array
     if (in_array($action,['email','verify','account','profile','clear','logout','delete'],true)) {
         return $account->handle($action,$data);
     }
+    if ($action==='manager') return Manager::handle($db,$data,(bool)$local,$addr);
+    if (in_array($action,['friends','friend','directory','cover','saved','forget'],true)) {
+        $db->limit('social'.$session,60);
+        if ($action==='friend') $db->limit('requests'.$session,20);
+        $data['_browser']=$session;
+        return (new Community($db,$account->current()))->handle($action,$data);
+    }
     $rooms=new Rooms($db,$cfg,$session);
     if ($action==='create' || $action==='join') {
         $db->limit('admit'.$addr,40);
         $db->limit('admit'.$session,12);
-        $info = $rooms->enter($data,$action==='create');
+        $info = $rooms->enter($data,$action==='create',$account->current());
         // Saving history is optional and must never strand a successful admission.
         try {
             $account->record($info);

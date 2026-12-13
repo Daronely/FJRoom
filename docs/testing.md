@@ -50,3 +50,13 @@ kill "$server"
 The test covers first sign-in, rejected and consumed codes, profile image editing, session persistence, history, sign-out, second sign-in, clearing history and account deletion. Treat the capture directory as private and dispose of it with the test environment.
 
 On real devices, open the panel in portrait and landscape, use both languages and check the on-screen keyboard. Compare standard and studio noise reduction with steady background sound, then with speech and wind. Check for clipped consonants and excessive compression. Have a listener confirm that releasing V, typing in chat, switching tabs and releasing the on-screen talk button stop transmission. Confirm delivery to an authorized inbox and repeat sign-in with a fresh code in the requesting browser.
+
+## Social rooms and private audio checks
+
+Run `php tests/rooms.php` for isolated checks of friendship acceptance, ordering, membership, time limits and permanent room reopening. Run `python3 tests/gestures.py` against the test server for drag, keyboard, theme and footer checks.
+
+Run `python3 tests/social.py` on a disposable loopback deployment with redirected mail, a separate local manager, and private `FJ_TEST_MANAGER`, `FJ_TEST_PASS`, `FJ_MAIL_DIR` and `FJ_SHOTS` environment values. The script creates two test accounts and changes a test subscription. It never sends a Telegram message. It checks room discovery, member profiles, six synthetic microphone sources, both roster layouts, the room menu and persistence. Never use production credentials for this suite.
+
+The updated two-way call suite tests immediate gain, cancellation of unsaved settings, live-call continuity in the menu and local recording. During a test and replay, verify a detached sender, unchanged incoming packet count and a muted audio element. A decoder can still count concealment samples after packets stop.
+
+For physical acceptance, use two devices with headphones on separate networks. Speak before, during and after a test. Confirm that only the tester hears the recording and that the prior mute state returns after replay. Repeat with push to talk and deafen, then try touch dragging, scrolling without a visible scrollbar and long names in both languages.

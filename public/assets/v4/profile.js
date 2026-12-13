@@ -1,6 +1,6 @@
-import { $, el, action, icon, modal, notify } from './ui.js?v=3';
-import { post, describe } from './api.js?v=3';
-import { t, locale } from './language.js?v=3';
+import { $, el, action, icon, modal, notify } from './ui.js?v=4';
+import { post, describe } from './api.js?v=4';
+import { t, locale } from './language.js?v=4';
 
 let user,
   revision = 0,
@@ -129,8 +129,8 @@ function verify(email) {
   update();
   input.focus();
 }
-function picture(person) {
-  const box = el('span', Array.from(person.name || person.email)[0].toUpperCase(), 'portrait');
+export function picture(person) {
+  const box = el('span', Array.from(person.name || person.email || '?')[0].toUpperCase(), 'portrait');
   box.setAttribute('aria-hidden', 'true');
   if (person.portrait) {
     const data = Uint8Array.from(atob(person.portrait), (c) => c.charCodeAt(0));
@@ -194,7 +194,9 @@ function confirmChange(kind) {
     action(t('انصراف', 'Cancel'), null, () => $('modal').close()),
   );
 }
-function edit() {
+export const getUser = () => user;
+export const isPro = () => !!user && user.pro_until * 1000 > Date.now();
+export function edit() {
   if (!user) return signIn();
   let portrait = user.portrait;
   const [wrap, input] = field('profileName', t('نام نمایشی', 'Display name'), 'text', user.name);
@@ -251,12 +253,16 @@ function edit() {
   modal(
     t('پروفایل من', 'My profile'),
     email,
+    el('code', user.tag),
     node,
+    action(t('کاور پروفایل · Pro', 'Profile cover · Pro'), 'image', () =>
+      document.dispatchEvent(new Event('showcover')),
+    ),
     el(
       'p',
       t(
-        'عکس فقط در صفحهٔ شخصی توست. در اتاق نام نمایشی‌ات دیده می‌شود.',
-        'Your photo is private. Others in the room see your display name.',
+        'اعضای اتاق عکس، کاور، نام و شناسهٔ دوستی تو را می‌بینند. ایمیل خصوصی می‌ماند.',
+        'Room members can see your photo, cover, name and friend code. Your email stays private.',
       ),
     ),
     action(t('خروج از حساب', 'Sign out'), 'log-out', async () => {
@@ -275,8 +281,14 @@ function setUser(value) {
   renderAccount();
 }
 export function renderAccount() {
+  document.dispatchEvent(new Event('profilechange'));
   personal.replaceChildren();
   personal.hidden = !user;
+  $('sharedNotice').hidden = !user;
+  $('sharedNotice').textContent = t(
+    'نام و تصویرت برای اعضای تماس دیده می‌شود.',
+    'Your name and photo are visible in calls.',
+  );
   account.setAttribute(
     'aria-label',
     user ? t('پروفایل من', 'My profile') : t('ورود یا ساخت حساب', 'Sign in or create account'),
@@ -298,7 +310,14 @@ export function renderAccount() {
   top.append(el('h2', t('تماس‌های اخیر', 'Recent calls')));
   if (user.calls.length)
     top.append(action(t('پاک کردن', 'Clear'), null, () => confirmChange('clear'), 'minor'));
-  personal.append(head, top);
+  personal.append(head);
+  if (isPro())
+    personal.append(
+      action(t('اتاق‌های دائمی', 'Permanent rooms'), 'infinity', () =>
+        document.dispatchEvent(new Event('savedrooms')),
+      ),
+    );
+  personal.append(top);
   if (!user.calls.length) {
     personal.append(
       el('p', t('اولین تماست اینجا نمایش داده می‌شود.', 'Your first call will appear here.'), 'empty-state'),
