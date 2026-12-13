@@ -20,6 +20,11 @@ def new_window(browser, width=1280, height=820):
     page.set_default_timeout(60000)
     page.on("pageerror", lambda e: errors.append(e.name))
     page.add_init_script("""{
+      window.players = [];
+      const NativeAudio=window.Audio;
+      window.Audio=class extends NativeAudio {
+        constructor(...args){ super(...args); window.players.push(this); }
+      };
       const RTC = RTCPeerConnection;
       window.connections = [];
       window.RTCPeerConnection = class extends RTC {
@@ -36,6 +41,13 @@ def audio_stats(page):
       }
       return {packets:0,energy:0};
     }""")
+
+def paused(a,b,packets):
+    # A decoder can synthesize concealment samples after RTP stops. Check the
+    # actual sender, packets received and playback mute independently.
+    assert b.evaluate('connections.at(-1).getSenders()[0].track===null')
+    assert audio_stats(a)['packets']==packets
+    assert a.evaluate('players.at(-1).muted')
 
 def live(page):
     try:
@@ -114,6 +126,47 @@ with sync_playwright() as pw:
     expect(b.locator("#toggle")).to_have_attribute("aria-pressed","true")
     print("Chat and audio controls OK",flush=True)
     b.click('#settings')
+    initial=b.input_value('#gain')
+    b.fill('#gain','0')
+    a.wait_for_timeout(750)
+    before=audio_stats(a)['energy']
+    a.wait_for_timeout(900)
+    assert audio_stats(a)['energy']-before<.001
+    b.click('#closeSound')
+    deadline=monotonic()+6
+    while monotonic()<deadline and audio_stats(a)['energy']-before<.01:
+        a.wait_for_timeout(100)
+    assert audio_stats(a)['energy']-before>.01
+    b.click('#settings')
+    expect(b.locator('#gain')).to_have_value(initial)
+    b.click('#testMic')
+    expect(b.locator('#sound')).to_have_attribute('data-processor','browser')
+    expect(b.locator('#toggle')).to_have_attribute('aria-pressed','false')
+    a.wait_for_timeout(600)
+    before=audio_stats(a)['energy']
+    packets=audio_stats(a)['packets']
+    a.wait_for_timeout(1400)
+    paused(a,b,packets)
+    b.click('#testMic')
+    expect(b.locator('#sound')).to_have_attribute('data-playing','true')
+    a.wait_for_timeout(500)
+    paused(a,b,packets)
+    expect(b.locator('#toggle')).to_have_attribute('aria-pressed','true')
+    deadline=monotonic()+6
+    while monotonic()<deadline and audio_stats(a)['energy']-before<.01:
+        a.wait_for_timeout(100)
+    assert audio_stats(a)['energy']-before>.01
+    assert a.evaluate('!players.at(-1).muted')
+    print('Live gain, revert, private recording and replay, restored remote audio OK',flush=True)
+    b.click('#closeSound')
+    b.click('#brand')
+    expect(b.locator('#backToCall')).to_be_visible()
+    before=audio_stats(a)['energy']
+    a.wait_for_timeout(900)
+    assert audio_stats(a)['energy']-before>.01
+    b.click('#backToCall')
+    live(b)
+    b.click('#settings')
     b.click('#ptt')
     b.click('#saveSound')
     expect(b.locator('#talk')).to_be_visible()
@@ -124,9 +177,10 @@ with sync_playwright() as pw:
     b.keyboard.up('v')
     b.click('#chatClose')
     b.wait_for_timeout(700)
+    packets=audio_stats(a)['packets']
     before=audio_stats(a)['energy']
     a.wait_for_timeout(900)
-    assert audio_stats(a)['energy']-before < .001
+    paused(a,b,packets)
     b.keyboard.down('v')
     expect(b.locator('#toggle')).to_have_attribute('aria-pressed','true')
     deadline=monotonic()+6
@@ -136,9 +190,10 @@ with sync_playwright() as pw:
     b.keyboard.up('v')
     expect(b.locator('#toggle')).to_have_attribute('aria-pressed','false')
     b.wait_for_timeout(650)
+    packets=audio_stats(a)['packets']
     before=audio_stats(a)['energy']
     a.wait_for_timeout(900)
-    assert audio_stats(a)['energy']-before < .001
+    paused(a,b,packets)
     print("Remote energy confirmed hold, release and the typing guard",flush=True)
     b.reload()
     live(b)

@@ -1,7 +1,8 @@
-import { t } from './language.js?v=3';
-import { $, notify } from './ui.js?v=3';
+import { t } from './language.js?v=4';
+import { $, notify } from './ui.js?v=4';
 
-import { capture, makeContext } from './voice.js?v=3';
+import { capture, makeContext } from './voice.js?v=4';
+let testing = false;
 let pipeline,
   held = false;
 let stream,
@@ -10,6 +11,15 @@ let stream,
   deaf = false,
   desired = false;
 const outputs = new Map();
+const mutedPeers = new Set();
+function playbackState() {
+  for (const [id, output] of outputs) output.muted = testing || deaf || mutedPeers.has(id);
+}
+export function remoteMic(id, enabled) {
+  if (enabled) mutedPeers.delete(id);
+  else mutedPeers.add(id);
+  playbackState();
+}
 const levels = new Map();
 const pending = new Set();
 export const preferences = {
@@ -39,7 +49,7 @@ export function savePreferences(draft) {
   } catch {}
 }
 function gate() {
-  const on = !deaf && (!preferences.ptt || held);
+  const on = !testing && !deaf && (!preferences.ptt || held);
   if (pipeline) pipeline.sourceTrack.enabled = on;
   if (track()) track().enabled = on;
 }
@@ -74,10 +84,13 @@ export function attachRemote(id, stream) {
     outputs.delete(id);
   }
   $('play').hidden = !pending.size;
-  if (!stream) return;
+  if (!stream) {
+    mutedPeers.delete(id);
+    return;
+  }
   const output = new Audio();
   output.setAttribute('playsinline', '');
-  output.muted = deaf;
+  output.muted = deaf || testing || mutedPeers.has(id);
   output.volume = volume(id);
   output.srcObject = stream;
   outputs.set(id, output);
@@ -180,7 +193,7 @@ export async function mic(on, changed, refresh = false) {
 }
 export function deafen(changed) {
   deaf = !deaf;
-  for (const output of outputs.values()) output.muted = deaf;
+  playbackState();
   held = false;
   gate();
   changed();
@@ -193,4 +206,16 @@ export function stop() {
   levels.clear();
   context?.close().catch(() => {});
   context = null;
+}
+
+export function isolate(active, changed) {
+  testing = active;
+  held = false;
+  gate();
+  playbackState();
+  changed?.();
+}
+export function liveGain(value) {
+  preferences.gain = value;
+  pipeline?.setGain?.(value);
 }

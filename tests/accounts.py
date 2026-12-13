@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     expect(p.locator('#personal canvas')).to_be_visible()
     assert p.locator('html').get_attribute('lang')=='en'
     assert p.evaluate("""async code=>{
-      const api=await import('./assets/v3/api.js?v=3');
+      const api=await import('./assets/v4/api.js?v=4');
       try { await api.post('verify',{code});return false; } catch(e) { return e.message==='otp'; }
     }""",code)
     p.click('#start')

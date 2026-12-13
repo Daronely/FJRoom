@@ -1,4 +1,4 @@
-import { t } from './language.js?v=3';
+import { t } from './language.js?v=4';
 let csrf;
 async function request(options) {
   const response = await fetch('api.php', {
@@ -30,6 +30,11 @@ export function post(action, data) {
 export function describe(error) {
   return (
     {
+      pro: t('این قابلیت به Pro نیاز دارد.', 'This feature requires Pro.'),
+      roomLimit: t('حداکثر سه اتاق دائمی می‌توانی داشته باشی.', 'You can save up to three permanent rooms.'),
+      notFound: t('شناسهٔ دوست را بررسی کن.', 'Check the friend code.'),
+      requested: t('درخواست یا دوستی از قبل وجود دارد.', 'Already friends or request pending.'),
+      friendsOnly: t('فقط دوستان میزبان می‌توانند وارد شوند.', 'Only friends of the host can join.'),
       email: t('نشانی ایمیل را بررسی کن.', 'Check the email address.'),
       mail: t('ارسال ایمیل ممکن نشد. کمی بعد دوباره امتحان کن.', 'Could not send email. Try again later.'),
       otp: t('کد درست نیست یا زمانش تمام شده است.', 'That code is incorrect or expired.'),

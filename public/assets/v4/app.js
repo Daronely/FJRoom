@@ -1,11 +1,15 @@
-import { t } from './language.js?v=3';
-import { $, el, health, action, modal, notify, icon } from './ui.js?v=3';
-import { bootstrap, post, describe } from './api.js?v=3';
-import { Room, savedRoom } from './room.js?v=3';
-import * as audio from './audio.js?v=3';
+import { setupSocial, options, drawOptions, visibility } from './social.js?v=4';
+import { setupVisuals } from './visuals.js?v=4';
+let selected = null,
+  reopen = '';
+import { t } from './language.js?v=4';
+import { $, el, health, action, modal, notify, icon } from './ui.js?v=4';
+import { bootstrap, post, describe } from './api.js?v=4';
+import { Room, savedRoom } from './room.js?v=4';
+import * as audio from './audio.js?v=4';
 
-import { setupSound, closeSound, renderTalk } from './sound.js?v=3';
-import { loadAccount, renderAccount } from './profile.js?v=3';
+import { setupSound, closeSound, renderTalk } from './sound.js?v=4';
+import { loadAccount, renderAccount } from './profile.js?v=4';
 let joining = false,
   protect = false,
   capacity = 2,
@@ -24,13 +28,20 @@ function mode(join) {
     $('password').required = false;
   }
   joining = join;
-  $('capacity').hidden = join;
+  $('capacity').hidden = $('roomOptions').hidden = join;
+  $('picked').hidden = !join || !selected;
+  if (selected)
+    $('picked').replaceChildren(
+      icon('globe'),
+      el('strong', selected.title || t('اتاق صوتی', 'Voice room')),
+      icon('x'),
+    );
   $('beta').hidden = join || capacity === 2;
   $('create').parentNode.classList.toggle('joining', join);
   $('create').setAttribute('aria-pressed', String(!join));
   $('join').setAttribute('aria-pressed', String(join));
-  $('codeField').hidden = !join;
-  $('code').required = join;
+  $('codeField').hidden = !join || !!selected;
+  $('code').required = join && !selected;
   $('start').firstElementChild.textContent = join
     ? t('ورود به اتاق', 'Join room')
     : t('ساخت اتاق', 'Create room');
@@ -45,17 +56,26 @@ function changeMic() {
   $('mic').setAttribute('aria-checked', String(wantMic));
   $('mic').firstElementChild.replaceWith(icon(wantMic ? 'mic' : 'mic-off'));
 }
-for (const button of document.querySelectorAll('[data-count]')) {
-  button.onclick = () => {
-    capacity = Number(button.dataset.count);
-    for (const item of document.querySelectorAll('[data-count]')) {
-      item.setAttribute('aria-pressed', String(button === item));
-    }
-    $('beta').hidden = capacity === 2;
-  };
+function setCapacity(n) {
+  capacity = n;
+  for (const item of document.querySelectorAll('[data-count]'))
+    item.setAttribute('aria-pressed', String(+item.dataset.count === n));
+  $('moreSeats').setAttribute('aria-pressed', String(n > 4));
+  $('moreSeats').querySelector('b').textContent = n > 4 ? String(n) : '4+';
+  $('beta').hidden = n === 2;
 }
-$('create').onclick = () => mode(false);
+for (const button of document.querySelectorAll('[data-count]'))
+  button.onclick = () => setCapacity(+button.dataset.count);
+$('create').onclick = () => {
+  selected = null;
+  mode(false);
+};
 $('join').onclick = () => mode(true);
+$('picked').onclick = () => {
+  selected = null;
+  mode(true);
+  $('code').focus();
+};
 $('protect').onclick = () => {
   protect = !protect;
   $('protect').setAttribute('aria-expanded', String(protect));
@@ -121,6 +141,13 @@ const privacy = () =>
     el(
       'p',
       t(
+        'اگر وارد حساب شوی، اعضای تماس نام، عکس، کاور و شناسهٔ دوستی تو را می‌بینند. در اتاق عمومی نام میزبان و اتاق در جست‌وجو دیده می‌شود.',
+        'When signed in, people in the call can see your name, photo, cover and friend code. Public listings include the host and room names.',
+      ),
+    ),
+    el(
+      'p',
+      t(
         'صدا و پیام در مسیر بین مرورگرها رمزگذاری می‌شوند. میزبان اتاق یا هر مهمان دیگری می‌تواند گفتگو را ضبط کند.',
         'Audio and messages are encrypted between browsers. Anyone in the room can record a conversation.',
       ),
@@ -135,8 +162,8 @@ const privacy = () =>
     el(
       'p',
       t(
-        'با بستن اتاق یا پایان چهار ساعت، دسترسی قطع می‌شود. پاک‌سازی داده‌های منقضی در درخواست‌های بعدی انجام می‌شود.',
-        'Access ends when the host closes the room or after four hours. Cleanup runs on subsequent requests.',
+        'با پایان تماس، دسترسی مهمان قطع می‌شود. پاک‌سازی داده‌های منقضی در درخواست‌های بعدی انجام می‌شود.',
+        'Guest access ends when the call closes. Cleanup runs on subsequent requests.',
       ),
     ),
     el(
@@ -161,8 +188,8 @@ $('help').onclick = () =>
     el(
       'p',
       t(
-        '۲. از بخش دعوت، لینک یا کد QR را با دوستانت به اشتراک بگذار. اتاق تا چهار ساعت باز می‌ماند. ظرفیت دو تا چهار نفر است.',
-        '2. Invite friends with the link or QR code. Rooms fit two to four people and last up to four hours.',
+        '۲. از بخش دعوت، لینک یا کد QR را با دوستانت به اشتراک بگذار. زمان اتاق از یک تا چهار ساعت یا با Pro دائمی است. ظرفیت رایگان تا چهار نفر و با Pro تا شش نفر است.',
+        '2. Invite friends with the link or QR code. Choose 1–4 hours for up to four people. Pro adds six seats and permanent rooms.',
       ),
     ),
     el(
@@ -195,7 +222,46 @@ $('help').onclick = () =>
     ),
     action(t('حریم خصوصی', 'Privacy'), 'shield-check', privacy),
   );
+function home(open) {
+  if (!room) return;
+  $('home').hidden = $('lobby').hidden = !open;
+  $('room').hidden = open;
+  $('pausedCall').hidden = !open;
+  $('lobby').classList.toggle('paused', open);
+  if (open) {
+    loadAccount();
+    syncQuick();
+    $('backToCall').focus({ preventScroll: true });
+  }
+  window.scrollTo({ top: 0 });
+}
+function syncQuick() {
+  if (!room || $('pausedCall').hidden) return;
+  const mic = $('toggle').getAttribute('aria-pressed') === 'true';
+  $('quickMic').replaceChildren(
+    icon(mic ? 'mic' : 'mic-off'),
+    mic ? t('صدا روشن', 'Mic on') : t('صدا بسته', 'Mic off'),
+  );
+  $('callSummary').textContent = room.info.title || t('تماس فعال', 'Active call');
+}
+$('brand').onclick = () => {
+  if (room) home(true);
+  else {
+    selected = null;
+    mode(false);
+    window.scrollTo({ top: 0 });
+  }
+};
+$('backToCall').onclick = () => home(false);
+$('quickMic').onclick = () => $('toggle').click();
+$('quickLeave').onclick = () => $('hangup').click();
+document.addEventListener('micchange', () => queueMicrotask(syncQuick));
 function showLobby() {
+  $('pausedCall').hidden = true;
+  $('lobby').classList.remove('paused');
+  $('room').classList.remove('chatting');
+  selected = null;
+  reopen = '';
   room = null;
   wantMic = false;
   changeMic();
@@ -234,21 +300,26 @@ async function connect() {
 }
 $('entry').onsubmit = async (event) => {
   event.preventDefault();
+  if (room) return home(false);
   if ($('start').disabled) return;
   $('error').hidden = true;
   const code = $('code').value.split('#').at(-1).replace(/[\s-]/g, '').toLowerCase();
   const data = {
     name: $('name').value.trim(),
     protocol: 2,
+    ...options,
+    listing: joining && selected ? selected.id : '',
+    saved: reopen,
     capacity,
     code: joining ? code : '',
     password: protect ? $('password').value : '',
   };
+  reopen = '';
   $('start').disabled = true;
   $('join').disabled = $('create').disabled = true;
   try {
     if (!globalThis.RTCPeerConnection || !globalThis.isSecureContext) throw new Error('browser');
-    if (joining && !/^[0-9a-f]{32}$/.test(code)) throw new Error('invite');
+    if (joining && !selected && !/^[0-9a-f]{32}$/.test(code)) throw new Error('invite');
     if (!/[\p{L}\p{N}]/u.test(data.name)) throw new Error('name');
     if (
       protect &&
@@ -282,6 +353,7 @@ $('entry').onsubmit = async (event) => {
 };
 function invitation() {
   if (!location.hash) return false;
+  selected = null;
   $('code').value = location.hash.slice(1, 501);
   history.replaceState(null, '', location.pathname);
   mode(true);
@@ -306,6 +378,33 @@ window.addEventListener('offline', () => health(false));
 window.addEventListener('online', () => {
   if (!room) connect();
 });
+setupVisuals();
+setupSocial({
+  room: () => room,
+  capacity: setCapacity,
+  listing: (item) => {
+    selected = item;
+    $('modal').close();
+    mode(true);
+    if (!!item.protected !== protect) $('protect').click();
+    $('password').value = '';
+    (!$('name').value ? $('name') : item.protected ? $('password') : $('start')).focus();
+  },
+  reopen: (id) => {
+    if (room) return;
+    $('modal').close();
+    selected = null;
+    mode(false);
+    if (protect) $('protect').click();
+    if (!$('name').value) {
+      $('name').focus();
+      notify(t('اول نام نمایشی را وارد کن.', 'Enter a display name first.'));
+      return;
+    }
+    reopen = id;
+    $('entry').requestSubmit();
+  },
+});
 setupSound(() => room);
 document.addEventListener('localechange', () => {
   mode(joining);
@@ -315,6 +414,9 @@ document.addEventListener('localechange', () => {
   );
   if ($('health').dataset.ready) health($('health').dataset.ready === 'true');
   room?.translate();
+  if (room) room.controls.update(room.info);
+  drawOptions();
+  syncQuick();
   renderAccount();
   renderTalk();
 });

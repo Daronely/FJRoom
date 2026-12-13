@@ -1,4 +1,4 @@
-import * as audio from './audio.js?v=3';
+import * as audio from './audio.js?v=4';
 
 // A single designated offerer keeps simultaneous joins and ICE restarts deterministic.
 export class Peer {
@@ -47,7 +47,10 @@ export class Peer {
     if (this.initiator) await this.offer(false);
   }
   async replace() {
-    if (this.transceiver) await this.transceiver.sender.replaceTrack(audio.track());
+    if (!this.transceiver) return;
+    const track = audio.track();
+    // Detach muted input entirely while testing locally or waiting for push to talk.
+    await this.transceiver.sender.replaceTrack(track?.enabled ? track : null);
   }
   signal(body) {
     if (!this.closed) this.events.send({ ...body, generation: this.generation, id: crypto.randomUUID() });

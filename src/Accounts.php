@@ -36,7 +36,10 @@ final class Accounts
         if ($action === 'clear') {
             $this->db->run('DELETE FROM recent_calls WHERE account=?',[$id]);
         } elseif ($action === 'delete') {
-            $this->db->run('DELETE FROM accounts WHERE id=?',[$id]);
+            $this->db->transaction(function () use ($id) {
+                $this->db->run("DELETE FROM rooms WHERE creator=? AND (permanent=1 OR visibility='friends')",[$id]);
+                $this->db->run('DELETE FROM accounts WHERE id=?',[$id]);
+            });
             $this->setLogin('',0);
             return ['user'=>null];
         } elseif ($action === 'profile') {

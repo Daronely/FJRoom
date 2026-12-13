@@ -1,4 +1,11 @@
 const labels = {
+  اتاق‌ها: 'Rooms',
+  دوستان: 'Friends',
+  ظاهر: 'Theme',
+  خروج: 'Leave',
+  'بازگشت به تماس': 'Return to call',
+  'نمای کارتی': 'Grid view',
+  'نمای فهرست': 'List view',
   'FJRoom — اتاق گفت‌وگوی صوتی': 'FJRoom — Voice rooms',
   ابزارها: 'Tools',
   'تنظیمات صدا': 'Audio settings',

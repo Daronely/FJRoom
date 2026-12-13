@@ -1,7 +1,7 @@
-import { $, el, action, icon, notify } from './ui.js?v=3';
-import { t, locale } from './language.js?v=3';
-import * as audio from './audio.js?v=3';
-import { makeContext, capture } from './voice.js?v=3';
+import { $, el, action, icon, notify } from './ui.js?v=4';
+import { t, locale } from './language.js?v=4';
+import * as audio from './audio.js?v=4';
+import { makeContext, capture } from './voice.js?v=4';
 const panel = $('sound'),
   trigger = $('settings'),
   talk = $('talk');
@@ -9,11 +9,17 @@ let current,
   preview,
   animation,
   holding = false;
+let rollback;
 function stopTest() {
   const active = preview;
   preview = null;
   if (!active) return;
   clearInterval(active.timer);
+  active.source?.disconnect();
+  active.recorder?.disconnect();
+  active.playback?.stop();
+  const room = current();
+  audio.isolate(false, room && !room.done ? room.localChanged : null);
   active.input?.stop();
   active.ctx?.close().catch(() => {});
   active.reset();
@@ -22,6 +28,8 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function closeSound() {
   if (trigger.getAttribute('aria-expanded') !== 'true') return;
   trigger.setAttribute('aria-expanded', 'false');
+  rollback?.();
+  rollback = null;
   stopTest();
   if (panel.contains(document.activeElement)) trigger.focus({ preventScroll: true });
   panel.inert = true;
@@ -51,7 +59,26 @@ function openSound() {
   panel.removeAttribute('data-processor');
   panel.inert = false;
   panel.dir = t('rtl', 'ltr');
-  const draft = { ...audio.preferences };
+  const baseline = { ...audio.preferences };
+  const draft = { ...baseline };
+  const apply = (next) => {
+    const refresh = Object.keys(next).some(
+      (k) => !['ptt', 'gain'].includes(k) && next[k] !== audio.preferences[k],
+    );
+    Object.assign(audio.preferences, next);
+    audio.liveGain(next.gain);
+    const room = current();
+    if (room && !room.done) {
+      audio.talk(false, room.localChanged);
+      if (refresh && audio.wantsMic()) audio.mic(true, room.localChanged, true);
+    }
+    renderTalk();
+  };
+  rollback = () => apply(baseline);
+  const change = () => {
+    apply(draft);
+    if (preview?.restart && !preview.ending) preview.restart();
+  };
   const header = el('div', undefined, 'sound-head');
   const title = el('h2', t('تنظیمات صدا', 'Audio settings'));
   title.id = 'soundTitle';
@@ -85,7 +112,7 @@ function openSound() {
       () => {
         draft[key] = !draft[key];
         button.setAttribute('aria-checked', String(draft[key]));
-        stopTest();
+        change();
       },
       'switch option-row',
     );
@@ -117,7 +144,7 @@ function openSound() {
   }
   device.onchange = () => {
     draft.deviceId = device.value;
-    stopTest();
+    change();
   };
   const gain = el('input');
   gain.id = 'gain';
@@ -135,6 +162,8 @@ function openSound() {
   gain.oninput = () => {
     draft.gain = +gain.value;
     gainText.textContent = draft.gain.toLocaleString(locale()) + t('٪', '%');
+    audio.liveGain(draft.gain);
+    gain.style.setProperty('--level', draft.gain / 2 + '%');
     preview?.input?.setGain?.(draft.gain);
   };
   gain.oninput();
@@ -169,7 +198,7 @@ function openSound() {
   reduce.value = draft.noise;
   reduce.onchange = () => {
     draft.noise = reduce.value;
-    stopTest();
+    change();
   };
   filters.append(
     noiseLabel,
@@ -207,66 +236,126 @@ function openSound() {
   meter.value = 0;
   meter.id = 'meter';
   meter.setAttribute('aria-label', t('سطح ورودی', 'Input level'));
-  const caption = el(
-    'small',
-    t('تست محلی است و برای کسی پخش نمی‌شود.', 'Your mic test stays on this device.'),
+  const info = t(
+    'در تست، تماس بی‌صدا می‌شود. حداکثر ۱۵ ثانیه.',
+    'Call muted during test and replay. Up to 15 seconds.',
   );
+  const caption = el('small', info);
   const testLabel = t('تست صدا', 'Test mic');
   const test = action(
     testLabel,
     'mic',
     async () => {
-      if (preview) return stopTest();
+      if (preview) {
+        if (preview.ending || !preview.recorder) return stopTest();
+        preview.ending = true;
+        preview.recorder.port.postMessage('finish');
+        return;
+      }
+      const room = current();
+      audio.isolate(true, room?.localChanged);
       const active = (preview = {
-        ctx: makeContext(),
         reset() {
           meter.value = 0;
           test.replaceChildren(icon('mic'), testLabel);
           test.setAttribute('aria-pressed', 'false');
-          caption.textContent = t(
-            'تست محلی است و برای کسی پخش نمی‌شود.',
-            'Your mic test stays on this device.',
-          );
+          caption.textContent = info;
+          delete panel.dataset.processor;
+          delete panel.dataset.playing;
         },
       });
-      test.replaceChildren(icon('mic-off'), t('پایان تست', 'Stop test'));
-      test.setAttribute('aria-pressed', 'true');
-      try {
-        const ctx = active.ctx;
-        await ctx.resume();
-        if (active !== preview) return;
-        let fallback = false;
-        const input = await capture(ctx, { ...draft }, () => {
-          fallback = true;
-        });
-        if (preview !== active) {
-          input.stop();
-          return;
-        }
-        active.input = input;
-        enumerate();
-        caption.textContent = fallback
-          ? t('فیلتر پیشرفته پشتیبانی نمی‌شود.', 'Studio mode is unavailable.')
-          : input.enhanced
-            ? t('حذف نویز RNNoise فعال است.', 'RNNoise is active.')
-            : t('صحبت کن تا سطح صدا را ببینی.', 'Speak to check your input level.');
-        panel.dataset.processor = input.enhanced ? 'rnnoise' : 'browser';
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 512;
-        ctx.createMediaStreamSource(input.stream).connect(analyser);
-        const buf = new Float32Array(512);
-        active.timer = setInterval(() => {
-          analyser.getFloatTimeDomainData(buf);
-          const peak = buf.reduce((v, x) => Math.max(v, Math.abs(x)), 0);
-          meter.value = Math.min(1, Math.max(meter.value * 0.7, Math.sqrt(peak)));
-        }, 70);
-      } catch {
+      const fail = () => {
         if (active !== preview) return;
         stopTest();
         caption.textContent = t(
-          'دسترسی میکروفون و دستگاه ورودی را بررسی کن.',
-          'Check your input and microphone permission.',
+          'دسترسی میکروفون و پشتیبانی مرورگر را بررسی کن.',
+          'Check your browser and microphone permission.',
         );
+      };
+      test.replaceChildren(icon('mic-off'), t('پایان تست', 'Stop test'));
+      test.setAttribute('aria-pressed', 'true');
+      caption.textContent = t('در حال آماده‌سازی…', 'Starting…');
+      try {
+        const ctx = (active.ctx = makeContext());
+        await ctx.resume();
+        if (active !== preview) return;
+        await ctx.audioWorklet.addModule(new URL('./recorder.js', import.meta.url));
+        if (active !== preview) return;
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        const buf = new Float32Array(512);
+        active.timer = setInterval(() => {
+          analyser.getFloatTimeDomainData(buf);
+          meter.value = Math.min(
+            1,
+            Math.max(meter.value * 0.7, Math.sqrt(buf.reduce((v, x) => Math.max(v, Math.abs(x)), 0))),
+          );
+        }, 70);
+        let serial = 0;
+        active.restart = async () => {
+          const request = ++serial;
+          let input,
+            fallback = false;
+          try {
+            input = await capture(ctx, { ...draft }, () => {
+              fallback = true;
+            });
+          } catch {
+            if (request === serial) fail();
+            return;
+          }
+          if (active !== preview || request !== serial || active.ending) {
+            input.stop();
+            return;
+          }
+          active.source?.disconnect();
+          active.input?.stop();
+          active.input = input;
+          input.setGain?.(draft.gain);
+          enumerate();
+          const src = (active.source = ctx.createMediaStreamSource(input.stream));
+          if (!active.recorder) {
+            const rec = (active.recorder = new AudioWorkletNode(ctx, 'local-recorder', {
+              channelCount: 1,
+              channelCountMode: 'explicit',
+            }));
+            rec.connect(ctx.destination);
+            rec.onprocessorerror = fail;
+            rec.port.onmessage = ({ data }) => {
+              if (active !== preview) return;
+              active.ending = true;
+              active.source.disconnect();
+              active.input.stop();
+              rec.disconnect();
+              if (!data.length) return stopTest();
+              const clip = ctx.createBuffer(1, data.length, ctx.sampleRate);
+              clip.copyToChannel(data, 0);
+              const player = (active.playback = ctx.createBufferSource());
+              player.buffer = clip;
+              player.connect(ctx.destination);
+              player.connect(analyser);
+              test.replaceChildren(icon('volume-x'), t('توقف پخش', 'Stop replay'));
+              panel.dataset.playing = 'true';
+              caption.textContent = t(
+                'پخش صدای خودت · فقط برای تو',
+                'Playing your recording · only you can hear it',
+              );
+              player.onended = () => {
+                if (preview === active) stopTest();
+              };
+              player.start();
+            };
+          }
+          src.connect(active.recorder);
+          src.connect(analyser);
+          panel.dataset.processor = input.enhanced ? 'rnnoise' : 'browser';
+          caption.textContent = fallback
+            ? t('حالت استاندارد فعال است.', 'Using standard mode.')
+            : t('صحبت کن و برای شنیدن، پایان تست را بزن.', 'Speak, then stop the test to listen.');
+        };
+        await active.restart();
+      } catch {
+        fail();
       }
     },
     'soft',
@@ -277,14 +366,10 @@ function openSound() {
   const save = action(
     t('ذخیرهٔ تنظیمات', 'Save settings'),
     'check',
-    async () => {
-      closeSound();
+    () => {
+      rollback = null;
       audio.savePreferences(draft);
-      const room = current();
-      if (room) {
-        audio.talk(false, room.localChanged);
-        if (audio.wantsMic()) await audio.mic(true, room.localChanged, true);
-      }
+      closeSound();
       renderTalk();
     },
     'primary',
@@ -334,6 +419,7 @@ export function renderTalk() {
 }
 export function setupSound(room) {
   current = room;
+  window.addEventListener('roomclosing', closeSound);
   trigger.onclick = () => (trigger.getAttribute('aria-expanded') === 'true' ? closeSound() : openSound());
   document.addEventListener('micchange', renderTalk);
   document.addEventListener('localechange', closeSound);

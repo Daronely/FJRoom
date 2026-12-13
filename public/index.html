@@ -8,14 +8,15 @@
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=3">
-  <link rel="stylesheet" href="assets/glass.css?v=3">
-  <script type="module" src="assets/v3/app.js?v=3"></script>
+  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/glass.css?v=4">
+  <link rel="stylesheet" href="assets/social.css?v=4">
+  <script type="module" src="assets/v4/app.js?v=4"></script>
 </head>
 <body>
-  <div class="ocean" aria-hidden="true"></div>
+  <div class="ocean" aria-hidden="true"></div><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
   <header class="top">
-    <div class="brand" dir="ltr"><img src="assets/mark.svg" width="36" height="36" alt="">FJRoom</div>
+    <button class="brand" id="brand" dir="ltr"><img src="assets/mark.svg" width="36" height="36" alt="">FJRoom</button>
     <nav aria-label="ابزارها">
       <div class="anchor">
       <button id="settings" class="soft icon" aria-controls="sound" aria-expanded="false" aria-label="تنظیمات صدا" title="تنظیمات صدا"><i data-i="settings"></i></button>
@@ -34,11 +35,17 @@
       </div>
       <h1 id="title">دور هم، با یک لینک</h1>
       <p class="tagline">گفت‌وگوی صوتی، بدون نیاز به ثبت‌نام</p>
+      <div id="pausedCall" hidden>
+        <p id="callSummary"></p>
+        <button class="primary" id="backToCall"><i data-i="headphones"></i>بازگشت به تماس</button>
+        <div class="quick"><button id="quickMic" class="soft"></button><button id="quickLeave" class="soft danger"><i data-i="phone-off"></i>خروج</button></div>
+      </div>
       <div class="segments" role="group" aria-label="روش ورود">
         <button id="create" aria-pressed="true"><i data-i="plus"></i>اتاق جدید</button>
         <button id="join" aria-pressed="false"><i data-i="log-in"></i>ورود به اتاق</button>
       </div>
       <form id="entry">
+        <button type="button" class="input" hidden id="picked"></button>
         <div id="codeField" class="field" hidden>
           <label for="code">کد یا لینک دعوت</label>
           <div class="input"><i data-i="link-2"></i><input id="code" dir="ltr" spellcheck="false" autocomplete="off" maxlength="500" placeholder="کد یا لینک اتاق را وارد کن"><button id="paste" type="button" class="icon" aria-label="چسباندن کد"><i data-i="clipboard-paste"></i></button></div>
@@ -53,9 +60,11 @@
             <button type="button" data-count="2" aria-pressed="true">۲ نفر</button>
             <button type="button" data-count="3" aria-pressed="false">۳ نفر</button>
             <button type="button" data-count="4" aria-pressed="false">۴ نفر</button>
+            <button type="button" id="moreSeats"><i data-i="crown"></i><b dir="ltr">4+</b></button>
           </div>
         </div>
         <p class="beta" hidden id="beta">تماس گروهی آزمایشی است و به اینترنت بیشتری نیاز دارد.</p>
+        <button type="button" id="roomOptions"><i data-i="settings-2"></i><span></span><small></small><i data-i="chevron-left"></i></button>
         <div class="options">
           <button id="mic" class="switch" type="button" role="switch" aria-checked="false"><i data-i="mic-off"></i>میکروفون<span class="track"></span></button>
           <button id="protect" type="button" aria-expanded="false" aria-controls="secretField"><i data-i="lock-keyhole"></i><span>افزودن رمز</span></button>
@@ -67,13 +76,20 @@
         <p id="error" role="alert" hidden></p>
         <button class="primary" id="start" disabled><span>ساخت اتاق</span><i data-i="arrow-left"></i></button>
       </form>
+      <div class="launch">
+        <button id="discover"><i data-i="globe"></i>اتاق‌ها</button>
+        <button id="contacts"><i data-i="users-round"></i>دوستان</button>
+        <button id="theme"><i data-i="palette"></i>ظاهر</button>
+        <button id="pro"><i data-i="crown"></i>Pro</button>
+      </div>
+      <small id="sharedNotice" hidden></small>
       <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
     </section>
     <section id="personal" class="glass" hidden></section>
     </div>
     <section class="glass" id="room" hidden aria-label="اتاق صوتی">
       <div class="room-head">
-        <div><h1>اتاق صوتی</h1><p class="muted" id="status" role="status"></p></div>
+        <div class="room-title"><h1 dir="auto" id="roomName">اتاق صوتی</h1><p class="muted" id="status" role="status"></p></div>
         <div class="tools">
           <button class="soft icon" id="manage" title="مدیریت اتاق" aria-label="مدیریت اتاق" hidden><i data-i="settings-2"></i></button>
           <button class="soft" id="invite"><i data-i="link-2"></i>دعوت</button>
@@ -84,12 +100,20 @@
         <span id="lockState"><i data-i="lock-keyhole"></i>ورود بسته است</span>
         <span title="زمان باقی‌مانده"><i data-i="timer"></i><span id="remaining"></span></span>
       </div>
-      <div class="seats" id="seats"></div>
+      <div class="viewrow">
+        <span id="roomKind"></span>
+        <div class="segments" id="viewMode">
+          <button id="gridMode" aria-pressed="true" aria-label="نمای کارتی"><i data-i="layout-grid"></i></button>
+          <button id="listMode" aria-pressed="false" aria-label="نمای فهرست"><i data-i="list"></i></button>
+        </div>
+      </div>
+      <div class="stage"><div class="seats" id="seats"></div>
       <div class="dock">
         <button id="toggle" class="soft icon" aria-label="میکروفون" aria-pressed="false"><i data-i="mic-off"></i></button>
         <button id="deaf" class="soft icon" aria-label="قطع صدای دریافتی" title="قطع صدای دریافتی" aria-pressed="false"><i data-i="headphones"></i></button>
         <button id="chatToggle" class="soft icon" aria-expanded="false" aria-label="گفت‌وگوی متنی" title="گفت‌وگوی متنی"><i data-i="message-circle"></i></button>
         <button id="hangup" class="soft danger icon" aria-label="خروج از اتاق" title="خروج از اتاق"><i data-i="phone-off"></i></button>
+      </div>
       </div>
       <button id="talk" class="soft" hidden></button>
       <p id="connectionNote" hidden class="muted" role="status"></p>
@@ -105,7 +129,7 @@
       </div>
     </section>
   </main>
-  <footer><span dir="ltr">Daronely<span class="dot">.</span>Dev</span><span class="live"><b></b><span id="health">در حال بررسی اتصال</span></span></footer>
+  <footer><a dir="ltr" href="https://github.com/Daronely" target="_blank" rel="noopener noreferrer">Daronely<span class="dot">.</span>Dev</a><span class="live"><b></b><span id="health">در حال بررسی اتصال</span></span></footer>
   <dialog class="glass" id="modal" aria-labelledby="modalTitle">
     <div class="room-head"><h2 id="modalTitle"></h2><button id="close" class="soft icon" aria-label="بستن"><i data-i="x"></i></button></div>
     <div id="content"></div>

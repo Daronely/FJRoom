@@ -1,7 +1,8 @@
-import { t, locale } from './language.js?v=3';
-import { $, el, action, icon, modal, notify } from './ui.js?v=3';
-import { post, describe } from './api.js?v=3';
-import * as audio from './audio.js?v=3';
+import { visibility } from './social.js?v=4';
+import { t, locale } from './language.js?v=4';
+import { $, el, action, icon, modal, notify } from './ui.js?v=4';
+import { post, describe } from './api.js?v=4';
+import * as audio from './audio.js?v=4';
 
 export const digits = (n) => n.toLocaleString(locale());
 function tool(id, label, symbol, click, cls) {
@@ -12,7 +13,7 @@ function tool(id, label, symbol, click, cls) {
 
 async function drawQR(canvas, url) {
   try {
-    const { default: encode } = await import('./qrcode.js?v=3');
+    const { default: encode } = await import('./qrcode.js?v=4');
     const code = encode(0, 'M');
     code.addData(url);
     code.make();
@@ -51,6 +52,11 @@ export class Controls {
     this.update(this.info);
   }
   tick() {
+    if (this.info.permanent) {
+      $('remaining').textContent = '∞';
+      $('remaining').parentElement.classList.remove('warning');
+      return;
+    }
     const seconds = Math.max(0, Math.ceil((this.until - Date.now()) / 1000));
     const unit = (n) => digits(n).padStart(2, t('۰', '0'));
     $('remaining').textContent = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
@@ -65,11 +71,15 @@ export class Controls {
     }
     if ((data.revision ?? 1) < (this.info.revision ?? 1)) return;
     if (data.revision > this.info.revision && !data.code && $('inviteCode')) $('modal').close();
-    for (const key of ['capacity', 'revision', 'locked', 'code']) {
+    for (const key of ['capacity', 'revision', 'locked', 'code', 'title', 'visibility', 'permanent']) {
       if (data[key] !== undefined) this.info[key] = data[key];
     }
     // A lost rotate response leaves no trusted copy of the new invitation.
     if (data.inviteDigest && this.info.code) this.validateInvite(data.inviteDigest);
+    $('roomKind').textContent = visibility(this.info.visibility);
+    const title = this.info.title || t('اتاق صوتی', 'Voice room');
+    $('roomName').textContent = $('roomName').title = title;
+    if (!$('pausedCall').hidden) $('callSummary').textContent = title;
     $('invite').hidden = !this.info.owner;
     $('lockState').hidden = !this.info.locked;
     this.room.layout();
@@ -85,7 +95,7 @@ export class Controls {
       this.room.save();
     }
   }
-  async apply(operation, target) {
+  async apply(operation, target, title) {
     if (this.pending || this.room.done) return;
     this.pending = true;
     const card = $('content');
@@ -95,6 +105,7 @@ export class Controls {
         ...this.room.details(),
         operation,
         target,
+        title,
         revision: this.info.revision || 1,
       });
       if (this.room.done) return;
@@ -104,6 +115,7 @@ export class Controls {
       $('modal').close();
       notify(
         {
+          rename: t('نام اتاق به‌روز شد.', 'Room renamed.'),
           lock: t('ورود بسته شد.', 'Room locked.'),
           unlock: t('ورود باز شد.', 'Room unlocked.'),
           rotate: t('لینک تازه آماده است.', 'Your new invitation is ready.'),
@@ -153,6 +165,24 @@ export class Controls {
               'Locking the room keeps current participants connected and blocks new guests.',
             ),
       ),
+      tool('rename', t('تغییر نام اتاق', 'Rename room'), 'pencil', () => {
+        const name = el('input');
+        name.id = 'newTitle';
+        name.className = 'input';
+        name.dir = 'auto';
+        name.maxLength = 40;
+        name.value = this.info.title || '';
+        name.placeholder = t('نام اتاق', 'Room name');
+        name.setAttribute('aria-label', name.placeholder);
+        const save = () => {
+          if (name.value.trim()) this.apply('rename', undefined, name.value.trim());
+        };
+        name.onkeydown = (e) => {
+          if (e.key === 'Enter') save();
+        };
+        modal(t('تغییر نام اتاق', 'Rename room'), name, action(t('ذخیره', 'Save'), 'check', save, 'primary'));
+        name.focus();
+      }),
       lock,
       rotate,
       el(
