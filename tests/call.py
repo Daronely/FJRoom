@@ -1,5 +1,6 @@
 """Run against a disposable FJRoom instance with an unused test database."""
 import os
+from time import monotonic
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -39,7 +40,7 @@ def audio_stats(page):
 def live(page):
     try:
         expect(page.locator("#room")).to_be_visible(timeout=30000)
-        page.wait_for_function("connections.at(-1)?.connectionState === 'connected'", timeout=40000)
+        expect(page.locator("#status.connected")).to_be_visible(timeout=40000)
         expect(page.locator("#text")).to_be_enabled(timeout=10000)
     except Exception:
         print("Visible state", page.locator("#status").inner_text(),page.locator("#error").text_content(),errors)
@@ -115,12 +116,14 @@ with sync_playwright() as pw:
     b.reload()
     live(b)
     expect(b.locator("#messages")).not_to_contain_text(message)
-    b.wait_for_function("""async () => {
-      const report=await connections.at(-1).getStats();
-      return Array.from(report.values()).some(s=>s.type==='inbound-rtp' &&
-             s.kind==='audio' && s.packetsReceived>0 && s.totalAudioEnergy>0);
-    }""",timeout=10000)
-    print("Audio after guest reload",audio_stats(b),flush=True)
+    deadline = monotonic() + 10
+    while monotonic() < deadline:
+        stats = audio_stats(b)
+        if stats["packets"] > 0 and stats["energy"] > 0:
+            break
+        b.wait_for_timeout(150)
+    assert stats["packets"] > 0 and stats["energy"] > 0
+    print("Audio after guest reload", stats, flush=True)
     print("Reconnect OK",flush=True)
     a.click("#hangup")
     a.click("#content button.primary")
