@@ -96,7 +96,7 @@ final class Rooms
     private function member(string $id, int $epoch): array
     {
         $now = time();
-        $me = $this->db->run('SELECT m.*,r.expires FROM members m JOIN rooms r ON r.id=m.room_id
+        $me = $this->db->run('SELECT m.*,r.expires,r.invite_digest FROM members m JOIN rooms r ON r.id=m.room_id
           JOIN members host ON host.room_id=r.id AND host.owner=1
           WHERE m.id=? AND m.session_digest=? AND m.lease>? AND host.lease>? AND r.expires>?',
           [$id,$this->session,$now,$now,$now])->fetch();
@@ -113,11 +113,14 @@ final class Rooms
         $id = field($input,'member',32);
         $epoch = $input['epoch'] ?? 0;
         if (!is_int($epoch) || $epoch<1) throw new Failure(422,'invalid');
-        $me = $this->member($id, $epoch);
-        $now = time();
-        if ($action==='sync' && empty($input['out']) && empty($input['ack']) &&
-            $me['lease'] > $now + $this->config['lease_seconds'] - 15) {
-            return $this->snapshot($me);
+        if ($action==='sync' && empty($input['out']) && empty($input['ack'])) {
+            // Observe the roster and its pending signals in one SQLite read snapshot.
+            $snapshot = $this->db->transaction(function () use ($id,$epoch) {
+                $me = $this->member($id,$epoch);
+                if ($me['lease']<=time()+$this->config['lease_seconds']-15) return null;
+                return $this->snapshot($me);
+            }, readOnly: true);
+            if ($snapshot!==null) return $snapshot;
         }
         return $this->db->transaction(function () use ($action,$input,$id,$epoch) {
             $me = $this->member($id,$epoch);
@@ -151,7 +154,7 @@ final class Rooms
         $signals = $this->db->run('SELECT seq,sender,payload FROM signals WHERE recipient=? AND expires>? AND payload IS NOT NULL ORDER BY seq LIMIT 32',
             [$me['id'],$now])->fetchAll();
         return ['peers'=>$peers,'signals'=>$signals,'epoch'=>$me['epoch'],'ttl'=>min($me['lease'],$me['expires'])-$now,
-            'remaining'=>$me['expires']-$now]+$this->policy($me['room_id']);
+            'remaining'=>$me['expires']-$now,'inviteDigest'=>$me['owner'] ? $me['invite_digest'] : null]+$this->policy($me['room_id']);
     }
 
     private function policy(string $room): array

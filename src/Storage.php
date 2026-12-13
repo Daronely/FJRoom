@@ -36,9 +36,9 @@ final class Storage
         return $stmt;
     }
 
-    public function transaction(callable $work): mixed
+    public function transaction(callable $work, bool $readOnly = false): mixed
     {
-        $this->db->exec('BEGIN IMMEDIATE');
+        $this->db->exec($readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE');
         try {
             $result = $work();
             $this->db->exec('COMMIT');
