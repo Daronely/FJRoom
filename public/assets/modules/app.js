@@ -1,15 +1,28 @@
-import { $, el, action, modal, notify, icon } from './ui.js';
-import { bootstrap, post, describe } from './api.js';
-import { Room, savedRoom } from './room.js';
-import * as audio from './audio.js';
+import { $, el, health, action, modal, notify, icon } from './ui.js?v=2';
+import { bootstrap, post, describe } from './api.js?v=2';
+import { Room, savedRoom } from './room.js?v=2';
+import * as audio from './audio.js?v=2';
 
 let joining = false,
   protect = false,
+  capacity = 2,
   wantMic = false,
   room,
   ice;
 function mode(join) {
+  if (join !== joining) {
+    protect = false;
+    $('password').value = '';
+    $('password').type = 'password';
+    $('protect').setAttribute('aria-expanded', 'false');
+    $('reveal').replaceChildren(icon('eye'));
+    $('reveal').setAttribute('aria-label', 'نمایش رمز');
+    $('secretField').hidden = true;
+    $('password').required = false;
+  }
   joining = join;
+  $('capacity').hidden = join;
+  $('beta').hidden = join || capacity === 2;
   $('create').parentNode.classList.toggle('joining', join);
   $('create').setAttribute('aria-pressed', String(!join));
   $('join').setAttribute('aria-pressed', String(join));
@@ -27,6 +40,15 @@ function changeMic() {
   $('mic').setAttribute('aria-checked', String(wantMic));
   $('mic').firstElementChild.replaceWith(icon(wantMic ? 'mic' : 'mic-off'));
 }
+for (const button of document.querySelectorAll('[data-count]')) {
+  button.onclick = () => {
+    capacity = Number(button.dataset.count);
+    for (const item of document.querySelectorAll('[data-count]')) {
+      item.setAttribute('aria-pressed', String(button === item));
+    }
+    $('beta').hidden = capacity === 2;
+  };
+}
 $('create').onclick = () => mode(false);
 $('join').onclick = () => mode(true);
 $('protect').onclick = () => {
@@ -35,7 +57,12 @@ $('protect').onclick = () => {
   $('secretField').hidden = !protect;
   $('password').required = protect;
   if (protect) $('password').focus();
-  else $('password').value = '';
+  else {
+    $('password').value = '';
+    $('password').type = 'password';
+    $('reveal').replaceChildren(icon('eye'));
+    $('reveal').setAttribute('aria-label', 'نمایش رمز');
+  }
   mode(joining);
 };
 $('reveal').onclick = () => {
@@ -86,7 +113,7 @@ $('help').onclick = () =>
     el('p', '۱. نامت را بنویس و «ساخت اتاق» را بزن. در صورت تمایل برای اتاق رمز بگذار.'),
     el(
       'p',
-      '۲. از بخش دعوت، لینک را برای یک نفر بفرست. هر اتاق فعلاً دو نفر ظرفیت دارد و تا چهار ساعت باز می‌ماند.',
+      '۲. از بخش دعوت، لینک یا کد QR را با دوستانت به اشتراک بگذار. اتاق تا چهار ساعت باز می‌ماند. ظرفیت دو تا چهار نفر است.',
     ),
     el(
       'p',
@@ -95,6 +122,10 @@ $('help').onclick = () =>
     el(
       'p',
       'اگر تماس برقرار نشد، روی یک شبکهٔ دیگر دوباره امتحان کن. بعضی شبکه‌ها اتصال مستقیم را محدود می‌کنند.',
+    ),
+    el(
+      'p',
+      '۴. میزبان می‌تواند ورود را ببندد، لینک را عوض کند و از منوی هر نفر او را از اتاق خارج کند. لینک قبلی بعد از حذف مهمان باطل می‌شود.',
     ),
     action('حریم خصوصی', 'shield-check', privacy),
   );
@@ -165,23 +196,22 @@ async function enter(info, resume) {
   $('lobby').hidden = true;
   $('room').hidden = false;
   $('room').classList.add('enter');
+  const current = room;
   try {
     await room.start(resume);
   } catch (error) {
-    room.finish(false, describe(error));
+    current.finish(false, describe(error));
     return;
   }
-  if (!resume && wantMic) audio.mic(true, room.localChanged);
+  if (room === current && !resume && wantMic) audio.mic(true, room.localChanged);
 }
 async function connect() {
   try {
     ice = await bootstrap();
-    $('health').textContent = 'سرور متصل است';
-    $('health').parentNode.classList.add('online');
+    health(true);
     return true;
   } catch {
-    $('health').textContent = 'سرور در دسترس نیست';
-    $('health').parentNode.classList.remove('online');
+    health(false);
     return false;
   }
 }
@@ -192,6 +222,8 @@ $('entry').onsubmit = async (event) => {
   const code = $('code').value.split('#').at(-1).replace(/[\s-]/g, '').toLowerCase();
   const data = {
     name: $('name').value.trim(),
+    protocol: 2,
+    capacity,
     code: joining ? code : '',
     password: protect ? $('password').value : '',
   };
@@ -200,7 +232,7 @@ $('entry').onsubmit = async (event) => {
   try {
     if (!globalThis.RTCPeerConnection || !globalThis.isSecureContext) throw new Error('browser');
     if (joining && !/^[0-9a-f]{32}$/.test(code)) throw new Error('invite');
-    if (!data.name) throw new Error('name');
+    if (!/[\p{L}\p{N}]/u.test(data.name)) throw new Error('name');
     if (
       protect &&
       (Array.from(data.password).length < 6 || new TextEncoder().encode(data.password).length > 72)
@@ -215,6 +247,7 @@ $('entry').onsubmit = async (event) => {
     await enter(info, false);
   } catch (error) {
     if (!room) audio.stop();
+    if (joining && !protect && error.message === 'invite') $('protect').click();
     $('error').textContent =
       error.message === 'browser' ? 'برای تماس از مرورگر به‌روز و اتصال امن استفاده کن.' : describe(error);
     $('error').hidden = false;
@@ -244,4 +277,8 @@ async function init() {
   }
   $('start').disabled = false;
 }
+window.addEventListener('offline', () => health(false));
+window.addEventListener('online', () => {
+  if (!room) connect();
+});
 init();

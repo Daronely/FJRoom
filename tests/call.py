@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     b.click("#mic")
     b.click("#start")
     expect(b.locator("#error")).to_be_visible()
-    b.click("#protect")
+    expect(b.locator("#secretField")).to_be_visible()
     b.fill("#password","testing-room-only")
     b.click("#start")
     expect(b.locator("#room")).to_be_visible()

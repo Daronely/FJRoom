@@ -17,6 +17,16 @@ with sync_playwright() as pw:
             page.click(selector)
             assert page.evaluate("document.body.scrollWidth<=innerWidth")
         assert page.eval_on_selector('.ball','b=>getComputedStyle(b).animationName')=='none'
+    page.click('#protect')
+    page.fill('#password','room-check')
+    page.click('#reveal')
+    page.click('#join')
+    assert page.input_value('#password')==''
+    assert page.get_attribute('#password','type')=='password'
+    page.click('#create')
+    page.fill('#name','...')
+    page.click('#start')
+    expect(page.locator('#error')).to_be_visible()
     page.click('#dice')
     assert page.input_value('#name')
     page.click('#mic')
@@ -24,6 +34,10 @@ with sync_playwright() as pw:
     expect(page.locator('#room')).to_be_visible()
     expect(page.locator('#toast')).to_contain_text('مجوز')
     expect(page.locator('#toggle')).to_have_attribute('aria-pressed','false')
+    page.context.set_offline(True)
+    expect(page.locator('#health')).to_have_text('ارتباط با سرور قطع شد')
+    page.context.set_offline(False)
+    expect(page.locator('#health')).to_have_text('سرور متصل است',timeout=10000)
     page.click('#hangup')
     page.click('#content .primary')
     print('Widths, reduced motion, settings, help, random names and denied mic OK')

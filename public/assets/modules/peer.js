@@ -1,10 +1,10 @@
-import * as audio from './audio.js';
+import * as audio from './audio.js?v=2';
 
 // A single designated offerer keeps simultaneous joins and ICE restarts deterministic.
 export class Peer {
-  constructor(other, owner, iceServers, events) {
+  constructor(other, initiator, iceServers, events) {
     this.other = other;
-    this.owner = owner;
+    this.initiator = initiator;
     this.events = events;
     this.waiting = [];
     this.closed = false;
@@ -12,11 +12,11 @@ export class Peer {
     this.generation = '';
     this.pc = new RTCPeerConnection({ iceServers });
     const pc = this.pc;
-    this.transceiver = owner ? pc.addTransceiver('audio', { direction: 'sendrecv' }) : null;
+    this.transceiver = initiator ? pc.addTransceiver('audio', { direction: 'sendrecv' }) : null;
     pc.ontrack = ({ track }) => {
       if (!this.closed && track.kind === 'audio') {
         const stream = new MediaStream([track]);
-        audio.attachRemote(stream);
+        audio.attachRemote(this.other.id, stream);
         events.audio(stream);
       }
     };
@@ -33,7 +33,7 @@ export class Peer {
         this.attempts = 0;
       } else if (state === 'failed' || state === 'disconnected') this.watch(4500);
     };
-    if (owner) this.useChannel(pc.createDataChannel('chat'));
+    if (initiator) this.useChannel(pc.createDataChannel('chat'));
     else
       pc.ondatachannel = (e) => {
         if (e.channel.label === 'chat' && !this.channel) this.useChannel(e.channel);
@@ -44,7 +44,7 @@ export class Peer {
 
   async start() {
     await this.replace();
-    if (this.owner) await this.offer(false);
+    if (this.initiator) await this.offer(false);
   }
   async replace() {
     if (this.transceiver) await this.transceiver.sender.replaceTrack(audio.track());
@@ -63,7 +63,7 @@ export class Peer {
     if (this.closed || this.other.epoch !== data.epoch) return;
     const pc = this.pc;
     if (data.type === 'restart') {
-      if (this.owner && this.generation === data.generation) await this.offer(true);
+      if (this.initiator && this.generation === data.generation) await this.offer(true);
     } else if (data.type === 'ice') {
       const ice = { candidate: data.candidate, sdpMid: data.mid };
       if (data.generation === this.remoteGeneration) {
@@ -102,7 +102,7 @@ export class Peer {
       if (this.attempts++ >= 1) return this.events.state('unreachable');
       this.events.state('retry');
       try {
-        if (this.owner) await this.offer(true);
+        if (this.initiator) await this.offer(true);
         else if (this.generation) this.signal({ type: 'restart' });
       } catch {
         this.events.state('unreachable');
@@ -113,6 +113,7 @@ export class Peer {
   useChannel(channel) {
     this.channel = channel;
     channel.onopen = () => {
+      if (this.closed) return;
       this.publishMic();
       this.events.ready(true);
     };
@@ -140,14 +141,18 @@ export class Peer {
   }
   sendText(body) {
     if (this.channel?.readyState !== 'open' || this.channel.bufferedAmount > 65536) return false;
-    this.channel.send(JSON.stringify({ type: 'text', body }));
-    return true;
+    try {
+      this.channel.send(JSON.stringify({ type: 'text', body }));
+      return true;
+    } catch {
+      return false;
+    }
   }
   close() {
     this.closed = true;
     clearTimeout(this.timeout);
     this.channel?.close();
     this.pc.close();
-    audio.attachRemote(null);
+    audio.attachRemote(this.other.id, null);
   }
 }

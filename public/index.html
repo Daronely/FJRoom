@@ -8,8 +8,8 @@
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
-  <script type="module" src="assets/js/app.js"></script>
+  <link rel="stylesheet" href="assets/style.css?v=2">
+  <script type="module" src="assets/modules/app.js?v=2"></script>
 </head>
 <body>
   <div class="ocean" aria-hidden="true"></div>
@@ -40,6 +40,15 @@
           <label for="name">نام نمایشی</label>
           <div class="input"><i data-i="user-round"></i><input id="name" dir="auto" autocomplete="nickname" maxlength="30" placeholder="دوستات چی صدات کنن؟" required><button type="button" id="dice" title="انتخاب نام تصادفی" class="icon" aria-label="انتخاب نام تصادفی"><i data-i="dices"></i></button></div>
         </div>
+        <div id="capacity" role="group" aria-label="ظرفیت اتاق">
+          <span><i data-i="users-round"></i>ظرفیت اتاق</span>
+          <div class="choices">
+            <button type="button" data-count="2" aria-pressed="true">۲ نفر</button>
+            <button type="button" data-count="3" aria-pressed="false">۳ نفر</button>
+            <button type="button" data-count="4" aria-pressed="false">۴ نفر</button>
+          </div>
+        </div>
+        <p class="beta" hidden id="beta">تماس گروهی آزمایشی است و به اینترنت بیشتری نیاز دارد.</p>
         <div class="options">
           <button id="mic" class="switch" type="button" role="switch" aria-checked="false"><i data-i="mic-off"></i>میکروفون<span class="track"></span></button>
           <button id="protect" type="button" aria-expanded="false" aria-controls="secretField"><i data-i="lock-keyhole"></i><span>افزودن رمز</span></button>
@@ -49,14 +58,22 @@
           <div class="input"><i data-i="lock-keyhole"></i><input type="password" id="password" maxlength="72" autocomplete="off" placeholder="حداقل ۶ نویسه"><button type="button" id="reveal" aria-label="نمایش رمز" class="icon"><i data-i="eye"></i></button></div>
         </div>
         <p id="error" role="alert" hidden></p>
-        <button class="primary" id="start"><span>ساخت اتاق</span><i data-i="arrow-left"></i></button>
+        <button class="primary" id="start" disabled><span>ساخت اتاق</span><i data-i="arrow-left"></i></button>
       </form>
       <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
     </section>
     <section class="glass" id="room" hidden aria-label="اتاق صوتی">
       <div class="room-head">
         <div><h1>اتاق صوتی</h1><p class="muted" id="status" role="status"></p></div>
-        <button class="soft" id="invite"><i data-i="link-2"></i>دعوت</button>
+        <div class="tools">
+          <button class="soft icon" id="manage" title="مدیریت اتاق" aria-label="مدیریت اتاق" hidden><i data-i="settings-2"></i></button>
+          <button class="soft" id="invite"><i data-i="link-2"></i>دعوت</button>
+        </div>
+      </div>
+      <div class="room-meta">
+        <span><i data-i="users-round"></i><span id="occupancy"></span></span>
+        <span id="lockState"><i data-i="lock-keyhole"></i>ورود بسته است</span>
+        <span title="زمان باقی‌مانده"><i data-i="timer"></i><span id="remaining"></span></span>
       </div>
       <div class="seats" id="seats"></div>
       <div class="dock">
@@ -66,11 +83,13 @@
         <button id="hangup" class="soft danger icon" aria-label="خروج از اتاق" title="خروج از اتاق"><i data-i="phone-off"></i></button>
       </div>
       <p id="connectionNote" hidden class="muted" role="status"></p>
+      <button id="retry" class="soft" hidden><i data-i="refresh-cw"></i>اتصال دوباره</button>
       <button id="play" class="soft" hidden>پخش صدا</button>
       <div id="chat" hidden>
+        <div class="chat-bar"><strong>گفت‌وگو</strong><button id="chatClose" class="icon" aria-label="بستن گفتگو"><i data-i="x"></i></button></div>
         <div id="messages" role="log"></div>
         <form class="input" id="send">
-          <input id="text" placeholder="پیام بنویس…" dir="auto" aria-label="متن پیام" maxlength="1000" autocomplete="off">
+          <input id="text" disabled placeholder="پیام بنویس…" dir="auto" aria-label="متن پیام" maxlength="1000" autocomplete="off">
           <button class="icon" aria-label="ارسال پیام"><i data-i="send-horizontal"></i></button>
         </form>
       </div>

@@ -3,7 +3,7 @@ export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(svg.namespaceURI, 'use');
-  use.setAttribute('href', 'assets/icons.svg#' + name);
+  use.setAttribute('href', 'assets/icons.svg?v=2#' + name);
   svg.append(use);
   return svg;
 }
@@ -41,4 +41,10 @@ export function notify(message) {
   $('toast').textContent = message;
   $('toast').hidden = false;
   toastTimer = setTimeout(() => ($('toast').hidden = true), 4800);
+}
+
+export function health(ok) {
+  const online = ok && navigator.onLine;
+  $('health').textContent = online ? 'سرور متصل است' : 'ارتباط با سرور قطع شد';
+  $('health').parentNode.classList.toggle('online', online);
 }
