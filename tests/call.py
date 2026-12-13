@@ -113,6 +113,33 @@ with sync_playwright() as pw:
     b.click("#deaf")
     expect(b.locator("#toggle")).to_have_attribute("aria-pressed","true")
     print("Chat and audio controls OK",flush=True)
+    b.click('#settings')
+    b.click('#ptt')
+    b.click('#saveSound')
+    expect(b.locator('#talk')).to_be_visible()
+    expect(b.locator('#toggle')).to_have_attribute('aria-pressed','false')
+    b.locator('#text').focus()
+    b.keyboard.down('v')
+    expect(b.locator('#toggle')).to_have_attribute('aria-pressed','false')
+    b.keyboard.up('v')
+    b.click('#chatClose')
+    b.wait_for_timeout(700)
+    before=audio_stats(a)['energy']
+    a.wait_for_timeout(900)
+    assert audio_stats(a)['energy']-before < .001
+    b.keyboard.down('v')
+    expect(b.locator('#toggle')).to_have_attribute('aria-pressed','true')
+    deadline=monotonic()+6
+    while monotonic()<deadline and audio_stats(a)['energy']-before<.01:
+        a.wait_for_timeout(100)
+    assert audio_stats(a)['energy']-before>.01
+    b.keyboard.up('v')
+    expect(b.locator('#toggle')).to_have_attribute('aria-pressed','false')
+    b.wait_for_timeout(650)
+    before=audio_stats(a)['energy']
+    a.wait_for_timeout(900)
+    assert audio_stats(a)['energy']-before < .001
+    print("Remote energy confirmed hold, release and the typing guard",flush=True)
     b.reload()
     live(b)
     expect(b.locator("#messages")).not_to_contain_text(message)

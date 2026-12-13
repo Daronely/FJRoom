@@ -32,3 +32,21 @@ To save test screenshots, set `FJ_SHOTS` to an existing private directory.
 - Invite guests with a QR scan from a second device. Confirm the room password must be communicated separately. Lock the room, try a new guest, resume a current member and unlock. Rotate the invitation and check that the old one stops working.
 - In a group of four, have each participant speak in sequence. On one device reduce a single participant's volume, then restore it. Test chat with the phone keyboard open. Remove a guest and confirm the other three can still hear one another.
 - Measure success rate, time to first audio, loss, jitter, device CPU and provider resource use before increasing capacity. A successful local test cannot establish cross-network reliability.
+
+## Version three checks
+
+Run `python3 tests/layouts.py`, `python3 tests/filters.py` and `python3 tests/sound.py` against the local test server. The layout suite checks both languages at nine viewport sizes from 320 × 568 through 1440 × 900, including landscape. It verifies anchoring, overflow, reduced motion and animated opening. The sound suite checks worklet initialization, persistence, language changes and key, pointer and focus release. The filter suite uses a known 60 Hz tone and a 1 kHz reference to check attenuation and gain. These tests cannot establish intelligibility in real wind.
+
+For the account test use an isolated local instance with outgoing mail redirected to the supplied capture script. Use the same private temporary directory in both terminals and disposable test data. The local configuration must use the loopback origin on port 3012.
+
+```sh
+export FJ_MAIL_DIR="$(mktemp -d)"
+PHP_CLI_SERVER_WORKERS=4 php -d sendmail_path="$PWD/tests/capture-mail.sh" -S 127.0.0.1:3012 -t public &
+server=$!
+python3 tests/accounts.py
+kill "$server"
+```
+
+The test covers first sign-in, rejected and consumed codes, profile image editing, session persistence, history, sign-out, second sign-in, clearing history and account deletion. Treat the capture directory as private and dispose of it with the test environment.
+
+On real devices, open the panel in portrait and landscape, use both languages and check the on-screen keyboard. Compare standard and studio noise reduction with steady background sound, then with speech and wind. Check for clipped consonants and excessive compression. Have a listener confirm that releasing V, typing in chat, switching tabs and releasing the on-screen talk button stop transmission. Confirm delivery to an authorized inbox and repeat sign-in with a fresh code in the requesting browser.

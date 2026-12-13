@@ -26,6 +26,20 @@ The current tab saves the invitation and membership details in session storage f
 
 ## Trust boundaries
 
-WebRTC protects audio and chat in transit. Participants trust the application and signaling host. Peers may learn IP addresses, and the default Google STUN service sees network metadata. Hosting logs and backups may retain separate metadata. PHP does not provide anonymity, verified identities, chat history or protection against recording.
+WebRTC protects audio and chat in transit. Participants trust the application and signaling host. Peers may learn IP addresses, and the default Google STUN service sees network metadata. Hosting logs and backups may retain separate metadata. Verifying an email address does not verify a participant’s identity. The app provides no anonymity, chat history or protection against recording.
 
 The client inserts participant and chat strings as text. Refreshing the page clears the local message list. Each client keeps up to 150 chat and system entries. No offline messages are queued. Each sender contacts peers directly, so participants can receive different subsets or ordering during connectivity changes. Rate controls apply to bootstrap, admission and signaling writes. Use provider-level controls for sustained traffic and read-only polling. This pilot has no independent security audit.
+
+## Optional accounts
+
+Guest room membership remains independent of the account. The login flow binds one six-digit email challenge to a browser session. The server stores a password hash, reserves one of five attempts before comparing it, and consumes the challenge transactionally on success. Challenges expire after ten minutes. The application limits sends by browser, destination, network and site. PHP sends plain-text mail via the hosting account's transport. Delivery depends on the receiving provider.
+
+A successful verification creates or finds the account and issues an independent random HttpOnly account cookie for up to 30 days. A fresh bootstrap still supplies the CSRF token for requests. Sign-out revokes the current login. Account deletion removes the profile, history and all login sessions. Neither action implicitly ends a guest voice connection.
+
+The profile stores an email address, optional name and a 160 × 160 JPEG. The client crops and re-encodes a selected image. Only the account owner receives the thumbnail in a JSON response. On admission a signed-in participant gets an entry containing their own room name, host status, capacity, start time and random membership identifier. The last ten entries are retained for up to 30 days. Expired entries are excluded from results before request-triggered cleanup removes them. Hosting logs, mail and backups have separate retention policies.
+
+## Voice processing
+
+Browser input constraints request echo cancellation, automatic gain and standard noise suppression where supported. Studio mode uses a local AudioWorklet at 48 kHz and attempts to fall back to browser suppression if initialization fails. The optional high-pass filter attenuates low-frequency wind rumble. Speech presence, manual gain and compression run before the processed stream is shared with peer connections. Results depend on the microphone, environment and browser.
+
+Push to talk gates both the input and outgoing tracks. Releasing the key or pointer, losing focus, opening a dialog or hiding the document ends transmission. Deafen also silences playback. A local test captures its own stream and meter. Stopping the test or closing the panel releases that stream. A live call continues separately during a test.

@@ -15,3 +15,11 @@ The PHP development server is intended for loopback tests only. No cron job is r
 2. Upload the new `public/assets/modules/` folder, stylesheet, icon sheet and license. Install `migrations/002.sql` alongside the first migration. Update `src/Storage.php` before `src/Rooms.php`. The first request applies missing migrations in a single transaction. Existing rooms keep their two seats.
 3. Confirm a successful HTTPS bootstrap from `api.php` and publish `public/index.html` last. Check the new module requests and test the complete room lifecycle. A browser that loaded the earlier pilot must refresh before joining a group.
 4. If a rollback is necessary, stop admission and drain active group rooms before restoring the previous runtime and assets. Leave the additive tables in place. Restoring an older database can revive revoked invitations or discard newer room state.
+
+## Upgrade the group pilot to version three
+
+Keep a private release backup. Upload the new font, icon sheet, glass stylesheet, `public/assets/v3/` and `public/assets/voice/` before switching the entry page. Retain earlier assets for open tabs. Install `migrations/003.sql` and `src/Accounts.php`, then update `src/Storage.php` and `public/api.php`. Use the existing private database. The migration adds account tables and preserves active rooms.
+
+Set `mail_from` in the private configuration to an approved sender on the hosting domain. PHP's mail transport must be available for sign-in. Configure the hosting provider's email authentication records and check a delivery to an address you control. A successful mail submission alone cannot confirm inbox delivery. Guest calls remain available without mail.
+
+Preserve the provider's PHP settings while applying the current Content Security Policy. Studio mode needs same-origin AudioWorklet assets and the narrow `wasm-unsafe-eval` permission for WebAssembly. Serve the model with the WebAssembly media type. Confirm the account endpoint and bootstrap work before publishing `public/index.html`. Verify both languages, the mic test and one-to-one and group calls over HTTPS. To roll back, restore the previous application and policy while retaining the additive database tables privately.
