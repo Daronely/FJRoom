@@ -5,3 +5,7 @@ Options -Indexes
     Header always set Permissions-Policy "microphone=(self), camera=(), geolocation=()"
     Header always set Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; media-src 'self' blob:; connect-src 'self'"
 </IfModule>
+
+<FilesMatch "(?i)^(php\.ini|\.user\.ini|\.ht.*)$">
+    Require all denied
+</FilesMatch>

@@ -46,10 +46,11 @@ final class Storage
     {
         $now = time();
         $bucket = hash('sha256', $key . ':' . intdiv($now, $window));
-        $hits = $this->run('INSERT INTO attempts VALUES (?,1,?)
-              ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',
-              [$bucket, $now + $window])->fetchColumn();
-        if ((int)$hits > $max) {
+        // Atomic on SQLite 3.24+, including hosts without the RETURNING clause.
+        $changed = $this->run('INSERT INTO attempts VALUES (?,1,?)
+              ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits < ?',
+              [$bucket, $now + $window, $max])->rowCount();
+        if ($changed === 0) {
             header('Retry-After: ' . ($window - $now % $window));
             throw new Failure(429,'slow');
         }
