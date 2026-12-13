@@ -8,19 +8,26 @@
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=2">
-  <script type="module" src="assets/modules/app.js?v=2"></script>
+  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/glass.css?v=3">
+  <script type="module" src="assets/v3/app.js?v=3"></script>
 </head>
 <body>
   <div class="ocean" aria-hidden="true"></div>
   <header class="top">
     <div class="brand" dir="ltr"><img src="assets/mark.svg" width="36" height="36" alt="">FJRoom</div>
     <nav aria-label="ابزارها">
-      <button id="settings" class="soft icon" aria-label="تنظیمات صدا" title="تنظیمات صدا"><i data-i="settings"></i></button>
-      <button id="help" class="soft"><i data-i="circle-help"></i>راهنما</button>
+      <div class="anchor">
+      <button id="settings" class="soft icon" aria-controls="sound" aria-expanded="false" aria-label="تنظیمات صدا" title="تنظیمات صدا"><i data-i="settings"></i></button>
+      <aside id="sound" class="glass" aria-labelledby="soundTitle" hidden></aside>
+      </div>
+      <button id="language" class="soft icon" aria-label="English" lang="en">EN</button>
+      <button id="help" class="soft icon" aria-label="راهنما" title="راهنما"><i data-i="circle-help"></i></button>
+      <button id="account" class="soft" disabled><i data-i="user-round"></i><span>ورود</span></button>
     </nav>
   </header>
   <main>
+    <div id="home">
     <section id="lobby" class="glass enter" aria-labelledby="title">
       <div class="hero" aria-hidden="true">
         <div class="ball"><div class="bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
@@ -62,6 +69,8 @@
       </form>
       <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
     </section>
+    <section id="personal" class="glass" hidden></section>
+    </div>
     <section class="glass" id="room" hidden aria-label="اتاق صوتی">
       <div class="room-head">
         <div><h1>اتاق صوتی</h1><p class="muted" id="status" role="status"></p></div>
@@ -82,6 +91,7 @@
         <button id="chatToggle" class="soft icon" aria-expanded="false" aria-label="گفت‌وگوی متنی" title="گفت‌وگوی متنی"><i data-i="message-circle"></i></button>
         <button id="hangup" class="soft danger icon" aria-label="خروج از اتاق" title="خروج از اتاق"><i data-i="phone-off"></i></button>
       </div>
+      <button id="talk" class="soft" hidden></button>
       <p id="connectionNote" hidden class="muted" role="status"></p>
       <button id="retry" class="soft" hidden><i data-i="refresh-cw"></i>اتصال دوباره</button>
       <button id="play" class="soft" hidden>پخش صدا</button>

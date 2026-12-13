@@ -1,5 +1,9 @@
-import { $, notify } from './ui.js?v=2';
+import { t } from './language.js?v=3';
+import { $, notify } from './ui.js?v=3';
 
+import { capture, makeContext } from './voice.js?v=3';
+let pipeline,
+  held = false;
 let stream,
   context,
   serial = 0,
@@ -11,15 +15,45 @@ const pending = new Set();
 export const preferences = {
   deviceId: '',
   echoCancellation: true,
-  noiseSuppression: true,
+  noise: 'standard',
+  wind: false,
+  gain: 100,
+  compress: true,
+  clarity: false,
+  ptt: false,
   autoGainControl: true,
 };
+const preferenceKey = 'fj-voice-v3';
+try {
+  const data = JSON.parse(localStorage.getItem(preferenceKey) || '{}');
+  for (const key of Object.keys(preferences)) {
+    if (typeof data[key] === typeof preferences[key]) preferences[key] = data[key];
+  }
+  if (!['off', 'standard', 'studio'].includes(preferences.noise)) preferences.noise = 'standard';
+  preferences.gain = Math.min(200, Math.max(0, preferences.gain));
+} catch {}
+export function savePreferences(draft) {
+  Object.assign(preferences, draft);
+  try {
+    localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+  } catch {}
+}
+function gate() {
+  const on = !deaf && (!preferences.ptt || held);
+  if (pipeline) pipeline.sourceTrack.enabled = on;
+  if (track()) track().enabled = on;
+}
+export function talk(active, changed) {
+  held = !!active && preferences.ptt && !deaf;
+  gate();
+  changed();
+}
 export const track = () => stream?.getAudioTracks()[0] || null;
 export const isDeaf = () => deaf;
 export const wantsMic = () => desired;
 
 export function unlock() {
-  if (!context && globalThis.AudioContext) context = new AudioContext();
+  if (!context && globalThis.AudioContext) context = makeContext();
   context?.resume().catch(() => {});
 }
 async function play(output) {
@@ -60,7 +94,7 @@ export function volume(id, level) {
 $('play').onclick = async () => {
   unlock();
   await Promise.all([...pending].map(play));
-  if (pending.size) notify('پخش صدا در مرورگر مجاز نیست.');
+  if (pending.size) notify(t('پخش صدا در مرورگر مجاز نیست.', 'Your browser blocked audio playback.'));
 };
 export function meter(source, seat) {
   if (!source || !context) return () => {};
@@ -89,29 +123,42 @@ export async function mic(on, changed, refresh = false) {
   const request = ++serial;
   desired = on;
   if (!on) {
-    stream?.getTracks().forEach((t) => t.stop());
-    stream = null;
+    held = false;
+    pipeline?.stop();
+    pipeline = stream = null;
     changed();
     return;
   }
   if (track() && !refresh) return;
+  gate();
   try {
-    const { deviceId, ...audio } = preferences;
-    if (deviceId) audio.deviceId = { exact: deviceId };
-    const capture = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+    const next = await capture(context, preferences, () => {
+      if (request === serial)
+        notify(
+          t(
+            'فیلتر پیشرفته در دسترس نیست. کاهش نویز مرورگر را امتحان کن.',
+            'Studio filter unavailable. Try browser noise reduction.',
+          ),
+        );
+    });
     if (request !== serial) {
-      capture.getTracks().forEach((t) => t.stop());
+      next.stop();
       return;
     }
-    stream?.getTracks().forEach((t) => t.stop());
-    stream = capture;
-    track().enabled = !deaf;
-    track().onended = () => {
-      if (stream === capture) {
-        stream = null;
+    pipeline?.stop();
+    pipeline = next;
+    stream = next.stream;
+    gate();
+    next.sourceTrack.onended = () => {
+      if (pipeline === next) {
+        pipeline.stop();
+        pipeline = stream = null;
+        held = false;
         desired = false;
         changed();
-        notify('میکروفون قطع شد. ورودی صدا را بررسی کن.');
+        notify(
+          t('میکروفون قطع شد. ورودی صدا را بررسی کن.', 'Microphone disconnected. Check your input device.'),
+        );
       }
     };
   } catch (error) {
@@ -119,8 +166,14 @@ export async function mic(on, changed, refresh = false) {
     desired = Boolean(track());
     notify(
       error.name === 'NotAllowedError'
-        ? 'مجوز میکروفون داده نشد. می‌توانی شنونده باشی.'
-        : 'میکروفون در دسترس نیست. ورودی صدا را بررسی کن.',
+        ? t(
+            'مجوز میکروفون داده نشد. می‌توانی شنونده باشی.',
+            'Microphone permission denied. You can still listen.',
+          )
+        : t(
+            'میکروفون در دسترس نیست. ورودی صدا را بررسی کن.',
+            'Microphone unavailable. Check the input device.',
+          ),
     );
   }
   changed();
@@ -128,10 +181,12 @@ export async function mic(on, changed, refresh = false) {
 export function deafen(changed) {
   deaf = !deaf;
   for (const output of outputs.values()) output.muted = deaf;
-  if (track()) track().enabled = !deaf;
+  held = false;
+  gate();
   changed();
 }
 export function stop() {
+  window.dispatchEvent(new Event('releasevoice'));
   mic(false, () => {});
   deaf = false;
   for (const id of outputs.keys()) attachRemote(id, null);

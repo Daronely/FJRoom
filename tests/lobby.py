@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     expect(page.locator('#start')).to_be_enabled()
     for width, height in [(320,670),(390,844),(768,1024),(1280,720),(1440,900)]:
         page.set_viewport_size(dict(width=width,height=height))
-        for selector in ['#join','#create','#settings','#close','#help','#close']:
+        for selector in ['#join','#create','#settings','#closeSound','#help','#close']:
             page.click(selector)
             assert page.evaluate("document.body.scrollWidth<=innerWidth")
         assert page.eval_on_selector('.ball','b=>getComputedStyle(b).animationName')=='none'

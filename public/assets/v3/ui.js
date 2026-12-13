@@ -1,9 +1,10 @@
+import { t } from './language.js?v=3';
 export const $ = (id) => document.getElementById(id);
 export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(svg.namespaceURI, 'use');
-  use.setAttribute('href', 'assets/icons.svg?v=2#' + name);
+  use.setAttribute('href', 'assets/icons.svg?v=3#' + name);
   svg.append(use);
   return svg;
 }
@@ -45,6 +46,30 @@ export function notify(message) {
 
 export function health(ok) {
   const online = ok && navigator.onLine;
-  $('health').textContent = online ? 'سرور متصل است' : 'ارتباط با سرور قطع شد';
+  $('health').dataset.ready = String(online);
+  $('health').textContent = online
+    ? t('سرور متصل است', 'Server online')
+    : t('ارتباط با سرور قطع شد', 'Server offline');
   $('health').parentNode.classList.toggle('online', online);
+}
+
+// Move only the surface reflection. The text and hit targets stay fixed.
+const glints = matchMedia(
+  '(pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)',
+);
+for (const surface of document.querySelectorAll('#lobby,#room,#personal,#sound')) {
+  let frame;
+  surface.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!glints.matches || frame) return;
+      frame = requestAnimationFrame(() => {
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty('--light-x', event.clientX - rect.left + 'px');
+        surface.style.setProperty('--light-y', event.clientY - rect.top + 'px');
+        frame = null;
+      });
+    },
+    { passive: true },
+  );
 }

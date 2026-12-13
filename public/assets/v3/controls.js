@@ -1,8 +1,9 @@
-import { $, el, action, icon, modal, notify } from './ui.js?v=2';
-import { post, describe } from './api.js?v=2';
-import * as audio from './audio.js?v=2';
+import { t, locale } from './language.js?v=3';
+import { $, el, action, icon, modal, notify } from './ui.js?v=3';
+import { post, describe } from './api.js?v=3';
+import * as audio from './audio.js?v=3';
 
-export const digits = (n) => n.toLocaleString('fa-IR');
+export const digits = (n) => n.toLocaleString(locale());
 function tool(id, label, symbol, click, cls) {
   const node = action(label, symbol, click, cls);
   node.id = id;
@@ -11,7 +12,7 @@ function tool(id, label, symbol, click, cls) {
 
 async function drawQR(canvas, url) {
   try {
-    const { default: encode } = await import('./qrcode.js?v=2');
+    const { default: encode } = await import('./qrcode.js?v=3');
     const code = encode(0, 'M');
     code.addData(url);
     code.make();
@@ -35,7 +36,7 @@ function confirm(title, body, button, proceed) {
     title,
     el('p', body),
     tool('confirmAction', button, 'check', proceed, 'primary'),
-    action('انصراف', null, () => $('modal').close()),
+    action(t('انصراف', 'Cancel'), null, () => $('modal').close()),
   );
 }
 
@@ -51,7 +52,7 @@ export class Controls {
   }
   tick() {
     const seconds = Math.max(0, Math.ceil((this.until - Date.now()) / 1000));
-    const unit = (n) => digits(n).padStart(2, '۰');
+    const unit = (n) => digits(n).padStart(2, t('۰', '0'));
     $('remaining').textContent = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
       .map(unit)
       .join(':');
@@ -103,10 +104,10 @@ export class Controls {
       $('modal').close();
       notify(
         {
-          lock: 'ورود بسته شد.',
-          unlock: 'ورود باز شد.',
-          rotate: 'لینک تازه آماده است.',
-          remove: 'مهمان حذف شد و لینک دعوت تغییر کرد.',
+          lock: t('ورود بسته شد.', 'Room locked.'),
+          unlock: t('ورود باز شد.', 'Room unlocked.'),
+          rotate: t('لینک تازه آماده است.', 'Your new invitation is ready.'),
+          remove: t('مهمان حذف شد و لینک دعوت تغییر کرد.', 'Guest removed and invitation replaced.'),
         }[operation],
       );
       this.room.soon();
@@ -123,29 +124,44 @@ export class Controls {
     const { locked } = this.info;
     const lock = tool(
       'lockRoom',
-      locked ? 'باز کردن ورود' : 'بستن ورود',
+      locked ? t('باز کردن ورود', 'Unlock room') : t('بستن ورود', 'Lock room'),
       locked ? 'lock-keyhole-open' : 'lock-keyhole',
       () => this.apply(locked ? 'unlock' : 'lock'),
     );
-    const rotate = tool('rotate', 'تعویض لینک دعوت', 'refresh-cw', () => {
+    const rotate = tool('rotate', t('تعویض لینک دعوت', 'Replace invitation'), 'refresh-cw', () => {
       confirm(
-        'تعویض لینک دعوت',
-        'لینک و کد قبلی از کار می‌افتند. افراد حاضر در اتاق می‌مانند.',
-        'ساخت لینک تازه',
+        t('تعویض لینک دعوت', 'Replace invitation'),
+        t(
+          'لینک و کد قبلی از کار می‌افتند. افراد حاضر در اتاق می‌مانند.',
+          'Old links and codes will stop working. Current participants stay connected.',
+        ),
+        t('ساخت لینک تازه', 'Create new link'),
         () => this.apply('rotate'),
       );
     });
     modal(
-      'مدیریت اتاق',
+      t('مدیریت اتاق', 'Manage room'),
       el(
         'p',
         locked
-          ? 'ورود مهمان‌های جدید بسته است. اعضای فعلی می‌توانند دوباره متصل شوند.'
-          : 'با بستن ورود، اعضای فعلی می‌مانند و کسی با لینک دعوت نمی‌تواند وارد شود.',
+          ? t(
+              'ورود مهمان‌های جدید بسته است. اعضای فعلی می‌توانند دوباره متصل شوند.',
+              'The room is locked. Current participants can reconnect.',
+            )
+          : t(
+              'با بستن ورود، اعضای فعلی می‌مانند و کسی با لینک دعوت نمی‌تواند وارد شود.',
+              'Locking the room keeps current participants connected and blocks new guests.',
+            ),
       ),
       lock,
       rotate,
-      el('p', 'برای تغییر صدای مهمان یا حذف او، منوی روی کارت مهمان را باز کن.'),
+      el(
+        'p',
+        t(
+          'برای تغییر صدای مهمان یا حذف او، منوی روی کارت مهمان را باز کن.',
+          'Open a guest’s menu to adjust their volume or remove them.',
+        ),
+      ),
     );
   }
   invite() {
@@ -155,31 +171,37 @@ export class Controls {
     const url = new URL(location.pathname, location.origin);
     url.hash = this.info.code;
     const qr = el('canvas');
-    qr.setAttribute('aria-label', 'کد QR دعوت به اتاق');
+    qr.setAttribute('aria-label', t('کد QR دعوت به اتاق', 'Room invitation QR code'));
     qr.setAttribute('role', 'img');
     drawQR(qr, url.href);
     const copy = async (value, button) => {
       try {
         await navigator.clipboard.writeText(value);
-        button.replaceChildren(icon('check'), 'کپی شد');
+        button.replaceChildren(icon('check'), t('کپی شد', 'Copied'));
       } catch {
         const input = el('input');
         input.readOnly = true;
         input.dir = 'ltr';
         input.value = value;
         input.className = 'input';
-        input.setAttribute('aria-label', 'دعوت');
+        input.setAttribute('aria-label', t('دعوت', 'Invite'));
         $('content').append(input);
         input.select();
       }
     };
-    const link = tool('copyLink', 'کپی لینک دعوت', 'link-2', () => copy(url.href, link), 'primary');
-    const raw = tool('copyCode', 'کپی کد', 'copy', () => copy(this.info.code, raw));
+    const link = tool(
+      'copyLink',
+      t('کپی لینک دعوت', 'Copy invite link'),
+      'link-2',
+      () => copy(url.href, link),
+      'primary',
+    );
+    const raw = tool('copyCode', t('کپی کد', 'Copy code'), 'copy', () => copy(this.info.code, raw));
     const row = el('div', undefined, 'share-actions');
     row.append(raw);
     if (navigator.share)
       row.append(
-        action('اشتراک‌گذاری', 'share-2', async () => {
+        action(t('اشتراک‌گذاری', 'Share'), 'share-2', async () => {
           try {
             await navigator.share({ title: 'FJRoom', url: url.href });
           } catch (error) {
@@ -190,16 +212,22 @@ export class Controls {
     const code = el('code', this.info.code.match(/.{1,4}/g).join('-'));
     code.id = 'inviteCode';
     modal(
-      'دعوت به اتاق',
+      t('دعوت به اتاق', 'Invite friends'),
       qr,
-      el('p', 'کد را اسکن کن یا لینک دعوت را بفرست. اگر اتاق رمز دارد، آن را جداگانه بفرست.'),
+      el(
+        'p',
+        t(
+          'کد را اسکن کن یا لینک دعوت را بفرست. اگر اتاق رمز دارد، آن را جداگانه بفرست.',
+          'Scan the code or send a link. Share the password separately.',
+        ),
+      ),
       link,
       code,
       row,
     );
   }
   member(other) {
-    const label = el('label', 'بلندی صدا');
+    const label = el('label', t('بلندی صدا', 'Volume'));
     label.htmlFor = 'volume';
     const range = el('input');
     range.type = 'range';
@@ -208,10 +236,10 @@ export class Controls {
     range.id = 'volume';
     range.dir = 'ltr';
     range.value = Math.round(audio.volume(other.id) * 100);
-    const output = el('output', digits(+range.value) + '٪');
+    const output = el('output', digits(+range.value) + t('٪', '%'));
     range.oninput = () => {
       audio.volume(other.id, +range.value / 100);
-      output.textContent = digits(+range.value) + '٪';
+      output.textContent = digits(+range.value) + t('٪', '%');
     };
     const line = el('div', undefined, 'room-head');
     line.append(label, output);
@@ -220,14 +248,17 @@ export class Controls {
       parts.push(
         tool(
           'removeMember',
-          'حذف از اتاق',
+          t('حذف از اتاق', 'Remove from room'),
           'user-round-x',
           () => {
             confirm(
-              'حذف مهمان',
+              t('حذف مهمان', 'Remove guest'),
               other.name +
-                ' از اتاق خارج می‌شود. لینک فعلی باطل می‌شود و این مرورگر دیگر نمی‌تواند با همان نشست وارد شود.',
-              'حذف و تغییر لینک',
+                t(
+                  ' از اتاق خارج می‌شود. لینک فعلی باطل می‌شود و این مرورگر دیگر نمی‌تواند با همان نشست وارد شود.',
+                  ' will leave the room. This invalidates the invitation and blocks this browser session from rejoining.',
+                ),
+              t('حذف و تغییر لینک', 'Remove and replace link'),
               () => this.apply('remove', other.id),
             );
           },

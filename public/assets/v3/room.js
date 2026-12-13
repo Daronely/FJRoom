@@ -1,8 +1,9 @@
-import { Controls, digits } from './controls.js?v=2';
-import { $, el, icon, action, notify, modal, health } from './ui.js?v=2';
-import { post, describe } from './api.js?v=2';
-import * as audio from './audio.js?v=2';
-import { Peer } from './peer.js?v=2';
+import { t, locale } from './language.js?v=3';
+import { Controls, digits } from './controls.js?v=3';
+import { $, el, icon, action, notify, modal, health } from './ui.js?v=3';
+import { post, describe } from './api.js?v=3';
+import * as audio from './audio.js?v=3';
+import { Peer } from './peer.js?v=3';
 
 const storageKey = 'fj-active';
 export function savedRoom() {
@@ -25,7 +26,7 @@ function seat(name, self) {
   const initial = el('div', Array.from(name.trim())[0], 'avatar');
   const label = el('strong', name);
   label.dir = 'auto';
-  box.append(initial, label, el('small', self ? 'شما' : 'در حال اتصال'));
+  box.append(initial, label, el('small', self ? t('شما', 'You') : t('در حال اتصال', 'Connecting')));
   return box;
 }
 export class Room {
@@ -41,7 +42,12 @@ export class Room {
     this.info.capacity ??= 2;
     this.done = false;
     this.self = seat(info.name, true);
-    this.empty = action('دعوت از دوست', 'user-round-plus', () => this.controls.invite(), 'seat empty');
+    this.empty = action(
+      t('دعوت از دوست', 'Invite a friend'),
+      'user-round-plus',
+      () => this.controls.invite(),
+      'seat empty',
+    );
     this.controls = new Controls(this);
     $('retry').onclick = () => this.reconnect();
     $('chatClose').onclick = () => $('chatToggle').click();
@@ -53,13 +59,23 @@ export class Room {
     $('text').value = '';
     $('connectionNote').hidden = true;
 
-    this.message('پیام‌ها فقط تا وقتی این صفحه باز است می‌مانند.');
+    this.message(t('پیام‌ها فقط تا وقتی این صفحه باز است می‌مانند.', 'Messages are only kept on this page.'));
 
     $('hangup').onclick = () => {
       modal(
-        'خروج از اتاق',
-        el('p', this.info.owner ? 'با خروج تو اتاق برای همه بسته می‌شود.' : 'می‌خواهی از اتاق خارج شوی؟'),
-        action(this.info.owner ? 'بستن اتاق' : 'خروج', 'phone-off', () => this.finish(true), 'primary'),
+        t('خروج از اتاق', 'Leave room'),
+        el(
+          'p',
+          this.info.owner
+            ? t('با خروج تو اتاق برای همه بسته می‌شود.', 'Leaving closes this room for everyone.')
+            : t('می‌خواهی از اتاق خارج شوی؟', 'Leave this room?'),
+        ),
+        action(
+          this.info.owner ? t('بستن اتاق', 'End room') : t('خروج', 'Leave'),
+          'phone-off',
+          () => this.finish(true),
+          'primary',
+        ),
       );
     };
     $('toggle').onclick = () => {
@@ -86,13 +102,18 @@ export class Room {
       const value = $('text').value.trim();
       if (!value) return;
       const recipients = [...this.peers.values()].filter((entry) => entry.peer.sendText(value));
-      if (!recipients.length) return notify('اتصال پیام هنوز برقرار نیست.');
+      if (!recipients.length) return notify(t('اتصال پیام هنوز برقرار نیست.', 'Chat is still connecting.'));
       const partial = recipients.length < this.peers.size;
       this.message(
         value,
-        partial ? 'شما · ارسال به ' + digits(recipients.length) + ' از ' + digits(this.peers.size) : 'شما',
+        partial
+          ? t('شما · ارسال به ', 'You · sent to ') +
+              digits(recipients.length) +
+              t(' از ', ' of ') +
+              digits(this.peers.size)
+          : t('شما', 'You'),
       );
-      if (partial) notify('پیام فقط برای افراد متصل ارسال شد.');
+      if (partial) notify(t('پیام فقط برای افراد متصل ارسال شد.', 'Message sent to connected members only.'));
       $('text').value = '';
     };
     this.localChanged();
@@ -108,6 +129,14 @@ export class Room {
     };
     document.addEventListener('visibilitychange', this.listen);
     window.addEventListener('online', this.listen);
+  }
+  translate() {
+    this.empty.lastChild.textContent = t('دعوت از دوست', 'Invite a friend');
+    this.controls.tick();
+    this.layout();
+    this.localChanged();
+    this.refresh();
+    for (const entry of this.peers.values()) entry.translate();
   }
   details() {
     return { member: this.info.member, epoch: this.info.epoch };
@@ -139,26 +168,36 @@ export class Room {
     if (!this.busy) this.sync();
   }
   localChanged = () => {
+    document.dispatchEvent(new Event('micchange'));
     const mic = !!audio.track()?.enabled;
     const deaf = audio.isDeaf();
     $('deaf').setAttribute('aria-pressed', String(deaf));
     $('deaf').replaceChildren(icon(deaf ? 'volume-x' : 'headphones'));
     $('toggle').setAttribute('aria-pressed', String(mic));
-    $('toggle').title = mic ? 'خاموش کردن میکروفون' : 'روشن کردن میکروفون';
-    $('toggle').replaceChildren(icon(mic ? 'mic' : 'mic-off'));
+    $('toggle').title = mic
+      ? t('خاموش کردن میکروفون', 'Mute microphone')
+      : t('روشن کردن میکروفون', 'Enable microphone');
+    const armed = audio.preferences.ptt && audio.wantsMic() && !deaf;
+    if (armed) $('toggle').title = t('خاموش کردن ورودی صدا', 'Disable mic input');
+    $('toggle').setAttribute('aria-label', $('toggle').title);
+    $('toggle').replaceChildren(icon(mic ? 'mic' : armed ? 'keyboard' : 'mic-off'));
     this.self
       .querySelector('small')
-      .replaceChildren(icon(mic ? 'mic' : 'mic-off'), this.info.owner ? 'شما · میزبان' : 'شما');
+      .replaceChildren(
+        icon(mic ? 'mic' : 'mic-off'),
+        this.info.owner ? t('شما · میزبان', 'You · Host') : t('شما', 'You'),
+      );
     this.stopSelf?.();
     this.stopSelf = audio.meter(audio.localStream(), this.self);
     for (const { peer } of this.peers.values()) {
-      peer.replace().catch(() => notify('تعویض میکروفون ممکن نشد.'));
+      peer.replace().catch(() => notify(t('تعویض میکروفون ممکن نشد.', 'Could not switch microphone.')));
       peer.publishMic();
     }
   };
   layout() {
     const count = this.peers.size + 1;
-    $('occupancy').textContent = digits(count) + ' از ' + digits(this.info.capacity) + ' نفر';
+    $('occupancy').textContent =
+      digits(count) + t(' از ', ' of ') + digits(this.info.capacity) + t(' نفر', ' people');
     const nodes = [this.self, ...Array.from(this.peers.values(), (entry) => entry.box)];
     if (count < this.info.capacity && this.info.owner && !this.info.locked) nodes.push(this.empty);
     const grid = $('seats');
@@ -177,30 +216,35 @@ export class Room {
     const ok = !!entries.length && online === entries.length;
     $('status').classList.toggle('connected', ok && !this.errors);
     $('status').textContent = this.errors
-      ? 'اتصال دوباره به سرور…'
+      ? t('اتصال دوباره به سرور…', 'Reconnecting to server…')
       : !entries.length
-        ? 'در انتظار مهمان'
+        ? t('در انتظار مهمان', 'Waiting for guests')
         : ok
-          ? 'ارتباط برقرار است'
+          ? t('ارتباط برقرار است', 'Connected')
           : online
-            ? digits(online) + ' از ' + digits(entries.length) + ' نفر متصل'
+            ? digits(online) + t(' از ', ' of ') + digits(entries.length) + t(' نفر متصل', ' connected')
             : failed
-              ? 'اتصال ممکن نشد'
-              : 'در حال اتصال…';
+              ? t('اتصال ممکن نشد', 'Could not connect')
+              : t('در حال اتصال…', 'Connecting…');
     $('connectionNote').hidden = !failed;
     $('retry').hidden = !failed;
-    $('connectionNote').textContent = 'بعضی ارتباط‌ها برقرار نشد. شبکه را بررسی کن و دوباره تلاش کن.';
+    $('connectionNote').textContent = t(
+      'بعضی ارتباط‌ها برقرار نشد. شبکه را بررسی کن و دوباره تلاش کن.',
+      'Some connections failed. Check your network and try again.',
+    );
 
     $('send').querySelector('button').disabled = !available;
     $('text').disabled = !available;
-    $('text').placeholder = available ? 'پیام بنویس…' : 'در انتظار اتصال دوستت…';
+    $('text').placeholder = available
+      ? t('پیام بنویس…', 'Write a message…')
+      : t('در انتظار اتصال دوستت…', 'Waiting for a connection…');
   }
   message(body, author, incoming = false) {
     const line = el('p', undefined, !author ? 'system' : incoming ? 'received' : 'sent');
     if (author) {
       const header = el('small', author);
       header.prepend(
-        el('time', new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })),
+        el('time', new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })),
       );
       line.append(header);
     }
@@ -220,7 +264,7 @@ export class Room {
     entry.stopMeter?.();
     entry.peer.close();
     this.out = this.out.filter((item) => item.to !== id);
-    if (announce) this.message(entry.other.name + ' از اتاق خارج شد.');
+    if (announce) this.message(entry.other.name + t(' از اتاق خارج شد.', ' left the room.'));
     this.layout();
     this.refresh();
   }
@@ -237,7 +281,12 @@ export class Room {
     for (const member of members) {
       if (this.done) return;
       if (!this.peers.has(member.id)) {
-        this.message(member.name + (reloaded.has(member.id) ? ' دوباره متصل شد.' : ' وارد اتاق شد.'));
+        this.message(
+          member.name +
+            (reloaded.has(member.id)
+              ? t(' دوباره متصل شد.', ' reconnected.')
+              : t(' وارد اتاق شد.', ' joined the room.')),
+        );
         await this.attach(member);
       }
     }
@@ -246,8 +295,8 @@ export class Room {
     const box = seat(other.name, false);
     const sub = box.querySelector('small');
     const menu = action('', 'ellipsis', () => this.controls.member(other), 'member-menu icon');
-    menu.setAttribute('aria-label', 'گزینه‌های ' + other.name);
-    menu.title = 'صدا و گزینه‌های عضو';
+    menu.setAttribute('aria-label', t('گزینه‌های ', 'Options for ') + other.name);
+    menu.title = t('صدا و گزینه‌های عضو', 'Participant options');
     box.append(menu);
     const entry = { other, box, state: 'connecting', ready: false, on: false };
     const active = () => this.peers.get(other.id) === entry && !this.done;
@@ -255,11 +304,23 @@ export class Room {
       if (!active()) return;
       entry.state = value;
       if (value === 'connected')
-        sub.replaceChildren(icon(entry.on ? 'mic' : 'mic-off'), other.owner ? 'میزبان' : 'مهمان');
+        sub.replaceChildren(
+          icon(entry.on ? 'mic' : 'mic-off'),
+          other.owner ? t('میزبان', 'Host') : t('مهمان', 'Guest'),
+        );
       else
         sub.textContent =
-          value === 'unreachable' ? 'بدون اتصال' : value === 'retry' ? 'تلاش دوباره…' : 'در حال اتصال…';
+          value === 'unreachable'
+            ? t('بدون اتصال', 'Offline')
+            : value === 'retry'
+              ? t('تلاش دوباره…', 'Retrying…')
+              : t('در حال اتصال…', 'Connecting…');
       this.refresh();
+    };
+    entry.translate = () => {
+      menu.title = t('صدا و گزینه‌های عضو', 'Participant options');
+      menu.setAttribute('aria-label', t('گزینه‌های ', 'Options for ') + other.name);
+      state(entry.state);
     };
     const initiator = this.info.owner || (!other.owner && this.info.member < other.id);
     entry.peer = new Peer(other, initiator, this.ice, {
@@ -387,7 +448,14 @@ export class Room {
     if (this.done) return;
     this.done = true;
     if (send)
-      post('leave', this.details()).catch(() => notify('سرور در دسترس نیست. نشست به‌زودی منقضی می‌شود.'));
+      post('leave', this.details()).catch(() =>
+        notify(
+          t(
+            'سرور در دسترس نیست. نشست به‌زودی منقضی می‌شود.',
+            'Server unavailable. Your session will expire shortly.',
+          ),
+        ),
+      );
     clearTimeout(this.expire);
     clearTimeout(this.timer);
     document.removeEventListener('visibilitychange', this.listen);
@@ -397,6 +465,7 @@ export class Room {
     for (const id of this.peers.keys()) this.removePeer(id);
     $('retry').onclick = $('chatClose').onclick = null;
     audio.stop();
+    $('talk').hidden = true;
     $('modal').close();
     $('content').replaceChildren();
     for (const id of ['invite', 'hangup', 'toggle', 'deaf', 'chatToggle']) $(id).onclick = null;

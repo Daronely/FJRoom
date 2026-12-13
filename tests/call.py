@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     capture(a,"lobby")
     a.click("#settings")
     expect(a.locator("#device")).to_be_visible()
-    a.click("#close")
+    a.click("#closeSound")
     a.fill("#name","نسیم")
     a.click("#mic")
     a.click("#protect")
