@@ -1,4 +1,4 @@
-<p align="center"><img src="./docs/voice.svg" alt="FJRoom · موج صدا در یک گوی شیشه‌ای" width="100%" /></p>
+<h1 align="center">FJRoom</h1>
 
 <p align="center" dir="ltr">
   <a href="./README.md" dir="ltr">English</a> &nbsp; · &nbsp;
@@ -7,15 +7,20 @@
   <a href="./README.zh-CN.md" dir="ltr">简体中文</a>
 </p>
 
-<h2 align="center" dir="rtl">دور هم، با یک لینک</h2>
-
-<p align="center" dir="rtl">یک اتاق موقت بساز و دوستت را دعوت کن. در مرورگر حرف بزنید یا برای هم پیام بنویسید.<br />بدون ثبت‌نام و نصب برنامه، با رابط فارسی و راست‌به‌چپ.</p>
+<p align="center" dir="rtl"><b>یک اتاق صوتی برای دو نفر</b><br />با یک لینک در مرورگر حرف بزنید یا پیام بنویسید. میکروفون در شروع تماس خاموش است و نیازی به ساخت حساب نیست.</p>
 
 <p align="center" dir="rtl"><b>نسخهٔ آزمایشی</b> &nbsp; · &nbsp; ۱ میزبان و ۱ مهمان &nbsp; · &nbsp; حداکثر ۴ ساعت</p>
 
+<p align="center" dir="rtl"><a href="./docs/deployment.md">استقرار</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">معماری و حریم خصوصی</a> &nbsp; · &nbsp; <a href="./docs/testing.md">آزمون‌ها</a></p>
+
+<p align="center"><a href="docs/images/room.png"><img src="docs/images/room.png" width="100%" alt="یک اتاق صوتی برای دو نفر" /></a><br /><sub>تصویر یک تماس آزمایشی محلی در دو مرورگر با ورودی صدای شبیه‌سازی‌شده.</sub></p>
+
+<details dir="rtl">
+<summary><b>نمای ورودی و گفت‌وگوی متنی موبایل</b></summary>
+
 <a href="./docs/call.jpg"><img src="./docs/call.jpg" alt="صفحهٔ ساخت اتاق در دسکتاپ و تماس دونفره همراه با پیام‌های متنی در نمای موبایل." width="100%" /></a>
 
-<p align="center" dir="rtl"><a href="./docs/deployment.md">استقرار</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">معماری و حریم خصوصی</a> &nbsp; · &nbsp; <a href="./docs/testing.md">آزمون‌ها</a></p>
+</details>
 
 <h2 dir="rtl" align="right">اولین تماس</h2>
 

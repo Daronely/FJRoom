@@ -1,4 +1,4 @@
-<p align="center"><img src="./docs/voice.svg" alt="FJRoom · Звуковая волна в стеклянной сфере" width="100%" /></p>
+<h1 align="center">FJRoom</h1>
 
 <p align="center" dir="ltr">
   <a href="./README.md" dir="ltr">English</a> &nbsp; · &nbsp;
@@ -7,15 +7,20 @@
   <a href="./README.zh-CN.md" dir="ltr">简体中文</a>
 </p>
 
-<h2 align="center">Одна ссылка. Два голоса.</h2>
-
-<p align="center">Откройте временную комнату и пригласите друга. В браузере можно говорить и переписываться.<br />Регистрация и установка не нужны. Интерфейс на персидском языке, текст читается справа налево.</p>
+<p align="center"><b>Голосовая комната для двоих</b><br />Откройте ссылку в браузере, чтобы поговорить или написать сообщение. Интерфейс на персидском языке. Микрофон изначально выключен.</p>
 
 <p align="center"><b>Экспериментальная версия</b> &nbsp; · &nbsp; 1 ведущий и 1 гость &nbsp; · &nbsp; До 4 часов</p>
 
+<p align="center"><a href="./docs/deployment.md">Развёртывание</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">Архитектура и приватность</a> &nbsp; · &nbsp; <a href="./docs/testing.md">Тестирование</a></p>
+
+<p align="center"><a href="docs/images/room.png"><img src="docs/images/room.png" width="100%" alt="Голосовая комната для двоих" /></a><br /><sub>Локальный тест WebRTC в двух профилях браузера с имитацией микрофона.</sub></p>
+
+<details>
+<summary><b>Главный экран и чат на телефоне</b></summary>
+
 <a href="./docs/call.jpg"><img src="./docs/call.jpg" alt="Лобби на компьютере и разговор двух участников с открытым чатом в мобильной версии." width="100%" /></a>
 
-<p align="center"><a href="./docs/deployment.md">Развёртывание</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">Архитектура и приватность</a> &nbsp; · &nbsp; <a href="./docs/testing.md">Тестирование</a></p>
+</details>
 
 ## Первый звонок
 

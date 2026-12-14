@@ -1,4 +1,4 @@
-<p align="center"><img src="./docs/voice.svg" alt="FJRoom · 玻璃球里的声波" width="100%" /></p>
+<h1 align="center">FJRoom</h1>
 
 <p align="center" dir="ltr">
   <a href="./README.md" dir="ltr">English</a> &nbsp; · &nbsp;
@@ -7,15 +7,20 @@
   <strong>简体中文</strong>
 </p>
 
-<h2 align="center">一条链接，两个人的语音房</h2>
-
-<p align="center">创建一个临时房间，邀请朋友在浏览器里语音通话或发消息。<br />无需注册，也不用安装应用。界面使用波斯语，从右向左排版。</p>
+<p align="center"><b>两个人的语音房</b><br />打开链接即可在浏览器里语音或打字。界面使用波斯语，从右到左排版。麦克风默认关闭。</p>
 
 <p align="center"><b>实验版</b> &nbsp; · &nbsp; 1 位房主和 1 位访客 &nbsp; · &nbsp; 最长 4 小时</p>
 
+<p align="center"><a href="./docs/deployment.md">部署</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">架构与隐私</a> &nbsp; · &nbsp; <a href="./docs/testing.md">测试</a></p>
+
+<p align="center"><a href="docs/images/room.png"><img src="docs/images/room.png" width="100%" alt="两个人的语音房" /></a><br /><sub>在两个浏览器配置文件中用模拟麦克风进行的本地 WebRTC 测试。</sub></p>
+
+<details>
+<summary><b>查看大厅和手机聊天界面</b></summary>
+
 <a href="./docs/call.jpg"><img src="./docs/call.jpg" alt="桌面视图中的波斯语大厅，以及移动视图中已接通的双人通话和聊天记录。" width="100%" /></a>
 
-<p align="center"><a href="./docs/deployment.md">部署</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">架构与隐私</a> &nbsp; · &nbsp; <a href="./docs/testing.md">测试</a></p>
+</details>
 
 ## 第一次通话
 

@@ -1,4 +1,4 @@
-<p align="center"><img src="./docs/voice.svg" alt="FJRoom · An audio waveform in a glass sphere" width="100%" /></p>
+<h1 align="center">FJRoom</h1>
 
 <p align="center" dir="ltr">
   <strong>English</strong> &nbsp; · &nbsp;
@@ -7,15 +7,20 @@
   <a href="./README.zh-CN.md" dir="ltr">简体中文</a>
 </p>
 
-<h2 align="center">One link. Two voices.</h2>
-
-<p align="center">Open a temporary room and invite a friend to talk or type in the browser.<br />No account or installation required. The interface is in Persian, laid out right to left.</p>
+<p align="center"><b>A voice room for two</b><br />Open a private link to talk and type in a Persian, right-to-left interface. Your microphone starts muted.</p>
 
 <p align="center"><b>Experimental release</b> &nbsp; · &nbsp; 1 host + 1 guest &nbsp; · &nbsp; Up to 4 hours</p>
 
+<p align="center"><a href="./docs/deployment.md">Deployment</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">Architecture &amp; privacy</a> &nbsp; · &nbsp; <a href="./docs/testing.md">Testing</a></p>
+
+<p align="center"><a href="docs/images/room.png"><img src="docs/images/room.png" width="100%" alt="A voice room for two" /></a><br /><sub>Two browser profiles in a local WebRTC test with simulated microphone input.</sub></p>
+
+<details>
+<summary><b>See the lobby and mobile chat</b></summary>
+
 <a href="./docs/call.jpg"><img src="./docs/call.jpg" alt="The Persian lobby on desktop and a connected two-person call with text chat in a mobile viewport." width="100%" /></a>
 
-<p align="center"><a href="./docs/deployment.md">Deployment</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">Architecture &amp; privacy</a> &nbsp; · &nbsp; <a href="./docs/testing.md">Testing</a></p>
+</details>
 
 ## Your first call
 
