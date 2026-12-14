@@ -1,72 +1,124 @@
-# FJRoom
+<p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/mark.svg" width="66" alt="FJRoom sound wave" /></a></p>
+<h1 align="center">FJRoom</h1>
+<p align="center"><strong>Open a voice room. Invite your people. Speak when you're ready.</strong><br />Small-group audio and chat in a browser tab, in English or Persian.</p>
 
-FJRoom is a bilingual Persian and English browser app for small voice rooms. Open the [public pilot](https://fj.jx3.ir/) to talk and chat by invitation without an account or installation. Rooms default to two people. Free rooms have up to four seats. Pro hosts can try five or six.
+<p align="center">
+  <a href="https://fj.jx3.ir/"><strong>Open FJRoom ↗</strong></a> &nbsp; · &nbsp;
+  <a href="#your-first-call">First call</a> &nbsp; · &nbsp;
+  <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
+  <a href="./history.md">Release history</a>
+</p>
 
-![FJRoom lobby with an animated audio emblem, room controls and a blue glass background](docs/lobby.png)
+<p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="./README.fa.md">فارسی</a> &nbsp;·&nbsp; <a href="./README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a></p>
 
-## Try a call
+<p align="center">
+  <a href="./docs/group.png"><img src="./docs/group.png" width="100%" alt="Four people connected in the Persian call view with live chat and individual connection indicators" /></a><br />
+  <sub>Four browser sessions in a local WebRTC test with synthetic microphones.</sub>
+</p>
 
-1. Choose a display name and a room size including the host. Set a room password if needed. Microphone capture defaults to off.
-2. Create a room and choose the invite action. Share the link, code or locally generated QR image privately and communicate any password separately.
-3. Open the invitation on a second device or in a separate browser profile. Choose a different name and join.
-4. Turn on the microphone when ready. The headphones control silences both playback and transmission. The host can end the room for everyone.
+## Your first call
 
-A muted guest can listen and use chat. A guest who denies microphone permission can still join. Chat stays in the current page's memory. Reloading discards it. Choose one to four hours or use a saved Pro room. A call ends when the owner leaves or their presence lease expires.
+1. **Start muted.** Enter a display name, select the number of seats including yourself and choose **Create room**. Guests can join without registering.
+2. **Invite someone.** Share the link, code or QR privately. Send the optional password separately. To try both sides on one computer, open the invitation in a different browser profile.
+3. **Talk or type.** Enable the microphone when ready. Listeners can use chat even if they decline mic access. The headphones button silences both directions. The speaker icon opens available audio outputs.
+4. **Keep the call open.** Select the FJRoom logo to visit the menu, then **Return to call**. Leaving as host ends the live session. Refreshing clears local chat.
 
-![Four participants with a conversation in the side panel](docs/group.png)
+> Rooms start as invite-only. To meet other people, opt into the public directory. Friends-only access requires a confirmed friendship with the host, even with an invitation.
 
-## Manage a room
+## A room that feels like yours
 
-- Open a participant's menu to change their volume on your own device. Some mobile browsers reserve volume control for the operating system.
-- The host can lock admission while existing members stay connected, unlock it later or replace an invitation without interrupting the call.
-- Removing a guest also invalidates the invitation. The removed browser session cannot rejoin that room. A person using a new session with a new invitation can still join.
-- Group chat sends to each connected member. If a link is unavailable, the sender sees a partial delivery warning. A successful send only means the browser accepted the message for transmission.
+<table>
+  <tr>
+    <td width="50%"><a href="./docs/lobby.png"><img src="./docs/lobby.png" alt="Graphite dark lobby" /></a></td>
+    <td width="50%"><a href="./docs/pearl.png"><img src="./docs/pearl.png" alt="Pearl light lobby" /></a></td>
+  </tr>
+  <tr><td align="center"><b>Graphite</b> · Dark</td><td align="center"><b>Pearl</b> · Light</td></tr>
+</table>
 
-## Friends and discovery
+Open **Theme** to choose one of four palettes in either mode or use a photo from your device. The main panels let the backdrop show through. The photo stays in this browser. An optional Pro profile cover is shared with participants.
 
-- Open Room settings to choose a title, duration and visibility. Invitations are the default. Discover public rooms by title or host, with friends first. A password still applies when joining from the directory.
-- Select a participant to view their profile and request friendship. A friend code also works in Friends. A request needs acceptance from the recipient. Only confirmed friends can enter a friends-only room.
-- Switch between cards and a list with a vertical control bar. The FJRoom logo returns to the home menu while keeping the call connected. Return to call restores the full room.
-- Choose Theme for a background stored on this browser. Pro members can add a shared profile cover. Room members see the cover behind the participant’s name at 40% opacity.
+<p align="center">
+  <img src="./docs/iris.png" width="28%" alt="Iris in the Persian mobile lobby" /> &nbsp;
+  <img src="./docs/list.png" width="28%" alt="Six seats in list view with the controls on the right" /> &nbsp;
+  <img src="./docs/amber.png" width="28%" alt="Amber in dark mode on a phone" />
+</p>
 
-![Six participants and a vertical control bar on a small screen](docs/list.png)
+**Language.** Persian is suggested for a Persian primary browser language or an Iranian IP allocation. Other visits default to English. The language button overrides detection on this browser. The server uses an offline table.
 
-## Pro
+**Room controls.** Switch between cards and list view, view profiles, adjust a participant’s playback volume or send a friend request. Hosts can rename, lock, rotate invitations and remove a participant. Public results prioritize friends and preserve password checks.
 
-Choose a term in Pro and follow the Telegram link to review a draft. You send the draft yourself. The administrator verifies the order manually. A month is 30 days. Pro adds experimental five- and six-seat rooms, a cover and up to three reusable rooms while the subscription is active. The owner reopens a saved room with a new invitation. Calls still require a present host.
+<details>
+<summary><strong>Fine-tune your microphone</strong></summary>
 
-## Sound and language
+<p><img src="./docs/audio.png" alt="Microphone input, gain and push to talk in the light audio panel" /></p>
 
-Use the language button to switch between Persian and English, even during a call. Open the gear in the top bar to choose a microphone, adjust gain or enable push to talk. Hold **V** or the on-screen talk button while the room has focus. Test mic temporarily mutes both directions of your call. Stop the test to replay up to 15 seconds locally. The previous mute state returns after replay. Audio adjustments preview immediately. Save to keep them or dismiss the panel to revert.
+- Open the gear to preview gain, input and filter changes. Save preferences on this device or close the panel to revert.
+- **Test mic** pauses both directions. Stop to hear up to 15 seconds locally. Replay restores the previous call state when it finishes.
+- Hold **V** or the on-screen button for push to talk. Typing and focus changes release transmission.
+- Compare standard suppression, optional RNNoise, wind reduction, echo cancellation, speech presence and compression. Browser and hardware support varies.
+- Where the browser cannot choose a speaker, headset or Bluetooth output, use the system audio selector.
 
-The Filters tab offers browser noise suppression, optional RNNoise processing, wind reduction, echo cancellation, speech presence and compression. Save to reuse these settings on your next call. Language and sound preferences are stored on this device.
+</details>
 
-![The audio panel opens below its trigger and leaves the room controls visible on wide screens](docs/audio.png)
+## Accounts and Pro
 
-## Optional account
+Email sign-in uses a one-time code. The first successful verification creates an account. Accounts add profiles, friends, a recent-call list, plan status and estimated sent and received data across signed-in devices. Totals start with this release and may differ from carrier measurements.
 
-Sign in with a code sent by email. A first successful verification creates the account. Choose a display name and an optional picture. Call participants can see your display name, picture, cover and friend code. Your email stays outside the room. The home screen shows up to 10 calls from the past 30 days. Clear the history from the list or delete the account in the profile. Invitation links, passwords, chat, audio and other participants’ names are excluded from account history.
+| | Guest | Free account | Pro account |
+|---|:---:|:---:|:---:|
+| Seats when hosting | 2–4 | 2–4 | 2–6 |
+| Voice, text and private invitations | ✓ | ✓ | ✓ |
+| Personal wallpaper and audio controls | ✓ | ✓ | ✓ |
+| Friends, profile photo and call history | — | ✓ | ✓ |
+| Shared profile cover | — | — | ✓ |
+| Reusable rooms during the plan | — | — | Up to 3 |
+
+Choose a timed room of one to four hours. Reusable rooms keep their configuration and receive a fresh invitation when reopened. A live call always needs a host. Five and six seats are experimental.
+
+To request Pro, sign in and choose 1, 3, 6 or 12 months. Telegram opens a draft with the chosen duration and your friend code. Review and send it yourself. A manager verifies the order and grants the plan manually. Each month represents 30 days.
 
 ## Run locally
 
-Use a supported PHP 8.4 release with PDO SQLite, SQLite 3.24 or newer, mbstring and intl. The PHP process needs a writable private storage directory. No JavaScript build, package installation or persistent signaling process is required on the host.
+Use PHP 8.4 with PDO SQLite, mbstring, intl and SQLite 3.24 or newer. The packaged client is ready to serve. In a new checkout on Linux or macOS, run
 
-1. Copy `config/example.php` to `config/local.php`.
-2. Set `origin` to `http://127.0.0.1:3011` for local testing and keep the SQLite path outside `public/`.
-3. Run `php -S 127.0.0.1:3011 -t public` and visit that exact origin. The first API request creates the database.
+```sh
+git clone https://github.com/Daronely/FJRoom.git
+cd FJRoom
+if [ ! -e config/local.php ]; then
+  sed 's|https://voice.example.com|http://127.0.0.1:3011|' \
+    config/example.php > config/local.php
+fi
+php -S 127.0.0.1:3011 -t public
+```
 
-For two devices, use a properly secured HTTPS deployment. See [deployment](docs/deployment.md), [architecture and privacy](docs/architecture.md) and [testing](docs/testing.md).
+Open [127.0.0.1:3011](http://127.0.0.1:3011). The exact origin must match the private configuration. The first API request initializes the private SQLite database. Set up a mail transport for email codes. Other devices need HTTPS. Only `public/` belongs in the web root.
 
-## Scope and limitations
+## How the connection works
 
-- Each participant sends three audio streams in a four-person room and five in a six-person room. Performance depends on the device and network. File transfer is pending.
-- The host runs the room API and exchanges WebRTC signaling. Audio and chat use the peer connection. Networks that prevent a direct route can block both. No TURN service is bundled.
-- The browser may disclose IP addresses to peers and the STUN provider. Participants may record conversations. Treat invitation links as sensitive.
-- Actual capacity, mobile background behavior, and inter-network call success require more device testing.
+```mermaid
+flowchart LR
+    A[Browser A] <-->|Encrypted audio and chat| B[Browser B]
+    A <-->|HTTPS signaling| S[PHP]
+    B <-->|HTTPS signaling| S
+    S --- D[(Private SQLite)]
+```
+
+Each pair of browsers maintains its own WebRTC link. A six-person room requires five outgoing streams per participant. The PHP service handles accounts, invitations, presence and signaling. It receives aggregate data estimates for signed-in accounts. Audio and chat travel between peers.
+
+The pilot uses STUN. Networks that block direct connections may need a TURN relay. Peers and STUN providers may see IP addresses. Participants can record what they hear. Keep invitations private. Physical phone routing, cross-network reliability and hosting capacity need device testing. File transfers are pending.
+
+| For maintainers | Start here |
+|---|---|
+| Install or upgrade | [Deployment and rollback](./docs/deployment.md) |
+| Understand data flows | [Architecture and privacy](./docs/architecture.md) |
+| Reproduce tests | [Testing guide](./docs/testing.md) |
+| Review previous work | [history.md](./history.md) |
+| Continue development with an assistant | [prompt.md](./prompt.md) |
 
 ## Credits
 
-Daronely.Dev. The locally hosted [Vazirmatn](public/assets/fonts/vazirmatn-LICENSE.txt), [Manrope](public/assets/fonts/manrope-LICENSE.txt) and [Plus Jakarta Sans](public/assets/fonts/jakarta-LICENSE.txt) typefaces use their accompanying licenses. The SVG symbols come from [Lucide](public/assets/lucide-LICENSE.txt). These assets avoid third-party font and icon requests. QR invitations use a local copy of [qrcode-generator 2.0.4](public/assets/qr-LICENSE.txt) from Kazuhiko Arase. The wave background is a custom mathematical rendering.
+Built by [Daronely.Dev](https://github.com/Daronely). The client draws the backgrounds locally and serves its fonts, icons and audio model from the same origin.
 
-
-Studio mode uses [RNNoise](public/assets/voice/rnnoise-LICENSE.txt), [Shiguredo’s WebAssembly build](public/assets/voice/shiguredo-LICENSE.txt) and an adapted [Sapphi-red worklet](public/assets/voice/suppressor-LICENSE.txt) from web-noise-suppressor 0.4.2. The worklet reports when initialization succeeds or fails.
+- [Vazirmatn](./public/assets/fonts/vazirmatn-LICENSE.txt), [Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt), [Manrope](./public/assets/fonts/manrope-LICENSE.txt) and [Lucide](./public/assets/lucide-LICENSE.txt)
+- [QR Code Generator](./public/assets/qr-LICENSE.txt), [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt), [Shiguredo](./public/assets/voice/shiguredo-LICENSE.txt) and the adapted [Sapphi-red worklet](./public/assets/voice/suppressor-LICENSE.txt)
+- Regional language hint derived from [RIPE NCC delegated resource statistics](https://ftp.ripe.net/pub/stats/ripencc/)

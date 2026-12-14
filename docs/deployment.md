@@ -26,10 +26,20 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the minified script and stylesheet. After editing the client, place esbuild 0.25.12 on your path and run `scripts/package-client.sh` at the repository root. Commit the resulting `public/assets/v4/start.min.js` and `public/assets/room.min.css` with the source. Change the version in both script references and the stylesheet link in `public/index.html` for a new release. The server only needs the static files and PHP.
+The repository includes the minified script and stylesheet. After editing the client, place esbuild 0.25.12 on your path and run `scripts/package-client.sh` at the repository root. Commit the resulting `public/assets/v5/start.min.js` and `public/assets/room5.min.css` with the source. Change the version in both script references and the stylesheet link in `public/index.html` for a new release. The server only needs the static files and PHP.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
 The manager page is under `public/admin/`. Configure a private, ignored `config/admin.php` file returning an array with `name` and `hash` keys. Use a unique strong password and a PHP `password_hash` digest. Never include the actual password, private settings or hashes in a release archive. Management is disabled when this configuration is absent. Rotating the hash invalidates old manager sessions. The secure manager cookie expires in 30 minutes. Sign out when finished.
 
 Search accounts by email, name or the code in the Telegram draft. Verify the order before applying a term. Each confirmed renewal adds time to the later of now and the current subscription expiry. Revocation also closes saved rooms. Keep administrative account data out of screenshots and logs.
+
+## Update an existing pilot to version five
+
+1. Keep a private copy of the runtime and a consistent database backup. Check the selected origin, document root, private database path, private manager settings and host mail transport. Leave the provider PHP directives intact.
+2. Rebuild the packaged client after source changes. Place the versioned client folder and CSS on the host. Keep earlier assets for open tabs. Check the separately fetched QR and recorder modules. Upload `005.sql`, `src/Region.php` and `src/region.txt` before updating `src/Storage.php`.
+3. Make a normal bootstrap request to initialize the additive migration. Then publish `src/Accounts.php` and `public/api.php`. Confirm that the bootstrap response contains a boolean `persianRegion` as well as the usual fields. Check PHP caching if a previous response persists.
+4. Publish `public/index.html` last. Compare deployed files with release bytes. Verify the root, the sound processor, language switching, phone and desktop views and a private two-browser call. Do not include administrative configuration in the public release.
+5. For a rollback restore the previous HTML, PHP runtime and packaged assets. The phase-four account inserts name columns explicitly, so the added schema can remain. Preserve new account data and avoid restoring a stale database.
+
+The region table is generated from the [RIPE NCC delegated statistics](https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-latest). Download a current snapshot locally, then run `python3 scripts/build-region.py /path/to/delegated-ripencc-latest`. Keep LF endings for fixed-width lookup and record the source date when updating the data. Registration country is a hint for presentation only.

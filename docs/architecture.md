@@ -52,3 +52,13 @@ The directory exposes only active, explicitly listed rooms. It returns a room id
 The local network badge measures one HTTP sync round trip including host processing. Remote badges use the selected WebRTC candidate pair or an audio round-trip report. Missing measurements are left blank until available. Browser and network conditions affect all timings.
 
 Subscription requests open a Telegram draft containing the term and friend code. The user decides whether to send it. A manager grants 30, 90, 180 or 360 days. The API checks entitlements for larger rooms, profile covers and persistent room creation. A saved room keeps the title, visibility, capacity and password hash while the plan is active. Closing its call clears the roster. Reopening rotates the invitation. Expiry or revocation ends saved rooms. Unexpired Pro renewals extend their expiry.
+
+## Version five preferences and estimates
+
+English is the fallback. A Persian primary browser language or an Iranian IP registration suggests Persian. The origin checks the connection address against a local RIPE NCC allocation table. It returns a boolean and sends no visitor address to a remote localization service. VPNs, IPv6 assignment and proxies can affect the result. Language selection in local storage takes priority. The chosen theme, layout and custom background are local. A profile cover is separate and visible to room members.
+
+The client counts available WebRTC transport bytes once per peer and falls back to RTP and channel counters. It adds measured same-origin transfers and estimated JSON payload sizes. Cache behavior, compression, network headers, browser support and unexpected disconnects affect accuracy. Reporting itself is excluded. Usage is advisory and client supplied.
+
+While signed in, the tab reports cumulative sent and received totals when changed, roughly every 30 seconds, on call events and when hidden. The account and a random tab identifier scope the update. SQLite applies positive increments over stored high-water marks, expiring reconciliation records after seven days of inactivity. At most 40 expired records are cleaned per usage request. Account totals survive history clearing and disappear with account deletion. No estimate is available before the upgrade. Byte reports contain no media or browsing URLs.
+
+Selecting an output uses the supported browser device interfaces and applies to current and newly connected peers. Some browsers only allow system controls. Speaker routing is separate from the deafen toggle. A zero gain setting now closes the transmission gate.

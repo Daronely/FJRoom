@@ -7,19 +7,14 @@
   <strong>简体中文</strong>
 </p>
 
-<p align="center"><b>两个人的语音房</b><br />打开链接即可在浏览器里语音或打字。界面使用波斯语，从右到左排版。麦克风默认关闭。</p>
-
-<p align="center"><b>实验版</b> &nbsp; · &nbsp; 1 位房主和 1 位访客 &nbsp; · &nbsp; 最长 4 小时</p>
-
+<p align="center"><strong>一个链接，开始通话</strong><br/>直接在浏览器中语音通话和聊天。界面支持英语和波斯语。无需注册，麦克风默认关闭。</p>
+<p align="center">免费房间支持 2–4 人 · Pro 支持 5–6 人 · 1–4 小时</p>
+<p align="center"><a href="https://fj.jx3.ir/"><b>打开 FJRoom</b></a> · <a href="./history.md">更新历史</a></p>
 <p align="center"><a href="./docs/deployment.md">部署</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">架构与隐私</a> &nbsp; · &nbsp; <a href="./docs/testing.md">测试</a></p>
-
-<p align="center"><a href="docs/images/room.png"><img src="docs/images/room.png" width="100%" alt="两个人的语音房" /></a><br /><sub>在两个浏览器配置文件中用模拟麦克风进行的本地 WebRTC 测试。</sub></p>
-
+<p align="center"><img width="100%" src="./docs/group.png" alt="四个浏览器使用模拟麦克风进行通话测试"/></p>
 <details>
-<summary><b>查看大厅和手机聊天界面</b></summary>
-
-<a href="./docs/call.jpg"><img src="./docs/call.jpg" alt="桌面视图中的波斯语大厅，以及移动视图中已接通的双人通话和聊天记录。" width="100%" /></a>
-
+<summary>浅色与深色外观</summary>
+<img width="49%" src="./docs/lobby.png" alt="Graphite"/> <img width="49%" src="./docs/pearl.png" alt="Pearl"/>
 </details>
 
 ## 第一次通话
@@ -31,7 +26,15 @@
   <li>打开麦克风即可说话。即使拒绝麦克风权限，也可以听对方讲话、发送文字消息。耳机按钮会同时暂停收音和放音。</li>
 </ol>
 
-刷新页面会清空当前页面的聊天记录。房主主动退出、服务器连续 90 秒未收到房主的在线信号，或房间已创建 4 小时，都会使房间对双方关闭。
+<p>刷新页面会清空当前聊天记录。房主退出、连续离线 90 秒或会话到期时，通话结束。点击标志可在通话期间返回菜单。</p>
+<h2>房间、外观和账户</h2>
+<ul>
+  <li>默认仅限邀请加入。房主可以公开房间或只允许已确认的好友加入。目录优先显示好友的房间。设有密码的房间仍须输入密码。</li>
+  <li>在 Theme 中可选择四种配色和浅色或深色模式。自定义照片仅保存在本地浏览器中。默认语言为英语。浏览器使用波斯语或 IP 地址属于伊朗时会建议波斯语。手动选择优先。</li>
+  <li>可以实时预览增益和滤镜，保存后下次继续使用。测试麦克风时，通话双向静音。停止后会在本地回放最多 15 秒的录音。按住 V 可以按键说话。扬声器选择取决于浏览器支持。</li>
+  <li>通过电子邮件验证码登录后，可以查看好友、最近十次通话、订阅状态和估算的累计上传与下载流量。</li>
+  <li>Pro 支持个人封面和最多三个可重复使用的房间，有效期与订阅一致。选择 1、3、6 或 12 个月，每月 30 天。请自行在 Telegram 中确认并发送草稿，由管理员手动开通。</li>
+</ul>
 
 ## 本地运行
 
@@ -62,10 +65,12 @@ php -S 127.0.0.1:3011 -t public
 <details>
 <summary><b>实验版的限制与测试</b></summary>
 
-<p>此版本仅支持两人，暂不支持群聊、文件传输、按键说话、单独调节音量和高级管理功能。服务器容量、移动设备后台音频及跨网络通话仍需在真机上测试。 <a href="./docs/testing.md">测试指南</a></p>
+<p>文件传输仍在计划中。不同网络之间的通话质量和手机音频输出仍需真机测试。 <a href="./docs/testing.md">测试指南</a></p>
 
 </details>
 
 ## 致谢与许可
 
 <p>由 <a href="https://github.com/Daronely" dir="ltr">Daronely.Dev</a> 开发。字体 <a href="./public/assets/fonts/vazirmatn-LICENSE.txt">Vazirmatn</a>、<a href="./public/assets/fonts/manrope-LICENSE.txt">Manrope</a> 和图标 <a href="./public/assets/lucide-LICENSE.txt">Lucide</a> 均由应用服务器提供，仓库内附各自的许可文件。背景波形由数学公式绘制。</p>
+
+[Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt) · [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt) · [QR](./public/assets/qr-LICENSE.txt) · [RIPE NCC](https://ftp.ripe.net/pub/stats/ripencc/)

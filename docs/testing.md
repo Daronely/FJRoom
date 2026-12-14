@@ -60,3 +60,11 @@ Run `python3 tests/social.py` on a disposable loopback deployment with redirecte
 The updated two-way call suite tests immediate gain, cancellation of unsaved settings, live-call continuity in the menu and local recording. During a test and replay, verify a detached sender, unchanged incoming packet count and a muted audio element. A decoder can still count concealment samples after packets stop.
 
 For physical acceptance, use two devices with headphones on separate networks. Speak before, during and after a test. Confirm that only the tester hears the recording and that the prior mute state returns after replay. Repeat with push to talk and deafen, then try touch dragging, scrolling without a visible scrollbar and long names in both languages.
+
+## Version five checks
+
+- Run `php tests/usage.php` for local IPv4 and IPv6 allocation lookup, out-of-order usage reports, deduplication, aggregation and account deletion. Include `php tests/migration.php` and `php tests/rooms.php` in the same run.
+- Set `FJ_SHOTS` to a writable private directory. Run `python3 tests/appearance.py` against the local server. The suite uses a touch viewport, a generated warm photo, mock output devices and a simulated region response. It checks default English, a Persian suggestion, persistence, theme neutrality, unavailable output rollback, the system fallback and forced colors.
+- Repeat layouts and gestures in Chromium. Older Persian-first tests set the browser locale explicitly. The account and social suites require captured mail. Check that Free and Pro status are visible and usage increases after a real WebRTC exchange.
+- On iOS Safari and Android Chrome, check the speaker button with a wired or Bluetooth headset and while the microphone is active. Confirm the chosen device receives sound from an existing and a newly joined participant. Disconnect the headset, check fallback and recheck private replay. If only the system picker is available, verify the instructions match the device.
+- Compare a bright photo, a dark photo and a detailed photo in both modes. Test keyboard focus, scrolling, reduced motion, and a platform without backdrop filtering. Confirm controls remain legible at 320 pixels wide.
