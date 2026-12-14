@@ -32,7 +32,7 @@ def login(p):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    p=browser.new_page(viewport={'width':1280,'height':850},reduced_motion='reduce')
+    p=browser.new_page(locale='fa-IR',viewport={'width':1280,'height':850},reduced_motion='reduce')
     p.set_default_timeout(8000)
     errors=[]
     p.on("pageerror",lambda e:errors.append(e.name))
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     p.reload()
     expect(p.locator('#start')).to_be_enabled()
     expect(p.locator('#personal')).to_be_hidden()
-    q=browser.new_page(viewport={'width':360,'height':740},reduced_motion='reduce')
+    q=browser.new_page(locale='fa-IR',viewport={'width':360,'height':740},reduced_motion='reduce')
     q.goto(url)
     expect(q.locator('#start')).to_be_enabled()
     login(q)

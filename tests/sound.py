@@ -7,7 +7,7 @@ out=os.environ.get('FJ_SHOTS')
 expect.set_options(timeout=20000)
 with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'])
-    p=b.new_page(viewport={'width':1366,'height':860},permissions=['microphone'],reduced_motion='reduce')
+    p=b.new_page(locale='fa-IR',viewport={'width':1366,'height':860},permissions=['microphone'],reduced_motion='reduce')
     errors=[]
     p.set_default_timeout(45000)
     p.on('pageerror',lambda e:errors.append(e.name))
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     p.click('#saveSound')
     p.click('#language')
     p.reload()
-    expect(p.locator('#title')).to_have_text('One link. All together.')
+    expect(p.locator('#title')).to_have_text('One link, one room')
     expect(p.locator('#start')).to_be_enabled()
     p.click('#settings')
     expect(p.locator('#gain')).to_have_value('150')

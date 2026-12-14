@@ -1,7 +1,7 @@
-import { $, el, action, icon, notify } from './ui.js?v=4';
-import { t, locale } from './language.js?v=4';
-import * as audio from './audio.js?v=4';
-import { makeContext, capture } from './voice.js?v=4';
+import { $, el, action, icon, notify } from './ui.js?v=5';
+import { t, locale } from './language.js?v=5';
+import * as audio from './audio.js?v=5';
+import { makeContext, capture } from './voice.js?v=5';
 const panel = $('sound'),
   trigger = $('settings'),
   talk = $('talk');
@@ -160,9 +160,11 @@ function openSound() {
   const top = el('div', undefined, 'room-head gain-top');
   top.append(gainLabel, gainText);
   gain.oninput = () => {
+    const zero = draft.gain === 0;
     draft.gain = +gain.value;
     gainText.textContent = draft.gain.toLocaleString(locale()) + t('٪', '%');
     audio.liveGain(draft.gain);
+    if (zero !== (draft.gain === 0)) current()?.localChanged();
     gain.style.setProperty('--level', draft.gain / 2 + '%');
     preview?.input?.setGain?.(draft.gain);
   };
@@ -278,6 +280,7 @@ function openSound() {
       try {
         const ctx = (active.ctx = makeContext());
         await ctx.resume();
+        if (audio.currentSink() && ctx.setSinkId) await ctx.setSinkId(audio.currentSink()).catch(() => {});
         if (active !== preview) return;
         await ctx.audioWorklet.addModule(new URL('./recorder.js', import.meta.url));
         if (active !== preview) return;
@@ -381,10 +384,10 @@ function openSound() {
   if (!reduced()) {
     animation = panel.animate(
       [
-        { opacity: 0, transform: 'translate(4px,-15px) scale(.22,.07)', borderRadius: '46px', offset: 0 },
-        { opacity: 1, transform: 'scale(.93,1.025)', borderRadius: '32px', offset: 0.45 },
-        { transform: 'scale(1.018,.978)', offset: 0.67 },
-        { transform: 'scale(.995,1.008)', offset: 0.83 },
+        { opacity: 0, transform: 'translate(2px,-9px) scale(.48,.12)', borderRadius: '46px', offset: 0 },
+        { opacity: 1, transform: 'scale(.976,1.019)', borderRadius: '32px', offset: 0.45 },
+        { transform: 'scale(1.011,.989)', offset: 0.67 },
+        { transform: 'scale(.998,1.003)', offset: 0.83 },
         { transform: 'none', opacity: 1 },
       ],
       { duration: 510, easing: 'cubic-bezier(.2,.7,.28,1)' },

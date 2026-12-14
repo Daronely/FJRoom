@@ -1,7 +1,7 @@
-import { t } from './language.js?v=4';
-import { $, notify } from './ui.js?v=4';
+import { t } from './language.js?v=5';
+import { $, notify } from './ui.js?v=5';
 
-import { capture, makeContext } from './voice.js?v=4';
+import { capture, makeContext } from './voice.js?v=5';
 let testing = false;
 let pipeline,
   held = false;
@@ -11,6 +11,22 @@ let stream,
   deaf = false,
   desired = false;
 const outputs = new Map();
+let sink = '';
+export const currentSink = () => sink;
+export async function selectSink(id) {
+  const old = sink;
+  const targets = [...outputs.values()];
+  // The browser validates permissions even before the first remote participant.
+  if (!targets.length) targets.push(document.createElement('audio'));
+  const results = await Promise.allSettled(targets.map((item) => item.setSinkId(id)));
+  if (results.some((result) => result.status === 'rejected')) {
+    await Promise.allSettled(targets.map((item) => item.setSinkId(old)));
+    throw new Error('output');
+  }
+  sink = id;
+  for (const output of outputs.values()) if (!targets.includes(output)) await output.setSinkId(id);
+  document.dispatchEvent(new Event('sinkchange'));
+}
 const mutedPeers = new Set();
 function playbackState() {
   for (const [id, output] of outputs) output.muted = testing || deaf || mutedPeers.has(id);
@@ -49,7 +65,7 @@ export function savePreferences(draft) {
   } catch {}
 }
 function gate() {
-  const on = !testing && !deaf && (!preferences.ptt || held);
+  const on = preferences.gain > 0 && !testing && !deaf && (!preferences.ptt || held);
   if (pipeline) pipeline.sourceTrack.enabled = on;
   if (track()) track().enabled = on;
 }
@@ -94,7 +110,22 @@ export function attachRemote(id, stream) {
   output.volume = volume(id);
   output.srcObject = stream;
   outputs.set(id, output);
-  play(output);
+  if (sink && output.setSinkId) {
+    output
+      .setSinkId(sink)
+      .catch(async () => {
+        await selectSink('').catch(() => {});
+        notify(
+          t(
+            'خروجی در دسترس نیست. از خروجی دستگاه استفاده می‌شود.',
+            'Using the system output. The selected device is unavailable.',
+          ),
+        );
+      })
+      .finally(() => {
+        if (outputs.get(id) === output) play(output);
+      });
+  } else play(output);
 }
 export function volume(id, level) {
   const output = outputs.get(id);
@@ -218,4 +249,5 @@ export function isolate(active, changed) {
 export function liveGain(value) {
   preferences.gain = value;
   pipeline?.setGain?.(value);
+  gate();
 }

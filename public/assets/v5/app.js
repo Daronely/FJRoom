@@ -1,15 +1,16 @@
-import { setupSocial, options, drawOptions, visibility } from './social.js?v=4';
-import { setupVisuals } from './visuals.js?v=4';
+import { setupOutput } from './output.js?v=5';
+import { setupSocial, options, drawOptions, visibility } from './social.js?v=5';
+import { setupVisuals } from './visuals.js?v=5';
 let selected = null,
   reopen = '';
-import { t } from './language.js?v=4';
-import { $, el, health, action, modal, notify, icon } from './ui.js?v=4';
-import { bootstrap, post, describe } from './api.js?v=4';
-import { Room, savedRoom } from './room.js?v=4';
-import * as audio from './audio.js?v=4';
+import { t } from './language.js?v=5';
+import { $, el, health, action, modal, notify, icon } from './ui.js?v=5';
+import { bootstrap, post, describe } from './api.js?v=5';
+import { Room, savedRoom } from './room.js?v=5';
+import * as audio from './audio.js?v=5';
 
-import { setupSound, closeSound, renderTalk } from './sound.js?v=4';
-import { loadAccount, renderAccount } from './profile.js?v=4';
+import { setupSound, closeSound, renderTalk } from './sound.js?v=5';
+import { loadAccount, renderAccount } from './profile.js?v=5';
 let joining = false,
   protect = false,
   capacity = 2,
@@ -169,8 +170,8 @@ const privacy = () =>
     el(
       'p',
       t(
-        'ورود اختیاری است. حساب شامل ایمیل و پروفایل توست. تا ۱۰ تماس اخیرت برای ۳۰ روز در تاریخچه می‌ماند. در پروفایل می‌توانی حساب را حذف کنی.',
-        'Signing in is optional. Your account stores your email, profile and up to 10 recent calls. Calls expire after 30 days. You can delete your account from your profile.',
+        'زبان با کمک محدودهٔ IP روی سرور تشخیص داده می‌شود. مصرف تقریبی حساب ذخیره می‌شود. ورود اختیاری است. حساب شامل ایمیل و پروفایل توست. تا ۱۰ تماس اخیرت برای ۳۰ روز در تاریخچه می‌ماند. در پروفایل می‌توانی حساب را حذف کنی.',
+        'Signed-in accounts also store estimated data totals. Language detection uses an offline IP region hint. Signing in is optional. Your account stores your email, profile and up to 10 recent calls. Calls expire after 30 days. You can delete your account from your profile.',
       ),
     ),
   );
@@ -378,6 +379,7 @@ window.addEventListener('offline', () => health(false));
 window.addEventListener('online', () => {
   if (!room) connect();
 });
+setupOutput();
 setupVisuals();
 setupSocial({
   room: () => room,

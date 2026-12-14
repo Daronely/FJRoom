@@ -7,6 +7,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 $root = dirname(__DIR__);
 require $root.'/src/Storage.php';
+require $root.'/src/Region.php';
 require $root.'/src/Rooms.php';
 require $root.'/src/Accounts.php';
 require $root.'/src/Manager.php';
@@ -30,7 +31,7 @@ function dispatch(string $root): array
         }
         $db = new Storage($cfg['database']);
         $db->limit('bootstrap'.$addr,120);
-        return ['csrf'=>hash_hmac('sha256','fjroom-v1',$token),'ice'=>$cfg['ice']];
+        return ['csrf'=>hash_hmac('sha256','fjroom-v1',$token),'ice'=>$cfg['ice'],'persianRegion'=>persianRegion($addr)];
     }
     if ($method!=='POST' || !$valid || ($_SERVER['HTTP_ORIGIN']??'')!==$origin ||
         !matches(hash_hmac('sha256','fjroom-v1',$token),$_SERVER['HTTP_X_FJ_CSRF']??'')) {
@@ -45,7 +46,7 @@ function dispatch(string $root): array
     $db=new Storage($cfg['database']);
     $session=hash('sha256',$token);
     $account = new Accounts($db,$cfg,$session,(bool)$local,$addr);
-    if (in_array($action,['email','verify','account','profile','clear','logout','delete'],true)) {
+    if (in_array($action,['email','verify','account','profile','usage','clear','logout','delete'],true)) {
         return $account->handle($action,$data);
     }
     if ($action==='manager') return Manager::handle($db,$data,(bool)$local,$addr);

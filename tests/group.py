@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         "--use-fake-device-for-media-stream","--autoplay-policy=no-user-gesture-required"])
     pages=[]
     for w,h in [(1366,880),(390,844),(320,700),(1050,850)]:
-        p=browser.new_page(viewport={'width':w,'height':h}, reduced_motion='reduce',permissions=['microphone'])
+        p=browser.new_page(locale='fa-IR',viewport={'width':w,'height':h}, reduced_motion='reduce',permissions=['microphone'])
         p.set_default_timeout(60000)
         p.add_init_script("""{
             const Native = RTCPeerConnection;

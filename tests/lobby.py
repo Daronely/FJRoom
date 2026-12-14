@@ -5,7 +5,7 @@ import os
 url = os.environ.get('FJ_TEST_URL', 'http://127.0.0.1:3012/')
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
-    page = browser.new_page(reduced_motion='reduce')
+    page = browser.new_page(locale='fa-IR',reduced_motion='reduce')
     page.add_init_script("""navigator.mediaDevices.getUserMedia = async () => {
         throw new DOMException('Permission denied', 'NotAllowedError');
     };""")

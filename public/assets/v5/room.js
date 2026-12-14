@@ -1,10 +1,11 @@
-import { updatePeople } from './visuals.js?v=4';
-import { t, locale } from './language.js?v=4';
-import { Controls, digits } from './controls.js?v=4';
-import { $, el, icon, action, notify, modal, health } from './ui.js?v=4';
-import { post, describe } from './api.js?v=4';
-import * as audio from './audio.js?v=4';
-import { Peer } from './peer.js?v=4';
+import { sample, saveUsage } from './usage.js?v=5';
+import { updatePeople } from './visuals.js?v=5';
+import { t, locale } from './language.js?v=5';
+import { Controls, digits } from './controls.js?v=5';
+import { $, el, icon, action, notify, modal, health } from './ui.js?v=5';
+import { post, describe } from './api.js?v=5';
+import * as audio from './audio.js?v=5';
+import { Peer } from './peer.js?v=5';
 
 const storageKey = 'fj-active';
 export function savedRoom() {
@@ -269,6 +270,13 @@ export class Room {
     if (!entry) return;
     this.peers.delete(id);
     entry.stopMeter?.();
+    const pc = entry.peer.pc;
+    pc.getStats()
+      .then((stats) => {
+        sample(pc, stats);
+        return saveUsage();
+      })
+      .catch(() => {});
     entry.peer.close();
     this.out = this.out.filter((item) => item.to !== id);
     if (announce) this.message(entry.other.name + t(' از اتاق خارج شد.', ' left the room.'));
@@ -478,6 +486,7 @@ export class Room {
     for (const id of this.peers.keys()) this.removePeer(id);
     $('retry').onclick = $('chatClose').onclick = null;
     audio.stop();
+    saveUsage();
     $('talk').hidden = true;
     $('modal').close();
     $('content').replaceChildren();

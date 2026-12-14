@@ -6,7 +6,7 @@ sizes=[(320,568),(360,720),(390,844),(430,932),(667,375),(768,1024),(1024,700),(
 expect.set_options(timeout=25000)
 with sync_playwright() as pw:
     b=pw.chromium.launch()
-    p=b.new_page(reduced_motion='reduce')
+    p=b.new_page(locale='fa-IR',reduced_motion='reduce')
     p.set_default_timeout(45000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(e.name))

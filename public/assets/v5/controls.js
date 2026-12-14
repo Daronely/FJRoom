@@ -1,8 +1,8 @@
-import { visibility } from './social.js?v=4';
-import { t, locale } from './language.js?v=4';
-import { $, el, action, icon, modal, notify } from './ui.js?v=4';
-import { post, describe } from './api.js?v=4';
-import * as audio from './audio.js?v=4';
+import { visibility } from './social.js?v=5';
+import { t, locale } from './language.js?v=5';
+import { $, el, action, icon, modal, notify } from './ui.js?v=5';
+import { post, describe } from './api.js?v=5';
+import * as audio from './audio.js?v=5';
 
 export const digits = (n) => n.toLocaleString(locale());
 function tool(id, label, symbol, click, cls) {
@@ -13,7 +13,7 @@ function tool(id, label, symbol, click, cls) {
 
 async function drawQR(canvas, url) {
   try {
-    const { default: encode } = await import('./qrcode.js?v=4');
+    const { default: encode } = await import('./qrcode.js?v=5');
     const code = encode(0, 'M');
     code.addData(url);
     code.make();

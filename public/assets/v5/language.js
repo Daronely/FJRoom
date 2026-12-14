@@ -11,8 +11,8 @@ const labels = {
   'تنظیمات صدا': 'Audio settings',
   راهنما: 'Help',
   ورود: 'Sign in',
-  'دور هم، با یک لینک': 'One link. All together.',
-  'گفت‌وگوی صوتی، بدون نیاز به ثبت‌نام': 'Voice rooms with no sign-up required',
+  'دور هم، با یک لینک': 'One link, one room',
+  'گفت‌وگوی صوتی، بدون نیاز به ثبت‌نام': 'Talk together. No sign-up required.',
   'روش ورود': 'Room action',
   'اتاق جدید': 'New room',
   'ورود به اتاق': 'Join room',
@@ -52,10 +52,25 @@ const labels = {
   'در حال بررسی اتصال': 'Checking connection',
   بستن: 'Close',
 };
-let lang = 'fa';
+const systemFa = /^fa(?:-|$)/i.test(navigator.languages?.[0] || navigator.language || '');
+let preferred,
+  region = false;
 try {
-  if (localStorage.getItem('fj-language') === 'en') lang = 'en';
+  const saved = localStorage.getItem('fj-language');
+  if (['fa', 'en'].includes(saved)) preferred = saved;
+  region = sessionStorage.getItem('fj-region') === 'fa';
 } catch {}
+let lang = preferred || (systemFa || region ? 'fa' : 'en');
+export function regionHint(isIran) {
+  try {
+    sessionStorage.setItem('fj-region', isIran ? 'fa' : 'en');
+  } catch {}
+  const next = preferred || (systemFa || isIran ? 'fa' : 'en');
+  if (next === lang) return;
+  lang = next;
+  localize();
+  document.dispatchEvent(new Event('localechange'));
+}
 export const t = (fa, en) => (lang === 'fa' ? fa : en);
 export const locale = () => t('fa-IR', 'en-US');
 // Capture static labels once, before any display names, chat or other user text is mounted.
@@ -83,7 +98,7 @@ function localize() {
 }
 localize();
 toggle.onclick = () => {
-  lang = t('en', 'fa');
+  preferred = lang = t('en', 'fa');
   try {
     localStorage.setItem('fj-language', lang);
   } catch {}

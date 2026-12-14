@@ -60,7 +60,7 @@ def mesh(pages):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required'])
     def page(width=1280):
-        p=browser.new_page(viewport={'width':width,'height':860},permissions=['microphone'],reduced_motion='reduce')
+        p=browser.new_page(locale='fa-IR',viewport={'width':width,'height':860},permissions=['microphone'],reduced_motion='reduce')
         p.add_init_script("""const Native=RTCPeerConnection; window.links=[];window.RTCPeerConnection=class extends Native{constructor(o){super(o);links.push(this)}}""")
         p.on('pageerror',lambda e:errors.append(e.name))
         p.set_default_timeout(18000)
@@ -76,7 +76,9 @@ with sync_playwright() as pw:
     admin.close()
     a.reload()
     expect(a.locator('#pro')).to_have_class(re.compile('subscribed'))
+    expect(a.locator('#personal .plan-strip')).to_contain_text('پرو فعال')
     register(b,'آرش')
+    expect(b.locator('#personal .plan-strip')).to_contain_text('رایگان')
     print('Verified two profiles and manager activation',flush=True)
     a.click('#pro')
     a.select_option('#planMonths','3')

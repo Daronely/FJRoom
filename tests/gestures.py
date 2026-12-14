@@ -6,7 +6,7 @@ url=os.environ.get('FJ_TEST_URL','http://127.0.0.1:3012/')
 expect.set_options(timeout=25000)
 with sync_playwright() as pw:
     b=pw.chromium.launch()
-    p=b.new_page(viewport={'width':390,'height':844})
+    p=b.new_page(locale='fa-IR',viewport={'width':390,'height':844})
     p.set_default_timeout(40000)
     errors=[]
     p.on('pageerror',lambda err:errors.append(err.name))

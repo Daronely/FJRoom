@@ -1,6 +1,7 @@
-import { $, el, action, icon, modal, notify } from './ui.js?v=4';
-import { post, describe } from './api.js?v=4';
-import { t, locale } from './language.js?v=4';
+import { session, overview, saveUsage } from './usage.js?v=5';
+import { $, el, action, icon, modal, notify } from './ui.js?v=5';
+import { post, describe } from './api.js?v=5';
+import { t, locale } from './language.js?v=5';
 
 let user,
   revision = 0,
@@ -163,6 +164,7 @@ async function thumbnail(file) {
 }
 async function run(action, data = {}) {
   try {
+    if (action === 'logout') await saveUsage();
     const reply = await post(action, data);
     setUser(reply.user);
     $('modal').close();
@@ -179,14 +181,18 @@ function confirmChange(kind) {
   const node = form(remove ? t('حذف حساب', 'Delete account') : t('پاک کردن تاریخچه', 'Clear history'), () =>
     run(kind),
   );
+  if (remove) {
+    node.classList.add('delete-form');
+    node.querySelector('button').prepend(icon('trash-2'));
+  }
   modal(
     remove ? t('حذف حساب', 'Delete account') : t('حذف تماس‌های اخیر', 'Clear recent calls'),
     el(
       'p',
       remove
         ? t(
-            'پروفایل، تاریخچه و ورودهای فعال حذف می‌شوند. این کار برگشت‌پذیر نیست.',
-            'This permanently deletes your profile, history and account sessions.',
+            'پروفایل، دوستان، تاریخچه، آمار مصرف، اتاق‌های دائمی و اشتراکت برای همیشه حذف می‌شوند.',
+            'Your profile, friends, call history, usage, saved rooms and subscription will be permanently deleted.',
           )
         : t('همهٔ تماس‌های اخیرت برای همیشه پاک می‌شوند.', 'This permanently clears your recent calls.'),
     ),
@@ -253,6 +259,15 @@ export function edit() {
   modal(
     t('پروفایل من', 'My profile'),
     email,
+    overview(user),
+    el(
+      'small',
+      t(
+        'مصرف این حساب از زمان فعال شدن شمارنده، در همهٔ دستگاه‌ها. ممکن است با صورتحساب اینترنت تفاوت داشته باشد.',
+        'Estimated across devices since tracking began. Your carrier may measure data differently.',
+      ),
+      'estimate',
+    ),
     el('code', user.tag),
     node,
     action(t('کاور پروفایل · Pro', 'Profile cover · Pro'), 'image', () =>
@@ -272,11 +287,17 @@ export function edit() {
         node.querySelector('.feedback').textContent = describe(e);
       }
     }),
-    action(t('حذف حساب', 'Delete account'), 'trash-2', () => confirmChange('delete'), 'danger minor'),
+    action(
+      t('حذف حساب', 'Delete account'),
+      'trash-2',
+      () => confirmChange('delete'),
+      'danger minor delete-account',
+    ),
   );
 }
 function setUser(value) {
   revision++;
+  session(value);
   user = value;
   renderAccount();
 }
@@ -310,7 +331,7 @@ export function renderAccount() {
   top.append(el('h2', t('تماس‌های اخیر', 'Recent calls')));
   if (user.calls.length)
     top.append(action(t('پاک کردن', 'Clear'), null, () => confirmChange('clear'), 'minor'));
-  personal.append(head);
+  personal.append(head, overview(user));
   if (isPro())
     personal.append(
       action(t('اتاق‌های دائمی', 'Permanent rooms'), 'infinity', () =>

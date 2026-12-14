@@ -1,0 +1,790 @@
+/* Untinted glass. Background art and photo contrast are separate from the material. */
+:root {
+  --ink: #fff;
+  --quiet: #e0e5e7;
+  --line: #ffffff32;
+  --mint: #a1f8e9;
+  --gold: #ffe1a0;
+  --plain: #232528;
+  --panel: rgb(12 13 15 / 0.25);
+  --popover: rgb(25 26 29 / 0.76);
+  --well: rgb(10 10 10 / 0.2);
+  --soft: rgb(255 255 255 / 0.072);
+  --lens: rgb(255 255 255 / 0.17);
+  --negative: #ffb7ba;
+  --red: #d6354c1c;
+  --muted: #d3dadd;
+  --veil: rgb(0 0 0/0.13);
+  --branch: rgb(0 0 0/0.23);
+  --spring: cubic-bezier(0.2, 1.28, 0.36, 1);
+  --button: #15272b;
+  --shine: #d5fff8;
+  --tail: #a0dedb;
+}
+html[data-mode='light'] {
+  color-scheme: light;
+  --ink: #16262c;
+  --quiet: #32464e;
+  --muted: #36494f;
+  --line: #20383b26;
+  --mint: #006860;
+  --gold: #794710;
+  --plain: #f5f6f6;
+  --panel: rgb(255 255 255 / 0.38);
+  --popover: rgb(255 255 255 / 0.8);
+  --well: rgb(255 255 255 / 0.33);
+  --soft: rgb(255 255 255 / 0.26);
+  --lens: rgb(255 255 255 / 0.74);
+  --negative: #a11430;
+  --red: #d6354c11;
+  --veil: rgb(255 255 255/0.21);
+  --branch: rgb(37 48 51/0.13);
+  --button: #f9fffe;
+  --shine: #194e55;
+  --tail: #1f3841;
+}
+html[data-scene='iris']:not([data-mode='light']) {
+  --shine: #f7e9ff;
+  --tail: #d7bdf9;
+  --mint: #eedaff;
+}
+html[data-scene='amber']:not([data-mode='light']) {
+  --shine: #fff3dc;
+  --tail: #ffc99c;
+  --mint: #ffe4c3;
+}
+html[data-scene='fern']:not([data-mode='light']) {
+  --shine: #eaffdc;
+  --tail: #a8e4c9;
+  --mint: #d7ffc0;
+}
+html[data-scene='iris'][data-mode='light'] {
+  --shine: #584d75;
+  --tail: #402f55;
+  --mint: #674592;
+}
+html[data-scene='amber'][data-mode='light'] {
+  --shine: #744933;
+  --tail: #502e1e;
+  --mint: #784326;
+}
+html[data-scene='fern'][data-mode='light'] {
+  --shine: #26634f;
+  --tail: #103e32;
+  --mint: #165540;
+}
+body {
+  background: var(--plain);
+}
+#scenery {
+  width: 100%;
+  height: 100%;
+  background: none;
+  animation: none;
+  transform: none;
+}
+#wallpaper {
+  filter: none;
+}
+body::before {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--veil);
+}
+body:has(#wallpaper:not([hidden]))::before {
+  display: none;
+}
+
+body:has(#wallpaper:not([hidden])) {
+  --panel: rgb(0 0 0/0.38);
+  --veil: rgb(0 0 0/0.38);
+  --shine: #fff;
+  --tail: #d3d5d7;
+  --button: #1d2225;
+  --mint: #f4ffff;
+}
+html[data-mode='light'] body:has(#wallpaper:not([hidden])) {
+  --panel: rgb(255 255 255/0.56);
+  --shine: #414448;
+  --tail: #25272a;
+  --button: white;
+  --mint: #17363e;
+}
+#lobby.glass,
+#personal.glass,
+#room.glass,
+dialog.glass,
+#sound.glass {
+  background: var(--plain);
+  color: var(--ink);
+  box-shadow:
+    inset 1px 1px 1px #ffffff52,
+    inset -1px -1px 1px #ffffff20,
+    inset 0 0 15px #ffffff08,
+    0 20px 70px var(--branch),
+    0 3px 8px #0000000b;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.glass::before {
+  background: linear-gradient(
+    139deg,
+    #ffffffbd 0%,
+    #ffffff12 18%,
+    #ffffff54 33%,
+    #ffffff08 53%,
+    #ffffff54 81%,
+    #ffffff0b 92%,
+    #ffffffab
+  );
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #lobby.glass,
+  #personal.glass,
+  #room.glass,
+  dialog.glass,
+  #sound.glass {
+    background: linear-gradient(153deg, #ffffff1a, transparent 32%, #ffffff06 83%, #ffffff11), var(--panel);
+    backdrop-filter: blur(24px) saturate(112%);
+    -webkit-backdrop-filter: blur(24px) saturate(112%);
+  }
+  #sound.glass,
+  dialog.glass {
+    background: linear-gradient(150deg, #ffffff1a, transparent 50%), var(--popover);
+  }
+}
+dialog::backdrop {
+  background: #0808094f;
+  backdrop-filter: blur(5px);
+}
+html[data-mode='light'] dialog::backdrop {
+  background: #2426292b;
+}
+nav .icon,
+nav #account,
+.soft,
+#room .dock .soft,
+.dock .soft {
+  color: var(--ink);
+  border-color: var(--line);
+  background: linear-gradient(146deg, #ffffff14, transparent 80%), var(--soft);
+  box-shadow:
+    inset 0 1px 1px #ffffff40,
+    inset 0 -1px 1px #ffffff18,
+    0 4px 10px #1111110e;
+}
+nav #settings[aria-expanded='true'],
+#speaker.routed,
+#room .dock .soft[aria-pressed='true'],
+#room .dock .soft[aria-expanded='true'] {
+  background: var(--lens);
+  color: var(--mint);
+}
+body:has(#wallpaper:not([hidden])) .top,
+body:has(#wallpaper:not([hidden])) footer {
+  text-shadow: 0 1px 5px #0004;
+}
+body:has(#wallpaper:not([hidden])) :is(nav .soft, nav #account) {
+  background-color: var(--panel);
+}
+html[data-mode='light'] body:has(#wallpaper:not([hidden])) :is(.top, footer) {
+  text-shadow: 0 1px 5px #fffc;
+}
+.brand,
+.brand:hover,
+.tagline,
+.options,
+#capacity,
+.input input,
+#content input.input,
+#content .editor,
+#sound label,
+label,
+.launch button,
+#roomOptions,
+#roomOptions span,
+.room-meta,
+#room .seats .seat:not(:has(.cover)) strong,
+.result,
+#modal,
+.segments button[aria-pressed='true'],
+.choices button[aria-pressed='true'],
+#sound select,
+#content select,
+#personal .profile-head,
+#personal li strong,
+.launch button:hover {
+  color: var(--ink);
+}
+footer,
+.notice,
+.input,
+.input input::placeholder,
+input::placeholder,
+.options button,
+#protect,
+#sound .option-row small,
+#sound .option-row span,
+#sound .tester + p,
+.segments button,
+#roomOptions small,
+.room-meta,
+#content p,
+#connectionNote,
+#personal .room-head .minor,
+#personal time,
+#personal small,
+.address,
+.empty-state,
+.beta,
+#lobby .tagline,
+.muted,
+.result small,
+.option-row small,
+#personal .empty-state,
+#room .seats .seat:not(:has(.cover)) :is(small, .ping),
+#content .address,
+.seat.empty {
+  color: var(--quiet);
+}
+#lobby .notice,
+#sound .caption,
+.estimate,
+#room #messages small {
+  color: var(--muted);
+}
+#lobby .launch,
+.profile-head,
+.room-meta,
+.input,
+.segments,
+.choices,
+.option-row,
+.room-head,
+.glass #chat,
+.viewrow,
+#personal li {
+  border-color: var(--line);
+}
+.glass .input,
+.glass .segments,
+.glass .choices,
+#room .dock,
+#sound select,
+#content select,
+#content code,
+#content .editor input,
+#room #messages p {
+  background: var(--well);
+  border-color: var(--line);
+  box-shadow:
+    inset 0 2px 4px #0000000c,
+    0 1px 1px #ffffff14;
+  color: var(--ink);
+}
+#sound select option,
+#content select option {
+  color: var(--ink);
+  background: var(--plain);
+}
+.glass .input:focus-within {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px var(--line);
+}
+:focus-visible {
+  outline-color: var(--mint);
+}
+.glass .segments:not(.dragging)::before,
+.choices:not(.dragging) button[aria-pressed='true'] {
+  background: linear-gradient(156deg, #ffffff1f, transparent 68%), var(--lens);
+  box-shadow:
+    inset 0 1px 1px #ffffff7a,
+    inset 0 0 0 1px #ffffff26,
+    0 2px 5px #15151518;
+}
+.segments [aria-pressed='true'] svg,
+#room .ping svg,
+.choices button[aria-pressed='true'] svg,
+#personal li svg,
+#room .seat.talking small,
+#room #status.connected,
+.mint,
+.dot {
+  color: var(--mint);
+}
+#moreSeats,
+#pro,
+.premium .ping svg,
+.person b,
+.plan-strip svg,
+#lockState {
+  color: var(--gold);
+}
+#room .dock #hangup,
+.quick .danger,
+#content .feedback,
+button.danger.minor,
+#error,
+#content button.danger,
+#room .tools .danger {
+  color: var(--negative);
+  background-color: var(--red);
+  border-color: #d92c442e;
+}
+#room .seats .seat:not(.empty):not(:has(.cover)),
+#room .seats .empty,
+#room #messages p.mine,
+.result,
+.overview {
+  background: linear-gradient(151deg, #ffffff0d, transparent 75%), var(--soft);
+  border-color: var(--line);
+}
+#room .seats .seat:has(.cover) {
+  background: #171719;
+}
+#room .seat:has(.cover) :is(small, .ping, strong, .member-menu, .ping svg) {
+  color: white;
+}
+#room #messages p strong,
+#room #messages p b,
+#room .seat.empty button,
+#room #messages .system {
+  color: var(--mint);
+}
+#toast,
+#modal #toast {
+  background: var(--plain);
+  color: var(--ink);
+  border-color: var(--line);
+}
+#lobby .primary,
+.glass .primary,
+a.primary {
+  background:
+    linear-gradient(168deg, #ffffff16, transparent 49%), linear-gradient(110deg, var(--shine), var(--tail));
+  color: var(--button);
+  border: 1px solid #ffffff40;
+  box-shadow:
+    inset 0 1px 1px #fffa,
+    inset 0 -1px 3px #00000015,
+    0 5px 17px #00000019;
+}
+#lobby .primary:hover,
+.glass .primary:hover {
+  box-shadow:
+    inset 0 2px 2px #fff7,
+    0 8px 22px #0002;
+}
+#lobby .hero:before {
+  background: radial-gradient(ellipse, #ffffff1c, transparent 68%);
+}
+#lobby .ball {
+  background:
+    radial-gradient(circle at 29% 15%, #ffffff8f, transparent 28%),
+    radial-gradient(circle at 73% 80%, #ffffff39, transparent 49%),
+    linear-gradient(135deg, #eaffff45, #ffffff06 55%, #d8faff29);
+  box-shadow:
+    inset 1px 2px 4px #fffb,
+    inset 0 -3px 6px #ffffff5c,
+    inset 7px 2px 13px #ffffff1e,
+    0 9px 20px #0002;
+}
+#lobby .ball:before {
+  background: linear-gradient(140deg, #fffb, #ffffff19 40%, #fff8);
+}
+#lobby .bars b {
+  background: linear-gradient(to bottom, #e3fff9, #93eadd);
+  box-shadow: 0 0 8px #cefff850;
+}
+html[data-mode='light'] #lobby .bars b {
+  background: linear-gradient(to bottom, var(--shine), var(--tail));
+  box-shadow: 0 1px 2px #ffffff60;
+}
+.track {
+  background: var(--line);
+  box-shadow: inset 0 1px 3px #0002;
+}
+.track:after {
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+}
+.switch[aria-checked='true'] .track {
+  background: var(--mint);
+}
+html[data-mode='light'] [aria-checked='true'] .track:after {
+  background: white;
+}
+html[data-mode='light'] .online b {
+  background: #077560;
+}
+#sound #gain {
+  background: linear-gradient(90deg, var(--mint), var(--mint) var(--level), var(--line) var(--level))
+    center/100% 7px no-repeat;
+}
+#sound .tester .soft,
+#sound .option-row,
+#sound .tester,
+#sound .sound-body small,
+#sound .sound-body strong {
+  color: var(--ink);
+}
+.scene-picker,
+.outputs {
+  display: grid;
+  gap: 14px;
+}
+.wall-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wall-choice {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  position: relative;
+  gap: 6px;
+  font-size: 13px;
+}
+.wall-choice canvas {
+  width: 100%;
+  height: clamp(58px, 10svh, 100px);
+  border-radius: 17px;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 3px 9px #0001;
+}
+.wall-choice[aria-pressed='true'] canvas {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.wall-choice svg {
+  position: absolute;
+  bottom: 35px;
+  inset-inline-end: 9px;
+  background: #ffffffed;
+  box-shadow: 0 1px 5px #0002;
+  color: #18272c;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  padding: 4px;
+}
+.wall-choice[aria-pressed='false'] svg {
+  display: none;
+}
+.outputs .soft {
+  min-height: 46px;
+  overflow-wrap: anywhere;
+  text-align: start;
+  justify-content: flex-start;
+}
+.outputs .soft svg:last-child:not(:first-child) {
+  margin-inline-start: auto;
+  color: var(--mint);
+}
+.outputs > svg {
+  margin: auto;
+  width: 43px;
+  height: 43px;
+  color: var(--mint);
+}
+#speaker {
+  min-height: 41px;
+  height: 41px;
+  width: 41px;
+  flex: none;
+  margin-inline-start: auto;
+}
+#viewMode {
+  flex: none;
+}
+#roomKind {
+  min-width: 0;
+  line-height: 1.35;
+}
+.overview {
+  padding: 13px 14px;
+  display: grid;
+  gap: 13px;
+  border: 1px solid;
+  border-radius: 20px;
+  text-align: start;
+}
+#personal .overview {
+  margin: 14px 0;
+}
+.plan-strip,
+.usage-values {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+}
+.plan-strip small {
+  margin-inline-start: auto;
+  color: var(--quiet);
+  font-size: 11px;
+}
+.plan-strip svg {
+  width: 18px;
+  height: 18px;
+}
+.usage {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto;
+  gap: 8px;
+  font-size: 12px;
+}
+.usage strong {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.usage-bar,
+.usage-values {
+  grid-column: 1/-1;
+}
+.usage-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--mint) var(--share), var(--line) var(--share));
+}
+.usage-values {
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--quiet);
+  flex-wrap: wrap;
+}
+.usage-values bdi {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.estimate {
+  font-size: 12px;
+  line-height: 1.7;
+}
+#content button.delete-account {
+  min-height: 46px;
+  font-size: 14px;
+  border-radius: 20px;
+  border: 1px solid #d92c4438;
+  font-weight: 620;
+}
+#content .delete-form .primary {
+  background: linear-gradient(165deg, #cc3953, #9d203e);
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter,
+  dialog.glass[open] {
+    animation: lift 0.54s cubic-bezier(0.15, 0.76, 0.23, 1) both;
+  }
+  #room .seat:not(.empty) {
+    animation: lift 0.42s var(--ease);
+  }
+  .wall-choice,
+  .soft,
+  .primary,
+  .launch button,
+  .choices button,
+  .segments button {
+    transition:
+      transform 0.4s var(--spring),
+      background-color 0.22s,
+      color 0.22s,
+      box-shadow 0.25s;
+  }
+  .wall-choice:active,
+  .launch button:active,
+  .soft:active,
+  .primary:active,
+  .segments button:active {
+    transform: scale(0.962, 0.981);
+  }
+  .segments:not(.dragging)::before {
+    transition: transform 0.45s var(--spring);
+  }
+  #wallpaper:not([hidden]) {
+    animation: fade-in 0.48s ease-out;
+  }
+  .wall-choice[aria-pressed='true'] svg {
+    animation: lift 0.33s var(--spring);
+  }
+}
+@keyframes lift {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.964);
+  }
+  68% {
+    transform: translateY(-1px) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  #lobby.glass,
+  #room.glass,
+  #personal.glass,
+  #sound.glass,
+  dialog.glass,
+  nav .soft,
+  nav #account {
+    background: var(--plain) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  #wallpaper,
+  #scenery {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .viewrow {
+    gap: 6px;
+  }
+  #room .viewrow #viewMode {
+    width: 83px;
+  }
+  #room .viewrow #speaker {
+    width: 38px;
+  }
+  #lobby .choices button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  #content {
+    gap: 12px;
+  }
+}
+#sound .sound-foot small,
+#sound .option-row svg,
+#roomOptions svg,
+.notice svg,
+#room #messages time,
+#room .member-menu,
+#room .seat.empty svg {
+  color: var(--quiet);
+}
+#meter::-webkit-meter-bar {
+  background: var(--line);
+}
+#meter::-webkit-meter-optimum-value {
+  background: var(--mint);
+}
+#sound .option-row[aria-checked='true'] svg {
+  color: var(--mint);
+}
+html[data-mode='light'] #sound #gain::-webkit-slider-thumb {
+  background: linear-gradient(125deg, #fff, #d8e1e2);
+  box-shadow: 0 1px 6px #132b3640;
+  border: 1px solid var(--line);
+}
+@media (min-width: 851px) and (max-height: 945px) {
+  .top {
+    padding-block: 19px;
+  }
+  main {
+    padding-block: 10px;
+  }
+  footer {
+    padding-block: 13px 16px;
+  }
+}
+@media (min-width: 851px) and (max-height: 835px) {
+  .top {
+    padding-block: 14px;
+  }
+  #home #lobby {
+    padding-block: 20px 14px;
+  }
+  #home #lobby .hero,
+  #home #lobby .ball {
+    height: 58px;
+  }
+  #home #lobby .ball {
+    width: 58px;
+  }
+  #lobby .field {
+    margin-top: 9px;
+  }
+  #lobby .launch {
+    margin-top: 10px;
+  }
+  #lobby .notice {
+    margin-top: 3px;
+  }
+}
+@media (min-width: 851px) and (max-height: 749px) {
+  .top {
+    padding-block: 9px;
+  }
+  footer {
+    padding-block: 4px 9px;
+  }
+  main {
+    padding-block: 5px;
+  }
+  #home #lobby .hero,
+  #home #lobby .ball {
+    height: 49px;
+  }
+  #home #lobby .ball {
+    width: 49px;
+  }
+  #home #lobby .bars {
+    transform: scale(0.8);
+  }
+  #lobby .tagline {
+    margin-bottom: 9px;
+  }
+  #lobby .launch {
+    padding-top: 3px;
+  }
+  #lobby .launch button {
+    min-height: 44px;
+  }
+}
+.overview {
+  border-color: var(--line);
+}
+body:has(#wallpaper:not([hidden])) #wallpaper {
+  filter: brightness(0.48);
+}
+html[data-mode='light'] body:has(#wallpaper:not([hidden])) #wallpaper {
+  filter: brightness(0.84) contrast(0.7);
+}
+html[data-mode='light'] body:has(#wallpaper:not([hidden])) :is(.top, footer) {
+  color: #101619;
+}
+html[data-mode='light'] body:has(#wallpaper:not([hidden]))::before {
+  display: block;
+  z-index: 0;
+  background: #fff6;
+}
+html[data-mode='light'] body:has(#wallpaper:not([hidden])) :is(main, footer) {
+  position: relative;
+}
+
+.old-scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+}

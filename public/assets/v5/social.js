@@ -1,7 +1,7 @@
-import { $, el, icon, action, modal, notify } from './ui.js?v=4';
-import { post, describe } from './api.js?v=4';
-import { getUser, isPro, edit, picture } from './profile.js?v=4';
-import { t, locale } from './language.js?v=4';
+import { $, el, icon, action, modal, notify } from './ui.js?v=5';
+import { post, describe } from './api.js?v=5';
+import { getUser, isPro, edit, picture } from './profile.js?v=5';
+import { t, locale } from './language.js?v=5';
 
 export const options = { title: '', visibility: 'invite', hours: 4 };
 export const visibility = (key) =>

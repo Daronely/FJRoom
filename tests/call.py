@@ -14,7 +14,7 @@ def capture(p, name):
         p.screenshot(path=str(Path(out) / (name + ".png")), full_page=True)
 
 def new_window(browser, width=1280, height=820):
-    ctx = browser.new_context(viewport={"width":width, "height":height},
+    ctx = browser.new_context(locale='fa-IR',viewport={"width":width, "height":height},
                               permissions=["microphone", "clipboard-write", "clipboard-read"])
     page = ctx.new_page()
     page.set_default_timeout(60000)
@@ -115,9 +115,9 @@ with sync_playwright() as pw:
     b.click("#toggle")
     expect(b.locator("#toggle")).to_have_attribute("aria-pressed","false")
     b.wait_for_timeout(550)
-    before=audio_stats(a)["energy"]
+    packets=audio_stats(a)["packets"]
     a.wait_for_timeout(900)
-    assert audio_stats(a)["energy"]-before<0.001
+    paused(a,b,packets)
     b.click("#toggle")
     expect(b.locator("#toggle")).to_have_attribute("aria-pressed","true")
     b.click("#deaf")
@@ -129,9 +129,10 @@ with sync_playwright() as pw:
     initial=b.input_value('#gain')
     b.fill('#gain','0')
     a.wait_for_timeout(750)
-    before=audio_stats(a)['energy']
+    packets=audio_stats(a)['packets']
     a.wait_for_timeout(900)
-    assert audio_stats(a)['energy']-before<.001
+    paused(a,b,packets)
+    before=audio_stats(a)['energy']
     b.click('#closeSound')
     deadline=monotonic()+6
     while monotonic()<deadline and audio_stats(a)['energy']-before<.01:

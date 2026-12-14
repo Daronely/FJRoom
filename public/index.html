@@ -7,13 +7,13 @@
   <meta name="referrer" content="no-referrer">
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
   <link rel="icon" href="assets/mark.svg">
-  <link rel="modulepreload" href="assets/v4/start.min.js?v=4.1" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room.min.css?v=4.1">
+  <link rel="modulepreload" href="assets/v5/start.min.js?v=5.0" fetchpriority="high">
+  <link rel="stylesheet" href="assets/room5.min.css?v=5.0">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v4/start.min.js?v=4.1"></script>
+  <script type="module" src="assets/v5/start.min.js?v=5.0"></script>
 </head>
 <body>
-  <div class="ocean" aria-hidden="true"></div><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
+  <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
   <header class="top">
     <button class="brand" id="brand" dir="ltr"><img src="assets/mark.svg" width="36" height="36" alt="">FJRoom</button>
     <nav aria-label="ابزارها">
@@ -101,6 +101,7 @@
       </div>
       <div class="viewrow">
         <span id="roomKind"></span>
+        <button id="speaker" class="soft icon" aria-haspopup="dialog"><i data-i="volume-2"></i></button>
         <div class="segments" id="viewMode">
           <button id="gridMode" aria-pressed="true" aria-label="نمای کارتی"><i data-i="layout-grid"></i></button>
           <button id="listMode" aria-pressed="false" aria-label="نمای فهرست"><i data-i="list"></i></button>

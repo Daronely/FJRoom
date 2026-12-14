@@ -1,8 +1,10 @@
-import { $, el, icon, action, modal, notify } from './ui.js?v=4';
-import { getUser, isPro, picture, edit } from './profile.js?v=4';
-import { post, describe } from './api.js?v=4';
-import { socialAction } from './social.js?v=4';
-import { t, locale } from './language.js?v=4';
+import { scenePicker, initScene } from './scenery.js?v=5';
+import { sample } from './usage.js?v=5';
+import { $, el, icon, action, modal, notify } from './ui.js?v=5';
+import { getUser, isPro, picture, edit } from './profile.js?v=5';
+import { post, describe } from './api.js?v=5';
+import { socialAction } from './social.js?v=5';
+import { t, locale } from './language.js?v=5';
 
 function store(key, value) {
   try {
@@ -52,6 +54,7 @@ async function crop(file, cover) {
 async function background(data) {
   const wall = $('wallpaper');
   wall.hidden = true;
+  if (!data) initScene();
   if (data) {
     await draw(wall, data);
     wall.hidden = false;
@@ -108,7 +111,8 @@ function customize(cover = false) {
     ? []
     : [action(t('کاور پروفایل · Pro', 'Profile cover · Pro'), 'crown', () => customize(true))];
   modal(
-    cover ? t('کاور پروفایل', 'Profile cover') : t('پس‌زمینهٔ شخصی', 'Custom background'),
+    cover ? t('کاور پروفایل', 'Profile cover') : t('ظاهر', 'Appearance'),
+    ...(cover ? [] : [scenePicker(reset)]),
     status,
     file,
     choose,
@@ -211,6 +215,7 @@ export function updatePeople(room, data, elapsed) {
     entry.peer.pc
       .getStats()
       .then((stats) => {
+        sample(entry.peer.pc, stats);
         let selected, value;
         stats.forEach((item) => {
           if (item.type === 'transport') selected = item.selectedCandidatePairId;
@@ -238,7 +243,9 @@ function layout(list) {
 export function setupVisuals() {
   $('theme').onclick = () => customize();
   document.addEventListener('showcover', () => customize(true));
-  background(read('fj-background')).catch(() => {});
+  initScene();
+  const stored = read('fj-background');
+  if (stored) background(stored).catch(() => {});
   layout(read('fj-layout') === 'list');
   $('gridMode').onclick = () => layout(false);
   $('listMode').onclick = () => layout(true);

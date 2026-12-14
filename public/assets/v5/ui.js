@@ -1,4 +1,4 @@
-import { t } from './language.js?v=4';
+import { t } from './language.js?v=5';
 export const $ = (id) => document.getElementById(id);
 export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

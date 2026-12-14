@@ -1,12 +1,18 @@
-import { t } from './language.js?v=4';
-let csrf;
-async function request(options) {
+import { t, regionHint } from './language.js?v=5';
+let csrf,
+  downloaded = 0,
+  uploaded = 0;
+export const receivedBytes = () => downloaded;
+export const sentBytes = () => uploaded;
+async function request(options, count = true) {
   const response = await fetch('api.php', {
     cache: 'no-store',
     signal: AbortSignal.timeout(25000),
     ...options,
   });
-  const body = await response.json();
+  const text = await response.text();
+  if (count) downloaded += new TextEncoder().encode(text).length;
+  const body = JSON.parse(text);
   if (!response.ok) {
     const err = new Error(body.error || 'unavailable');
     err.retry = Number(response.headers.get('Retry-After')) || 0;
@@ -17,15 +23,21 @@ async function request(options) {
 export async function bootstrap() {
   const body = await request({});
   csrf = body.csrf;
+  regionHint(body.persianRegion === true);
   return body.ice;
 }
 export function post(action, data) {
-  return request({
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-FJ-CSRF': csrf },
-    body: JSON.stringify({ action, ...data }),
-    keepalive: action === 'leave',
-  });
+  const body = JSON.stringify({ action, ...data });
+  if (action !== 'usage') uploaded += new TextEncoder().encode(body).length;
+  return request(
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-FJ-CSRF': csrf },
+      body,
+      keepalive: action === 'leave' || action === 'usage',
+    },
+    action !== 'usage',
+  );
 }
 export function describe(error) {
   return (
