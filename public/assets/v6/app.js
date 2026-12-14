@@ -1,16 +1,17 @@
-import { setupOutput } from './output.js?v=5';
-import { setupSocial, options, drawOptions, visibility } from './social.js?v=5';
-import { setupVisuals } from './visuals.js?v=5';
+import { about } from './store.js?v=6';
+import { setupOutput } from './output.js?v=6';
+import { setupSocial, options, drawOptions, visibility } from './social.js?v=6';
+import { setupVisuals } from './visuals.js?v=6';
 let selected = null,
   reopen = '';
-import { t } from './language.js?v=5';
-import { $, el, health, action, modal, notify, icon } from './ui.js?v=5';
-import { bootstrap, post, describe } from './api.js?v=5';
-import { Room, savedRoom } from './room.js?v=5';
-import * as audio from './audio.js?v=5';
+import { t } from './language.js?v=6';
+import { $, el, health, action, modal, notify, icon } from './ui.js?v=6';
+import { bootstrap, post, describe } from './api.js?v=6';
+import { Room, savedRoom } from './room.js?v=6';
+import * as audio from './audio.js?v=6';
 
-import { setupSound, closeSound, renderTalk } from './sound.js?v=5';
-import { loadAccount, renderAccount } from './profile.js?v=5';
+import { setupSound, closeSound, renderTalk } from './sound.js?v=6';
+import { loadAccount, renderAccount } from './profile.js?v=6';
 let joining = false,
   protect = false,
   capacity = 2,
@@ -227,6 +228,7 @@ function home(open) {
   if (!room) return;
   $('home').hidden = $('lobby').hidden = !open;
   $('room').hidden = open;
+  if (open && room.studio.view) room.studio.show('');
   $('pausedCall').hidden = !open;
   $('lobby').classList.toggle('paused', open);
   if (open) {
@@ -379,6 +381,7 @@ window.addEventListener('offline', () => health(false));
 window.addEventListener('online', () => {
   if (!room) connect();
 });
+$('author').onclick = about;
 setupOutput();
 setupVisuals();
 setupSocial({

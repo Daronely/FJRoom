@@ -51,35 +51,19 @@ with sync_playwright() as pw:
     p.tap('[data-wall=silk]')
     p.keyboard.press('Escape')
     expect(p.locator('#wallpaper')).to_be_hidden()
-    p.evaluate("""()=>{
-        Object.defineProperty(navigator.mediaDevices,'enumerateDevices',{configurable:true,value:async()=>[
-            {kind:'audiooutput',label:'Phone speaker',deviceId:'phone'},
-            {kind:'audiooutput',label:'Disconnected',deviceId:'missing'}
-        ]});
-        HTMLMediaElement.prototype.setSinkId=async function(id){
-          if(id==='missing')throw new Error('disconnected');
-          window.outputSelected=id;
-        };
-    }""")
+    p.evaluate("HTMLMediaElement.prototype.setSinkId=undefined")
     p.fill('#name','Alex')
     p.tap('#start')
+    expect(p.locator('#speaker')).to_be_visible()
     p.tap('#speaker')
-    p.get_by_role('button',name='Phone speaker').tap()
+    expect(p.locator('#speaker')).to_have_attribute('aria-pressed','false')
     expect(p.locator('#modal')).to_be_hidden()
-    assert p.evaluate("window.outputSelected==='phone'")
     p.tap('#speaker')
-    p.get_by_role('button',name='Disconnected').tap()
-    expect(p.locator('#content [role=status]')).to_contain_text('unavailable')
-    assert p.evaluate("window.outputSelected==='phone'")
-    p.keyboard.press('Escape')
-    p.evaluate('HTMLMediaElement.prototype.setSinkId=undefined')
-    p.tap('#speaker')
-    expect(p.locator('#content [role=status]')).to_contain_text('system controls')
-    p.keyboard.press('Escape')
+    expect(p.locator('#speaker')).to_have_attribute('aria-pressed','true')
     p.tap('#hangup')
     p.click('#content .primary')
     expect(p.locator('#lobby')).to_be_visible()
-    print('Default EN, touch themes, custom photo neutrality, speaker selection, rollback and fallback OK',flush=True)
+    print('Default EN, touch themes, custom photo neutrality, phone volume switching without device selection OK',flush=True)
     def region(route):
         if route.request.method!='GET': return route.continue_()
         response=route.fetch()

@@ -1,0 +1,8 @@
+CREATE TABLE site_options (
+ id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, payload TEXT NOT NULL
+);
+CREATE TABLE discounts (
+ code TEXT PRIMARY KEY, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 100),
+ expires INTEGER NOT NULL, term INTEGER NOT NULL
+);
+PRAGMA user_version=6;

@@ -40,7 +40,8 @@ with sync_playwright() as pw:
     p.click('#theme')
     p.click('#content button:has-text("Remove image")')
     expect(p.locator('#wallpaper')).to_be_hidden()
-    assert p.locator('footer a').get_attribute('href')=='https://github.com/Daronely'
+    p.click('#author')
+    expect(p.locator('.creator-links a').filter(has_text='GitHub')).to_have_attribute('href','https://github.com/Daronely')
     assert not errors,errors
     print('FA + EN drags, keyboard, settings, background persistence/reset and footer OK')
     b.close()

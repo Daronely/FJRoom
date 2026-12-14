@@ -1,4 +1,6 @@
 const labels = {
+  یادداشت: 'Notes',
+  بازی‌ها: 'Games',
   اتاق‌ها: 'Rooms',
   دوستان: 'Friends',
   ظاهر: 'Theme',

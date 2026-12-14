@@ -1,7 +1,7 @@
-import { $, el, action, icon, notify } from './ui.js?v=5';
-import { t, locale } from './language.js?v=5';
-import * as audio from './audio.js?v=5';
-import { makeContext, capture } from './voice.js?v=5';
+import { $, el, action, icon, notify } from './ui.js?v=6';
+import { t, locale } from './language.js?v=6';
+import * as audio from './audio.js?v=6';
+import { makeContext, capture } from './voice.js?v=6';
 const panel = $('sound'),
   trigger = $('settings'),
   talk = $('talk');
@@ -280,7 +280,7 @@ function openSound() {
       try {
         const ctx = (active.ctx = makeContext());
         await ctx.resume();
-        if (audio.currentSink() && ctx.setSinkId) await ctx.setSinkId(audio.currentSink()).catch(() => {});
+
         if (active !== preview) return;
         await ctx.audioWorklet.addModule(new URL('./recorder.js', import.meta.url));
         if (active !== preview) return;

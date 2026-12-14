@@ -1,11 +1,12 @@
-import { sample, saveUsage } from './usage.js?v=5';
-import { updatePeople } from './visuals.js?v=5';
-import { t, locale } from './language.js?v=5';
-import { Controls, digits } from './controls.js?v=5';
-import { $, el, icon, action, notify, modal, health } from './ui.js?v=5';
-import { post, describe } from './api.js?v=5';
-import * as audio from './audio.js?v=5';
-import { Peer } from './peer.js?v=5';
+import { Studio } from './studio.js?v=6';
+import { sample, saveUsage } from './usage.js?v=6';
+import { updatePeople } from './visuals.js?v=6';
+import { t, locale } from './language.js?v=6';
+import { Controls, digits } from './controls.js?v=6';
+import { $, el, icon, action, notify, modal, health } from './ui.js?v=6';
+import { post, describe } from './api.js?v=6';
+import * as audio from './audio.js?v=6';
+import { Peer } from './peer.js?v=6';
 
 const storageKey = 'fj-active';
 export function savedRoom() {
@@ -51,6 +52,7 @@ export class Room {
       'seat empty',
     );
     this.controls = new Controls(this);
+    this.studio = new Studio(this);
     $('retry').onclick = () => this.reconnect();
     $('chatClose').onclick = () => $('chatToggle').click();
     $('room').classList.remove('chatting');
@@ -95,6 +97,7 @@ export class Room {
     };
     $('deaf').onclick = () => audio.deafen(this.localChanged);
     $('chatToggle').onclick = () => {
+      if ($('chat').hidden && this.studio.view) this.studio.show('');
       $('chat').hidden = !$('chat').hidden;
       $('room').classList.toggle('chatting', !$('chat').hidden);
       $('chatToggle').classList.remove('unread');
@@ -138,6 +141,7 @@ export class Room {
     window.addEventListener('online', this.listen);
   }
   translate() {
+    this.studio.translate();
     this.empty.lastChild.textContent = t('دعوت از دوست', 'Invite a friend');
     this.controls.tick();
     this.layout();
@@ -269,6 +273,7 @@ export class Room {
     const entry = this.peers.get(id);
     if (!entry) return;
     this.peers.delete(id);
+    this.studio.detach(id);
     entry.stopMeter?.();
     const pc = entry.peer.pc;
     pc.getStats()
@@ -350,9 +355,13 @@ export class Room {
         entry.stopMeter?.();
         entry.stopMeter = audio.meter(stream, box);
       },
+      studio: (data) => {
+        if (active()) this.studio.receive(other, data);
+      },
       ready: (value) => {
         if (active()) {
           entry.ready = value;
+          if (value) this.studio.sync(other.id);
           this.refresh();
         }
       },
@@ -483,6 +492,7 @@ export class Room {
     window.removeEventListener('online', this.listen);
     this.stopSelf?.();
     this.controls.close();
+    this.studio.close();
     for (const id of this.peers.keys()) this.removePeer(id);
     $('retry').onclick = $('chatClose').onclick = null;
     audio.stop();

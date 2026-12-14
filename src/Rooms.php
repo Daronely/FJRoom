@@ -210,7 +210,7 @@ final class Rooms
 
     private function policy(string $room): array
     {
-        $found = $this->db->run('SELECT p.capacity+p.extra AS capacity,p.locked,p.revision,r.title,r.visibility,r.permanent
+        $found = $this->db->run('SELECT p.capacity+p.extra AS capacity,p.locked,p.revision,r.title,r.visibility,r.permanent,r.password_hash IS NOT NULL AS protected
             FROM room_policy p JOIN rooms r ON r.id=p.room_id WHERE room_id=?',[$room])->fetch();
         return $found ?: ['capacity'=>2,'locked'=>0,'revision'=>1];
     }
@@ -224,7 +224,46 @@ final class Rooms
         if (($data['revision']??0)!==$policy['revision']) throw new Failure(409,'changed');
         $locked = $policy['locked'];
         $reply = [];
-        if ($op==='rename') {
+        if ($op==='configure') {
+            $now=time();
+            $actor=$data['_account']??null;
+            if (!$actor || $me['account']!==$actor) throw new Failure(403,'pro');
+            $until=$this->db->run('SELECT a.pro_until FROM rooms r JOIN accounts a ON r.creator=a.id
+                WHERE r.id=? AND a.id=? AND a.pro_until>?',[$room,$actor,$now])->fetchColumn();
+            if (!$until) throw new Failure(403,'pro');
+            $cap=$data['capacity']??null;
+            $hours=$data['hours']??null;
+            $access=field($data,'visibility',10);
+            $title=trim(field($data,'title',180,true));
+            if (!is_int($cap) || $cap<2 || $cap>6 || !in_array($hours,[-1,0,1,2,3,4],true)
+                || !in_array($access,['invite','friends','public'],true) || !is_bool($data['locked']??null)
+                || mb_strlen($title)>40 || preg_match('/[\p{Cc}\p{Cf}]/u',str_replace('‌','',$title))) throw new Failure(422,'invalid');
+            $count=$this->db->run('SELECT count(*) FROM members WHERE room_id=? AND lease>?',[$room,$now])->fetchColumn();
+            if ($count>$cap) throw new Failure(409,'occupied');
+            $permanent=$hours===-1?$me['permanent']:(int)($hours===0);
+            if ($permanent && !$me['permanent'] && $this->db->run('SELECT count(*) FROM rooms WHERE creator=? AND permanent=1 AND expires>?',[$actor,$now])->fetchColumn()>=3)
+                throw new Failure(409,'roomLimit');
+            $expires=$hours===-1?$me['expires']:($permanent?$until:$now+min($hours*3600,$this->config['room_seconds']));
+            $mode=field($data,'passwordMode',8);
+            if (!in_array($mode,['keep','clear','set'],true)) throw new Failure(422,'invalid');
+            if ($mode==='set') {
+                $pass=field($data,'password',72);
+                if (str_contains($pass,chr(0)) || mb_strlen($pass)<6) throw new Failure(422,'password');
+                $this->db->run('UPDATE rooms SET password_hash=? WHERE id=?',[password_hash($pass,PASSWORD_DEFAULT),$room]);
+            } elseif ($mode==='clear') {
+                $this->db->run('UPDATE rooms SET password_hash=NULL WHERE id=?',[$room]);
+            }
+            if ($mode!=='keep' || $access!==$policy['visibility']) {
+                $reply['code']=identifier();
+                $this->db->run('UPDATE rooms SET invite_digest=? WHERE id=?',[hash('sha256',$reply['code']),$room]);
+            }
+            $reply['expires']=$expires;
+            $reply['remaining']=$expires-$now;
+            $locked=(int)$data['locked'];
+            $this->db->run('UPDATE rooms SET title=?,visibility=?,permanent=?,expires=? WHERE id=?',
+                [$title,$access,$permanent,$expires,$room]);
+            $this->db->run('UPDATE room_policy SET capacity=?,extra=? WHERE room_id=?',[min(4,$cap),max(0,$cap-4),$room]);
+        } elseif ($op==='rename') {
             $title=trim(field($data,'title',180));
             if (!$title || mb_strlen($title)>40 || preg_match('/[\p{Cc}\p{Cf}]/u',str_replace('‌','',$title))) throw new Failure(422,'invalid');
             $this->db->run('UPDATE rooms SET title=? WHERE id=?',[$title,$room]);

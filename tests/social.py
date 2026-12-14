@@ -1,7 +1,6 @@
 """Full local-only social and Pro flow using disposable accounts and sandboxed mail."""
-import os, secrets, re, sqlite3
-from email import policy
-from email.parser import BytesParser
+import os, re
+from fixture_accounts import register
 from pathlib import Path
 from time import monotonic
 from urllib.parse import urlsplit,unquote
@@ -9,28 +8,9 @@ from playwright.sync_api import sync_playwright, expect
 
 url=os.getenv('FJ_TEST_URL','http://127.0.0.1:3012/')
 assert urlsplit(url).hostname=='127.0.0.1'
-mailbox=Path(os.environ['FJ_MAIL_DIR'])
 out=Path(os.environ['FJ_SHOTS'])
 errors=[]
 expect.set_options(timeout=15000)
-def register(p,name):
-    address='lab-'+secrets.token_hex(6)+'@local.example'
-    p.click('#account')
-    p.fill('#email',address)
-    existing=set(mailbox.glob('message.*'))
-    p.click('.account-form button[type=submit]')
-    expect(p.locator('#otp')).to_be_visible()
-    mail=next(m for m in (BytesParser(policy=policy.default).parsebytes(f.read_bytes()) for f in set(mailbox.glob('message.*'))-existing) if m['To']==address)
-    code=re.search(r'\b[0-9]{6}\b',mail.get_content()).group()
-    p.fill('#otp',code)
-    p.click('.account-form button[type=submit]')
-    p.fill('#profileName',name)
-    image=p.locator('.portrait-edit .portrait').screenshot()
-    p.set_input_files('#photo',{'name':'portrait.png','mimeType':'image/png','buffer':image})
-    expect(p.locator('.portrait-edit canvas')).to_be_visible()
-    p.click('.account-form button[type=submit]')
-    expect(p.locator('#name')).to_have_value(name)
-    return address
 def grant(manager,address):
     manager.goto(url+'admin/')
     manager.fill('[name=name]',os.environ['FJ_TEST_MANAGER'])
@@ -83,7 +63,7 @@ with sync_playwright() as pw:
     a.click('#pro')
     a.select_option('#planMonths','3')
     href=unquote(a.locator('#content a').get_attribute('href'))
-    assert href.startswith('https://t.me/daronelydev?text=') and 'سه ماهه' in href
+    assert href.startswith('https://t.me/daronelydev?text=') and 'سه‌ماهه' in href and '۱۳۰٬۰۰۰' in href
     a.click('#close')
     a.click('#theme')
     a.set_input_files('#wallFile','public/assets/tide.webp')

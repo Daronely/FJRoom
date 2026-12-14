@@ -1,5 +1,5 @@
-import { $, el, icon, action } from './ui.js?v=5';
-import { t } from './language.js?v=5';
+import { $, el, icon, action } from './ui.js?v=6';
+import { t } from './language.js?v=6';
 
 const palette = {
   silk: [

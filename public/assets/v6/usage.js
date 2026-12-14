@@ -1,6 +1,6 @@
-import { post, sentBytes, receivedBytes } from './api.js?v=5';
-import { el, icon } from './ui.js?v=5';
-import { t, locale } from './language.js?v=5';
+import { post, sentBytes, receivedBytes } from './api.js?v=6';
+import { el, icon } from './ui.js?v=6';
+import { t, locale } from './language.js?v=6';
 
 // Resource Timing counts cached assets as zero. Add WebRTC transport bytes once per
 // connection, including its data channel. Never store addresses, URLs, SDP or audio.
@@ -131,13 +131,16 @@ export function overview(user) {
   const view = el('section', undefined, 'overview');
   const plan = el('div', undefined, 'plan-strip');
   const pro = user.pro_until * 1000 > Date.now();
-  const status = pro
-    ? t('پرو فعال', 'Pro active')
-    : user.pro_until
-      ? t('پرو منقضی شده', 'Pro expired')
-      : t('رایگان', 'Free');
+  const status =
+    user.pro_until === 253402300799
+      ? t('پرو دائمی', 'Lifetime Pro')
+      : pro
+        ? t('پرو فعال', 'Pro active')
+        : user.pro_until
+          ? t('پرو منقضی شده', 'Pro expired')
+          : t('رایگان', 'Free');
   plan.append(icon(pro ? 'crown' : 'user-round'), el('strong', status));
-  if (user.pro_until)
+  if (user.pro_until && user.pro_until !== 253402300799)
     plan.append(
       el(
         'small',

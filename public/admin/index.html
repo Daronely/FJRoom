@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>مدیریت FJRoom</title>
-    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="icon" href="../assets/crest.svg" />
     <link rel="stylesheet" href="../assets/style.css?v=4" />
     <link rel="stylesheet" href="../assets/glass.css?v=4" />
-    <link rel="stylesheet" href="panel.css" />
-    <script type="module" src="panel.js"></script>
+    <link rel="stylesheet" href="panel.css?v=6" />
+    <script type="module" src="panel.js?v=6"></script>
   </head>
   <body>
     <div class="ocean"></div>
     <header class="top">
-      <a class="brand" dir="ltr" href="/"><img src="../assets/mark.svg" alt="" width="32" />FJRoom</a
+      <a class="brand" dir="ltr" href="/"><img src="../assets/crest.svg" alt="" width="32" />FJRoom</a
       ><button class="soft" id="exit" hidden>خروج از مدیریت</button>
     </header>
     <main>
@@ -37,21 +37,89 @@
         </form>
       </section>
       <section class="glass" id="panel" hidden>
-        <h1>مدیریت حساب‌ها</h1>
-        <form id="search">
-          <input
-            class="input"
-            id="query"
-            type="search"
-            placeholder="جست‌وجوی نام، ایمیل یا شناسه"
-            aria-label="جست‌وجو"
-            maxlength="254"
-          /><button class="soft">جست‌وجو</button>
+        <h1>مدیریت FJRoom</h1>
+        <div id="sections">
+          <button class="soft" id="usersTab" aria-pressed="true">حساب‌ها</button>
+          <button class="soft" id="proTab" aria-pressed="false">قیمت و تخفیف</button>
+          <button class="soft" id="bioTab" aria-pressed="false">رزومه و لینک‌ها</button>
+        </div>
+        <div id="commerce" hidden>
+          <h2>قیمت اشتراک به تومان</h2>
+          <form id="pricing">
+            <div id="terms" class="columns"></div>
+            <label
+              >نرخ یک دلار به تومان<input
+                type="number"
+                class="input"
+                id="rate"
+                min="1"
+                max="1000000000"
+                required
+                dir="ltr"
+            /></label>
+            <button class="primary">ذخیرهٔ قیمت‌ها</button>
+          </form>
+          <hr />
+          <h2>کد تخفیف</h2>
+          <form id="couponForm">
+            <div class="columns">
+              <label
+                >کد انگلیسی<input
+                  class="input"
+                  required
+                  dir="ltr"
+                  id="couponName"
+                  placeholder="WELCOME"
+                  pattern="[a-zA-Z0-9_\-]{3,24}"
+                  maxlength="24"
+              /></label>
+              <label
+                >درصد تخفیف<input
+                  type="number"
+                  class="input"
+                  required
+                  dir="ltr"
+                  id="percent"
+                  min="1"
+                  max="100"
+              /></label>
+              <label>دوره<select id="term"></select></label>
+              <label>تاریخ انقضا (اختیاری)<input type="date" class="input" id="expires" dir="ltr" /></label>
+            </div>
+            <small
+              >کد تا پایان روز انتخابی به وقت دستگاه معتبر است. ثبت دوبارهٔ یک کد، تنظیماتش را تغییر
+              می‌دهد.</small
+            >
+            <button class="primary">ثبت کد تخفیف</button>
+          </form>
+          <div id="codes"></div>
+        </div>
+        <form id="biography" hidden>
+          <h2>کارت معرفی سازنده</h2>
+          <div class="columns" id="intro"></div>
+          <small
+            >لینک‌های خالی مخفی می‌شوند. آدرس کامل با https وارد کن. این لینک‌ها فقط روی کارت معرفی اثر
+            دارند.</small
+          >
+          <div id="networks"></div>
+          <button class="primary">ذخیرهٔ اطلاعات</button>
         </form>
-        <div id="results"></div>
-        <div class="room-head">
-          <button class="soft" id="prev">قبلی</button><span id="page"></span
-          ><button class="soft" id="next">بعدی</button>
+        <div id="accounts">
+          <form id="search">
+            <input
+              class="input"
+              id="query"
+              type="search"
+              placeholder="جست‌وجوی نام، ایمیل یا شناسه"
+              aria-label="جست‌وجو"
+              maxlength="254"
+            /><button class="soft">جست‌وجو</button>
+          </form>
+          <div id="results"></div>
+          <div class="room-head">
+            <button class="soft" id="prev">قبلی</button><span id="page"></span
+            ><button class="soft" id="next">بعدی</button>
+          </div>
         </div>
       </section>
       <div id="toast" role="alert" hidden></div>

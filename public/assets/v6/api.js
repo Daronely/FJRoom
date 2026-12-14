@@ -1,4 +1,5 @@
-import { t, regionHint } from './language.js?v=5';
+import { t, regionHint } from './language.js?v=6';
+export const site = {};
 let csrf,
   downloaded = 0,
   uploaded = 0;
@@ -23,6 +24,7 @@ async function request(options, count = true) {
 export async function bootstrap() {
   const body = await request({});
   csrf = body.csrf;
+  Object.assign(site, body.site);
   regionHint(body.persianRegion === true);
   return body.ice;
 }
@@ -42,6 +44,11 @@ export function post(action, data) {
 export function describe(error) {
   return (
     {
+      occupied: t('ظرفیت از تعداد افراد حاضر کمتر است.', 'Capacity cannot be below current attendance.'),
+      coupon: t(
+        'کد منقضی یا نامعتبر است یا برای این دوره نیست.',
+        'Code invalid, expired or unavailable for this term.',
+      ),
       pro: t('این قابلیت به Pro نیاز دارد.', 'This feature requires Pro.'),
       roomLimit: t('حداکثر سه اتاق دائمی می‌توانی داشته باشی.', 'You can save up to three permanent rooms.'),
       notFound: t('شناسهٔ دوست را بررسی کن.', 'Check the friend code.'),

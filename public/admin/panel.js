@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+let config;
 let csrf,
   page = 0,
   query = '',
@@ -8,6 +9,9 @@ function login() {
   $('panel').hidden = $('exit').hidden = true;
   $('results').replaceChildren();
   $('auth').reset();
+  config = null;
+  $('codes').replaceChildren();
+  section('users');
 }
 function error(text) {
   $('toast').textContent = text;
@@ -45,16 +49,23 @@ function account(user) {
   const row = node('article'),
     info = node('div');
   const until =
-    user.pro_until * 1000 > Date.now()
-      ? 'Pro تا ' + new Date(user.pro_until * 1000).toLocaleDateString('fa-IR')
-      : 'رایگان';
+    user.pro_until === 253402300799
+      ? 'Pro دائمی'
+      : user.pro_until * 1000 > Date.now()
+        ? 'Pro تا ' + new Date(user.pro_until * 1000).toLocaleDateString('fa-IR')
+        : 'رایگان';
   const email = node('small', user.email);
   email.dir = 'auto';
-  info.append(node('strong', user.name || 'بدون نام'), email, node('small', user.tag), node('b', until));
+  info.append(
+    node('strong', user.name || 'بدون نام'),
+    email,
+    node('strong', 'شناسه · ' + user.tag),
+    node('b', until),
+  );
   const select = node('select');
   select.setAttribute('aria-label', 'دورهٔ اشتراک');
-  for (const n of [1, 3, 6, 12, 0])
-    select.add(new Option(n ? n.toLocaleString('fa-IR') + ' ماهه' : 'لغو اشتراک', n));
+  for (const n of user.pro_until === 253402300799 ? [-1, 0] : [1, 3, 6, 12, -1, 0])
+    select.add(new Option(n ? period(n) : 'لغو اشتراک', n));
   const save = node('button', 'اعمال');
   save.className = 'primary';
   save.onclick = async () => {
@@ -63,7 +74,11 @@ function account(user) {
       !confirm(
         [
           user.email,
-          months ? 'افزودن ' + months * 30 + ' روز به اشتراک' : 'لغو اشتراک و اتاق‌های دائمی این حساب',
+          months === -1
+            ? 'فعال‌سازی دائمی Pro'
+            : months
+              ? 'افزودن ' + months * 30 + ' روز به اشتراک'
+              : 'لغو اشتراک و اتاق‌های دائمی این حساب',
         ].join('\n'),
       )
     )
@@ -126,6 +141,156 @@ $('exit').onclick = async () => {
     error(e.message);
   }
 };
+const terms = [1, 3, 6, 12, -1];
+function period(n) {
+  return n === -1 ? 'دائمی' : n.toLocaleString('fa-IR') + ' ماهه';
+}
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+function field(parent, title, id, type, max) {
+  const label = node('label', title);
+  const entry = node(type === 'textarea' ? 'textarea' : 'input');
+  if (type !== 'textarea') entry.type = type;
+  entry.id = id;
+  entry.className = 'input';
+  entry.dir = id.endsWith('Fa') ? 'rtl' : 'ltr';
+  if (max) entry.maxLength = max;
+  if (type === 'number') {
+    entry.required = true;
+    entry.min = 1;
+    entry.max = 1000000000;
+    const value = node('b');
+    value.id = id + 'USD';
+    value.dir = 'ltr';
+    label.append(value);
+  }
+  label.append(entry);
+  $(parent).append(label);
+}
+$('term').add(new Option('همهٔ دوره‌ها', 0));
+for (const n of terms) {
+  field('terms', period(n), 'price' + n, 'number');
+  $('term').add(new Option(period(n), n));
+}
+const texts = { name: 'نام', bio: 'بیوگرافی', work: 'رزومهٔ کوتاه' };
+for (const [k, title] of Object.entries(texts))
+  for (const lang of ['Fa', 'En'])
+    field(
+      'intro',
+      title + (lang === 'Fa' ? ' فارسی' : ' انگلیسی'),
+      k + lang,
+      k === 'name' ? 'text' : 'textarea',
+      k === 'name' ? 64 : 600,
+    );
+const links = {
+  github: 'گیت‌هاب',
+  instagram: 'اینستاگرام',
+  telegram: 'تلگرام',
+  resume: 'رزومه',
+  web: 'وب‌سایت',
+};
+for (const [k, title] of Object.entries(links)) field('networks', title, k, 'url', 400);
+function currency() {
+  for (const n of terms)
+    $('price' + n + 'USD').textContent =
+      +$('rate').value > 0 ? money.format(+$('price' + n).value / +$('rate').value) : '';
+}
+$('pricing').oninput = currency;
+function section(name) {
+  for (const [key, id] of Object.entries({ users: 'accounts', pro: 'commerce', bio: 'biography' })) {
+    $(id).hidden = name !== key;
+    $(key + 'Tab').setAttribute('aria-pressed', String(name === key));
+  }
+}
+function paintCodes(codes) {
+  $('codes').replaceChildren();
+  for (const item of codes) {
+    const row = node('div');
+    const info = node('div');
+    const code = node('strong', item.code);
+    code.dir = 'ltr';
+    const end = item.expires ? new Date(item.expires * 1000 - 1).toLocaleDateString('fa-IR') : 'بدون انقضا';
+    info.append(
+      code,
+      node('small', item.percent + '٪ · ' + (item.term ? period(item.term) : 'همه') + ' · ' + end),
+    );
+    const remove = node('button', 'حذف');
+    remove.className = 'soft danger';
+    remove.onclick = async () => {
+      if (!confirm('حذف کد ' + item.code + '؟')) return;
+      try {
+        const result = await call('dropcode', { coupon: item.code });
+        if (result) paintCodes(result.codes);
+      } catch (e) {
+        error(e.message);
+      }
+    };
+    row.append(info, remove);
+    $('codes').append(row);
+  }
+}
+function fill(result) {
+  config = result.settings;
+  for (const n of terms) $('price' + n).value = config.prices[n];
+  for (const [key, val] of Object.entries(config)) if ($(key)) $(key).value = val;
+  currency();
+  paintCodes(result.codes);
+}
+for (const key of ['users', 'pro', 'bio'])
+  $(key + 'Tab').onclick = async () => {
+    try {
+      if (!config && key !== 'users') {
+        const result = await call('settings');
+        if (!result) return;
+        fill(result);
+      }
+      section(key);
+    } catch (e) {
+      error(e.message);
+    }
+  };
+for (const form of ['pricing', 'biography', 'couponForm'])
+  $(form).onsubmit = async (e) => {
+    e.preventDefault();
+    if (!config) return;
+    const button = e.target.querySelector('button');
+    button.disabled = true;
+    try {
+      if (form === 'couponForm') {
+        let expires = 0;
+        if ($('expires').value) {
+          const end = new Date($('expires').value + 'T00:00:00');
+          end.setDate(end.getDate() + 1);
+          expires = Math.floor(end.getTime() / 1000);
+        }
+        const result = await call('discount', {
+          coupon: $('couponName').value,
+          term: +$('term').value,
+          percent: +$('percent').value,
+          expires,
+        });
+        if (!result) return;
+        paintCodes(result.codes);
+        $('couponForm').reset();
+      } else {
+        const draft = { ...config };
+        if (form === 'pricing') {
+          draft.prices = Object.fromEntries(terms.map((n) => [n, +$('price' + n).value]));
+          draft.rate = +$('rate').value;
+        } else {
+          for (const k of Object.keys(draft)) if ($(k) && k !== 'rate') draft[k] = $(k).value;
+        }
+        const result = await call('update', draft);
+        if (!result) return;
+        config = result.settings;
+      }
+      error('تغییرات ذخیره شد.');
+    } catch (e) {
+      error(e.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
 });

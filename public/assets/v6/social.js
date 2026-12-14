@@ -1,7 +1,8 @@
-import { $, el, icon, action, modal, notify } from './ui.js?v=5';
-import { post, describe } from './api.js?v=5';
-import { getUser, isPro, edit, picture } from './profile.js?v=5';
-import { t, locale } from './language.js?v=5';
+import { plan, identity } from './store.js?v=6';
+import { $, el, icon, action, modal, notify } from './ui.js?v=6';
+import { post, describe } from './api.js?v=6';
+import { getUser, isPro, edit, picture } from './profile.js?v=6';
+import { t, locale } from './language.js?v=6';
 
 export const options = { title: '', visibility: 'invite', hours: 4 };
 export const visibility = (key) =>
@@ -40,55 +41,6 @@ function busy(button, work) {
   return work()
     .catch((e) => notify(describe(e)))
     .finally(() => (button.disabled = false));
-}
-function plan() {
-  const user = getUser();
-  const months = select(
-    'planMonths',
-    [1, 3, 6, 12].map((n) => [n, num(n) + t(' ماهه', n === 1 ? ' month' : ' months')]),
-    1,
-  );
-  const send = el('a', t('ادامه در تلگرام', 'Continue in Telegram'), 'primary');
-  send.target = '_blank';
-  send.rel = 'noopener noreferrer';
-  send.prepend(icon('send'));
-  const update = () => {
-    const word = { 1: 'یه ماهه', 3: 'سه ماهه', 6: 'شش ماهه', 12: 'دوازده ماهه' }[months.value];
-    const text = 'من یه اکانت پرو ' + word + ' میخام' + (user ? '\nشناسهٔ من در FJRoom: ' + user.tag : '');
-    send.href = 'https://t.me/daronelydev?text=' + encodeURIComponent(text);
-  };
-  months.onchange = update;
-  update();
-  const items = [
-    note(
-      t(
-        'تماس آزمایشی ۵ و ۶ نفره، سه اتاق دائمی و کاور اختصاصی پروفایل.',
-        'Experimental 5 and 6-person calls, three permanent rooms and a profile cover.',
-      ),
-    ),
-  ];
-  if (isPro()) {
-    items.push(
-      el(
-        'strong',
-        t('فعال تا ', 'Active until ') + new Date(user.pro_until * 1000).toLocaleDateString(locale()),
-        'mint',
-      ),
-      action(t('اتاق‌های دائمی من', 'My permanent rooms'), 'infinity', saved),
-    );
-  }
-  items.push(
-    label(t('مدت اشتراک', 'Subscription length'), months),
-    note(
-      t(
-        'هر ماه ۳۰ روز است. پیام را خودت در تلگرام بفرست. اشتراک با تأیید مدیر فعال می‌شود.',
-        'Each month is 30 days. Send the prepared message in Telegram. The administrator activates your plan manually.',
-      ),
-    ),
-  );
-  if (user) items.push(send);
-  else items.push(action(t('برای خرید وارد شو', 'Sign in to buy'), 'log-in', edit, 'primary'));
-  modal('FJRoom Pro', ...items);
 }
 export function drawOptions() {
   $('roomOptions').querySelector('span').textContent = options.title || t('تنظیمات اتاق', 'Room settings');
@@ -153,14 +105,7 @@ export function socialAction(tag, mode, after) {
 function contacts() {
   const user = getUser();
   if (!user) return edit();
-  const id = action(t('شناسهٔ من · ', 'My code · ') + user.tag, 'copy', async () => {
-    try {
-      await navigator.clipboard.writeText(user.tag);
-      notify(t('کپی شد.', 'Copied.'));
-    } catch {
-      notify(user.tag);
-    }
-  });
+  const id = identity(user.tag);
   const input = textInput('friendCode', t('شناسهٔ دوستی', 'Friend code'), 12);
   input.dir = 'ltr';
   const form = el('form', undefined, 'searchline');

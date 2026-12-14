@@ -1,7 +1,7 @@
-import { t } from './language.js?v=5';
-import { $, notify } from './ui.js?v=5';
+import { t } from './language.js?v=6';
+import { $, notify } from './ui.js?v=6';
 
-import { capture, makeContext } from './voice.js?v=5';
+import { capture, makeContext } from './voice.js?v=6';
 let testing = false;
 let pipeline,
   held = false;
@@ -11,25 +11,41 @@ let stream,
   deaf = false,
   desired = false;
 const outputs = new Map();
-let sink = '';
-export const currentSink = () => sink;
-export async function selectSink(id) {
-  const old = sink;
-  const targets = [...outputs.values()];
-  // The browser validates permissions even before the first remote participant.
-  if (!targets.length) targets.push(document.createElement('audio'));
-  const results = await Promise.allSettled(targets.map((item) => item.setSinkId(id)));
-  if (results.some((result) => result.status === 'rejected')) {
-    await Promise.allSettled(targets.map((item) => item.setSinkId(old)));
-    throw new Error('output');
-  }
-  sink = id;
-  for (const output of outputs.values()) if (!targets.includes(output)) await output.setSinkId(id);
-  document.dispatchEvent(new Event('sinkchange'));
+export const phone = !!(
+  navigator.userAgentData?.mobile ||
+  /iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) ||
+  (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height, innerWidth) <= 540)
+);
+const routes = new Map();
+let quiet = false;
+try {
+  quiet = phone && localStorage.getItem('fj-low-volume') === '1';
+} catch {}
+export const quietMode = () => quiet;
+export function setQuiet(value) {
+  quiet = phone && value;
+  try {
+    localStorage.setItem('fj-low-volume', quiet ? '1' : '0');
+  } catch {}
+  playbackState();
 }
 const mutedPeers = new Set();
 function playbackState() {
-  for (const [id, output] of outputs) output.muted = testing || deaf || mutedPeers.has(id);
+  for (const [id, output] of outputs) {
+    const route = routes.get(id);
+    const off = testing || deaf || mutedPeers.has(id);
+    const scale = volume(id) * (quiet ? 0.15 : 1);
+    if (route) {
+      output.muted = true;
+      const gain = route.level.gain;
+      gain.cancelScheduledValues(context.currentTime);
+      if (off) gain.value = 0;
+      else gain.setTargetAtTime(scale, context.currentTime, 0.012);
+    } else {
+      output.muted = off;
+      output.volume = scale;
+    }
+  }
 }
 export function remoteMic(id, enabled) {
   if (enabled) mutedPeers.delete(id);
@@ -94,6 +110,10 @@ async function play(output) {
 export function attachRemote(id, stream) {
   const previous = outputs.get(id);
   if (previous) {
+    const route = routes.get(id);
+    route?.source.disconnect();
+    route?.level.disconnect();
+    routes.delete(id);
     previous.pause();
     previous.srcObject = null;
     pending.delete(previous);
@@ -110,28 +130,25 @@ export function attachRemote(id, stream) {
   output.volume = volume(id);
   output.srcObject = stream;
   outputs.set(id, output);
-  if (sink && output.setSinkId) {
-    output
-      .setSinkId(sink)
-      .catch(async () => {
-        await selectSink('').catch(() => {});
-        notify(
-          t(
-            'خروجی در دسترس نیست. از خروجی دستگاه استفاده می‌شود.',
-            'Using the system output. The selected device is unavailable.',
-          ),
-        );
-      })
-      .finally(() => {
-        if (outputs.get(id) === output) play(output);
-      });
-  } else play(output);
+  // Mobile WebKit can ignore HTMLMediaElement.volume. Use a single audible Web Audio route.
+  if (phone && context) {
+    try {
+      const source = context.createMediaStreamSource(stream);
+      const level = context.createGain();
+      level.gain.value = 0;
+      source.connect(level).connect(context.destination);
+      routes.set(id, { source, level });
+      if (context.state !== 'running') context.resume().catch(() => {});
+    } catch {}
+  }
+  playbackState();
+  play(output);
 }
 export function volume(id, level) {
   const output = outputs.get(id);
   if (level !== undefined) {
     levels.set(id, Math.min(1, Math.max(0, level)));
-    if (output) output.volume = levels.get(id);
+    if (output) playbackState();
   }
   return levels.get(id) ?? 1;
 }

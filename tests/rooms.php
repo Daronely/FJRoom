@@ -52,3 +52,43 @@ checkRoom(!$people['Owner']->handle('saved',[])['rooms'][0]['active']);
 $again=$owner->enter(['name'=>'Owner','saved'=>$roomId],true,$host);
 checkRoom($again['capacity']===6 && $again['title']==='Repeat' && $again['code']!==$x['code']);
 echo "Friend access, sorting, one-hour expiry, Pro capacity and reopening passed.\n";
+
+$edit=['operation'=>'configure','member'=>$again['member'],'epoch'=>1,'revision'=>$again['revision'],
+    'title'=>'New room','visibility'=>'invite','capacity'=>4,'hours'=>2,'locked'=>false,
+    'passwordMode'=>'set','password'=>'local-example'];
+expectFailure('pro',fn()=>$owner->handle('moderate',$edit));
+$edit['_account']=$host;
+$result=$owner->handle('moderate',$edit);
+checkRoom($result['capacity']===4 && $result['title']==='New room' && $result['remaining']===7200 &&
+    $result['protected']===1 && !$result['permanent'] && $result['code']!==$again['code']);
+expectFailure('changed',fn()=>$owner->handle('moderate',$edit));
+$join=['name'=>'Guest','password'=>'local-example','protocol'=>2];
+expectFailure('invite',fn()=>$friend->enter($join+['code'=>$again['code']],false,$other));
+$guest=$friend->enter($join+['code'=>$result['code']],false,$other);
+$extra=new Rooms($db,$config,'third');
+$extra->enter(['name'=>'Third']+$join+['code'=>$result['code']],false);
+$edit['revision']=$result['revision'];
+$edit['capacity']=2;
+expectFailure('occupied',fn()=>$owner->handle('moderate',$edit));
+expectFailure('host',fn()=>$friend->handle('moderate',['member'=>$guest['member'],'_account'=>$other]+$edit));
+$db->run('UPDATE accounts SET pro_until=0 WHERE id=?',[$host]);
+expectFailure('pro',fn()=>$owner->handle('moderate',$edit));
+echo "Live room edits, access, expiry, capacity and revision checks passed.\n";
+
+require __DIR__.'/../src/Site.php';
+$catalog=Site::options($db);
+foreach ([1=>17,3=>43,6=>67,12=>117,-1=>400] as $months=>$cents) {
+    checkRoom(Site::quote($db,['months'=>$months])['usd']===$cents);
+}
+Site::manage($db,'update',$catalog);
+expectFailure('changed',fn()=>Site::manage($db,'update',$catalog));
+$coupon=['coupon'=>'BEACH','percent'=>25,'term'=>3,'expires'=>time()+3600];
+Site::manage($db,'discount',$coupon);
+$quote=Site::quote($db,['months'=>3,'coupon'=>'beach']);
+checkRoom($quote['total']===97500 && $quote['usd']===33);
+expectFailure('coupon',fn()=>Site::quote($db,['months'=>1]+$coupon));
+$db->run('UPDATE discounts SET expires=?',[time()-1]);
+expectFailure('coupon',fn()=>Site::quote($db,['months'=>3]+$coupon));
+Site::manage($db,'dropcode',$coupon);
+checkRoom(!Site::manage($db,'settings',[])['codes']);
+echo "Plan prices, discount expiry, rounding and stale edits passed.\n";

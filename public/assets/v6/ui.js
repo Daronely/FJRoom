@@ -1,10 +1,10 @@
-import { t } from './language.js?v=5';
+import { t } from './language.js?v=6';
 export const $ = (id) => document.getElementById(id);
 export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(svg.namespaceURI, 'use');
-  use.setAttribute('href', 'assets/icons.svg?v=4#' + name);
+  use.setAttribute('href', 'assets/v6/symbols.svg#' + name);
   svg.append(use);
   return svg;
 }

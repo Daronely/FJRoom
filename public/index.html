@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#070e20">
   <meta name="referrer" content="no-referrer">
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
-  <link rel="icon" href="assets/mark.svg">
-  <link rel="modulepreload" href="assets/v5/start.min.js?v=5.0" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room5.min.css?v=5.0">
+  <link rel="icon" href="assets/crest.svg">
+  <link rel="modulepreload" href="assets/v6/start.min.js?v=6.0" fetchpriority="high">
+  <link rel="stylesheet" href="assets/room6.min.css?v=6.0">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v5/start.min.js?v=5.0"></script>
+  <script type="module" src="assets/v6/start.min.js?v=6.0"></script>
 </head>
 <body>
   <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
   <header class="top">
-    <button class="brand" id="brand" dir="ltr"><img src="assets/mark.svg" width="36" height="36" alt="">FJRoom</button>
+    <button class="brand" id="brand" dir="ltr"><span class="crest" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>FJ<span class="room-word">Room</span></span></button>
     <nav aria-label="ابزارها">
       <div class="anchor">
       <button id="settings" class="soft icon" aria-controls="sound" aria-expanded="false" aria-label="تنظیمات صدا" title="تنظیمات صدا"><i data-i="settings"></i></button>
@@ -99,9 +99,13 @@
         <span id="lockState"><i data-i="lock-keyhole"></i>ورود بسته است</span>
         <span title="زمان باقی‌مانده"><i data-i="timer"></i><span id="remaining"></span></span>
       </div>
+      <div class="studio-tools">
+        <button id="notes" class="soft" aria-expanded="false"><i data-i="code"></i><span>یادداشت</span></button>
+        <button id="games" class="soft" aria-expanded="false"><i data-i="die"></i><span>بازی‌ها</span></button>
+      </div>
       <div class="viewrow">
         <span id="roomKind"></span>
-        <button id="speaker" class="soft icon" aria-haspopup="dialog"><i data-i="volume-2"></i></button>
+        <button id="speaker" class="soft icon" hidden><i data-i="volume-2"></i></button>
         <div class="segments" id="viewMode">
           <button id="gridMode" aria-pressed="true" aria-label="نمای کارتی"><i data-i="layout-grid"></i></button>
           <button id="listMode" aria-pressed="false" aria-label="نمای فهرست"><i data-i="list"></i></button>
@@ -128,8 +132,9 @@
         </form>
       </div>
     </section>
+    <aside class="glass" id="studio" hidden></aside>
   </main>
-  <footer><a dir="ltr" href="https://github.com/Daronely" target="_blank" rel="noopener noreferrer">Daronely<span class="dot">.</span>Dev</a><span class="live"><b></b><span id="health">در حال بررسی اتصال</span></span></footer>
+  <footer><button id="author" dir="ltr">Daronely<span class="dot">.</span>Dev</button><span class="live"><b></b><span id="health">در حال بررسی اتصال</span></span></footer>
   <dialog class="glass" id="modal" aria-labelledby="modalTitle">
     <div class="room-head"><h2 id="modalTitle"></h2><button id="close" class="soft icon" aria-label="بستن"><i data-i="x"></i></button></div>
     <div id="content"></div>

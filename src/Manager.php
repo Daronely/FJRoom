@@ -32,6 +32,7 @@ final class Manager
             setcookie($cookie,'',$options+['expires'=>$now-1]);
             return ['ok'=>true];
         }
+        if (in_array($action,['settings','update','discount','dropcode'],true)) return Site::manage($db,$action,$data);
         if ($action==='list') {
             $q=strtolower(trim(field($data,'query',254,true)));
             $page=$data['page']??0;
@@ -43,12 +44,13 @@ final class Manager
         }
         if ($action!=='plan') throw new Failure(422,'invalid');
         $months=$data['months']??null;
-        if (!in_array($months,[0,1,3,6,12],true)) throw new Failure(422,'invalid');
+        if (!in_array($months,[-1,0,1,3,6,12],true)) throw new Failure(422,'invalid');
         $tag=field($data,'tag',12);
         return $db->transaction(function () use ($db,$tag,$months,$data,$now) {
             $account=$db->run('SELECT id,pro_until FROM accounts WHERE tag=?',[$tag])->fetch();
             if (!$account || $account['pro_until']!==($data['previous']??null)) throw new Failure(409,'changed');
-            $until=$months?max($now,$account['pro_until'])+2592000*$months:0;
+            if ($account['pro_until']===Site::LIFETIME && $months>0) throw new Failure(409,'changed');
+            $until=$months===-1?Site::LIFETIME:($months?max($now,$account['pro_until'])+2592000*$months:0);
             $db->run('UPDATE accounts SET pro_until=?,version=version+1 WHERE id=?',[$until,$account['id']]);
             $db->run('UPDATE rooms SET expires=? WHERE permanent=1 AND creator=? AND expires>?',
                 [$until,$account['id'],$now]);

@@ -1,4 +1,4 @@
-import * as audio from './audio.js?v=5';
+import * as audio from './audio.js?v=6';
 
 // A single designated offerer keeps simultaneous joins and ICE restarts deterministic.
 export class Peer {
@@ -124,13 +124,14 @@ export class Peer {
       if (!this.closed) this.events.ready(false);
     };
     channel.onmessage = ({ data }) => {
-      if (typeof data !== 'string' || data.length > 6400 || this.closed) return;
+      if (typeof data !== 'string' || data.length > 12288 || this.closed) return;
       let message;
       try {
         message = JSON.parse(data);
       } catch {
         return;
       }
+      if (message?.type === 'studio') this.events.studio(message);
       if (message?.type === 'mic') this.events.mic(message.on === true);
       if (message?.type === 'text' && typeof message.body === 'string' && message.body.length <= 1000) {
         this.events.message(message.body);

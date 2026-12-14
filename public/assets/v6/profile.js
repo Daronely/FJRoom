@@ -1,7 +1,8 @@
-import { session, overview, saveUsage } from './usage.js?v=5';
-import { $, el, action, icon, modal, notify } from './ui.js?v=5';
-import { post, describe } from './api.js?v=5';
-import { t, locale } from './language.js?v=5';
+import { identity } from './store.js?v=6';
+import { session, overview, saveUsage } from './usage.js?v=6';
+import { $, el, action, icon, modal, notify } from './ui.js?v=6';
+import { post, describe } from './api.js?v=6';
+import { t, locale } from './language.js?v=6';
 
 let user,
   revision = 0,
@@ -268,7 +269,7 @@ export function edit() {
       ),
       'estimate',
     ),
-    el('code', user.tag),
+    identity(user.tag),
     node,
     action(t('کاور پروفایل · Pro', 'Profile cover · Pro'), 'image', () =>
       document.dispatchEvent(new Event('showcover')),
@@ -331,7 +332,7 @@ export function renderAccount() {
   top.append(el('h2', t('تماس‌های اخیر', 'Recent calls')));
   if (user.calls.length)
     top.append(action(t('پاک کردن', 'Clear'), null, () => confirmChange('clear'), 'minor'));
-  personal.append(head, overview(user));
+  personal.append(head, identity(user.tag), overview(user));
   if (isPro())
     personal.append(
       action(t('اتاق‌های دائمی', 'Permanent rooms'), 'infinity', () =>

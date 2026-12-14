@@ -10,6 +10,7 @@ require $root.'/src/Storage.php';
 require $root.'/src/Region.php';
 require $root.'/src/Rooms.php';
 require $root.'/src/Accounts.php';
+require $root.'/src/Site.php';
 require $root.'/src/Manager.php';
 require $root.'/src/Community.php';
 
@@ -31,7 +32,7 @@ function dispatch(string $root): array
         }
         $db = new Storage($cfg['database']);
         $db->limit('bootstrap'.$addr,120);
-        return ['csrf'=>hash_hmac('sha256','fjroom-v1',$token),'ice'=>$cfg['ice'],'persianRegion'=>persianRegion($addr)];
+        return ['csrf'=>hash_hmac('sha256','fjroom-v1',$token),'ice'=>$cfg['ice'],'persianRegion'=>persianRegion($addr),'site'=>Site::options($db)];
     }
     if ($method!=='POST' || !$valid || ($_SERVER['HTTP_ORIGIN']??'')!==$origin ||
         !matches(hash_hmac('sha256','fjroom-v1',$token),$_SERVER['HTTP_X_FJ_CSRF']??'')) {
@@ -49,6 +50,11 @@ function dispatch(string $root): array
     if (in_array($action,['email','verify','account','profile','usage','clear','logout','delete'],true)) {
         return $account->handle($action,$data);
     }
+    if ($action==='quote' || $action==='catalog') {
+        $db->limit('quote'.$session,40);
+        return $action==='catalog' ? Site::options($db) : Site::quote($db,$data);
+    }
+    if ($action==='moderate') $data['_account']=$account->current();
     if ($action==='manager') return Manager::handle($db,$data,(bool)$local,$addr);
     if (in_array($action,['friends','friend','directory','cover','saved','forget'],true)) {
         $db->limit('social'.$session,60);

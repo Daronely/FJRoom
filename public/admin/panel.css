@@ -82,3 +82,132 @@ select {
     font-size: 13px;
   }
 }
+#sections {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 16px 0 24px;
+}
+#sections button {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 14px;
+}
+#sections [aria-pressed='true'] {
+  background: #afffee22;
+  color: #afffee;
+  border-color: #afffee77;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#panel h2 {
+  font-size: 17px;
+}
+#panel label {
+  min-width: 0;
+  margin: 0;
+}
+#panel label b {
+  float: left;
+  font: 600 14px Jakarta;
+  color: #a4f7e9;
+}
+#panel select {
+  width: 100%;
+  display: block;
+  min-height: 50px;
+  margin-top: 4px;
+  color: white;
+}
+#panel option {
+  color: white;
+}
+#panel input.input,
+#panel textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 49px;
+  display: block;
+}
+#panel textarea {
+  resize: vertical;
+  padding: 11px;
+  color: white;
+  font:
+    14px/1.8 Jakarta,
+    Vazir,
+    sans-serif;
+  height: 129px;
+  margin-top: 5px;
+  border: 1px solid var(--line);
+}
+#networks,
+#codes {
+  display: grid;
+  gap: 12px;
+}
+#codes > div {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+#codes > div > div,
+article,
+article > div {
+  min-width: 0;
+}
+#codes strong {
+  font: 700 15px Jakarta;
+  letter-spacing: 1px;
+  text-align: right;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 26px 0;
+}
+#panel article strong:nth-of-type(2) {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.6px;
+  margin: 6px 0;
+}
+#panel article select {
+  min-width: 0;
+}
+main {
+  grid-template-columns: minmax(0, 1fr);
+}
+#panel {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #sections button {
+    font-size: 12px;
+    flex: 1;
+    padding: 6px;
+  }
+  #sections {
+    gap: 4px;
+  }
+  article {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #panel {
+    padding: 17px;
+  }
+  .top #exit {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+}

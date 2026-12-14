@@ -1,8 +1,9 @@
-import { visibility } from './social.js?v=5';
-import { t, locale } from './language.js?v=5';
-import { $, el, action, icon, modal, notify } from './ui.js?v=5';
-import { post, describe } from './api.js?v=5';
-import * as audio from './audio.js?v=5';
+import { configure } from './configure.js?v=6';
+import { visibility } from './social.js?v=6';
+import { t, locale } from './language.js?v=6';
+import { $, el, action, icon, modal, notify } from './ui.js?v=6';
+import { post, describe } from './api.js?v=6';
+import * as audio from './audio.js?v=6';
 
 export const digits = (n) => n.toLocaleString(locale());
 function tool(id, label, symbol, click, cls) {
@@ -13,7 +14,7 @@ function tool(id, label, symbol, click, cls) {
 
 async function drawQR(canvas, url) {
   try {
-    const { default: encode } = await import('./qrcode.js?v=5');
+    const { default: encode } = await import('./qrcode.js?v=6');
     const code = encode(0, 'M');
     code.addData(url);
     code.make();
@@ -71,7 +72,17 @@ export class Controls {
     }
     if ((data.revision ?? 1) < (this.info.revision ?? 1)) return;
     if (data.revision > this.info.revision && !data.code && $('inviteCode')) $('modal').close();
-    for (const key of ['capacity', 'revision', 'locked', 'code', 'title', 'visibility', 'permanent']) {
+    for (const key of [
+      'capacity',
+      'revision',
+      'locked',
+      'code',
+      'title',
+      'visibility',
+      'permanent',
+      'protected',
+      'expires',
+    ]) {
       if (data[key] !== undefined) this.info[key] = data[key];
     }
     // A lost rotate response leaves no trusted copy of the new invitation.
@@ -82,6 +93,7 @@ export class Controls {
     if (!$('pausedCall').hidden) $('callSummary').textContent = title;
     $('invite').hidden = !this.info.owner;
     $('lockState').hidden = !this.info.locked;
+    this.tick();
     this.room.layout();
   }
   async validateInvite(digest) {
@@ -165,6 +177,7 @@ export class Controls {
               'Locking the room keeps current participants connected and blocks new guests.',
             ),
       ),
+      tool('editLive', t('تنظیمات زنده · Pro', 'Live settings · Pro'), 'crown', () => configure(this)),
       tool('rename', t('تغییر نام اتاق', 'Rename room'), 'pencil', () => {
         const name = el('input');
         name.id = 'newTitle';

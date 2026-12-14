@@ -1,10 +1,11 @@
-import { scenePicker, initScene } from './scenery.js?v=5';
-import { sample } from './usage.js?v=5';
-import { $, el, icon, action, modal, notify } from './ui.js?v=5';
-import { getUser, isPro, picture, edit } from './profile.js?v=5';
-import { post, describe } from './api.js?v=5';
-import { socialAction } from './social.js?v=5';
-import { t, locale } from './language.js?v=5';
+import { scenePicker, initScene } from './scenery.js?v=6';
+import { identity } from './store.js?v=6';
+import { sample } from './usage.js?v=6';
+import { $, el, icon, action, modal, notify } from './ui.js?v=6';
+import { getUser, isPro, picture, edit } from './profile.js?v=6';
+import { post, describe } from './api.js?v=6';
+import { socialAction } from './social.js?v=6';
+import { t, locale } from './language.js?v=6';
 
 function store(key, value) {
   try {
@@ -129,7 +130,7 @@ function inspect(room, box, person) {
   if (profile) {
     if (profile.pro) info.append(el('b', 'Pro'));
     if (profile.name && profile.name !== person.name) info.append(el('small', profile.name));
-    info.append(el('code', profile.tag));
+    info.append(identity(profile.tag));
     const add = action(
       t('درخواست دوستی', 'Add friend'),
       'user-round-plus',

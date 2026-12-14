@@ -1,0 +1,7 @@
+{
+  "name": "fjroom-client",
+  "private": true,
+  "scripts": { "build": "sh scripts/package-client.sh" },
+  "dependencies": { "yjs": "13.6.27" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
