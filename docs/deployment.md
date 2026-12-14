@@ -26,7 +26,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the minified script and stylesheet. After editing the client, place esbuild 0.25.12 on your path and run `scripts/package-client.sh` at the repository root. Commit the resulting `public/assets/v5/start.min.js` and `public/assets/room5.min.css` with the source. Change the version in both script references and the stylesheet link in `public/index.html` for a new release. The server only needs the static files and PHP.
+The repository includes the packaged client. For current builds use the version-six instructions below. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -43,3 +43,12 @@ Search accounts by email, name or the code in the Telegram draft. Verify the ord
 5. For a rollback restore the previous HTML, PHP runtime and packaged assets. The phase-four account inserts name columns explicitly, so the added schema can remain. Preserve new account data and avoid restoring a stale database.
 
 The region table is generated from the [RIPE NCC delegated statistics](https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-latest). Download a current snapshot locally, then run `python3 scripts/build-region.py /path/to/delegated-ripencc-latest`. Keep LF endings for fixed-width lookup and record the source date when updating the data. Registration country is a hint for presentation only.
+
+## Upgrade to version six
+
+1. Keep a private application and consistent database backup. Check that the selected subdomain points to the existing public directory. Keep private configuration, the database, host mail settings and provider PHP directives in place.
+2. For a source build, run `npm ci` followed by `npm run build` on the development machine. Commit the three generated files `public/assets/v6/start.min.js`, `public/assets/v6/collab.min.js` and `public/assets/room6.min.css`. The collaboration module is loaded lazily. Retain the licenses. Do not upload node_modules.
+3. Stage the complete version-six asset directory, crest.svg, studio.css and room6.min.css. Keep older assets available for active calls. Install migrations/006.sql and src/Site.php before updating Storage.php. Check bootstrap, then publish Rooms.php, Manager.php and public/api.php. Verify the catalog, rate and schema. The migration adds two new tables.
+4. Publish admin/panel.js and panel.css before admin/index.html. Switch public/index.html last. Check both script references and all asset versions. On a future update, change the cache version of each modified file, including dynamically imported modules.
+5. Test an invite-only two-browser call including a late join, a note edit, local download and shared game outcome. Use a separate disposable local install for administrative and mail tests. To roll back to version five, restore the prior HTML, panel, runtime and assets. Preserve the additive tables and any real data entered since the release.
+6. In the manager panel, review public creator links, rates and prices. A code can apply to all terms or just one. The expiry picker uses the manager device’s local end of day. Saving an existing code updates it. Check the amount independently before granting a term. Lifetime grants stay active until revoked. Do not enter secrets in public profile fields.

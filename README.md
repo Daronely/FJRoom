@@ -1,10 +1,11 @@
-<p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/mark.svg" width="66" alt="FJRoom sound wave" /></a></p>
+<p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/crest.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><strong>Open a voice room. Invite your people. Speak when you're ready.</strong><br />Small-group audio and chat in a browser tab, in English or Persian.</p>
+<p align="center"><strong>Talk and write together in one browser tab.</strong><br />Voice, chat, shared notes and games for small groups. English and Persian.</p>
 
 <p align="center">
   <a href="https://fj.jx3.ir/"><strong>Open FJRoom ↗</strong></a> &nbsp; · &nbsp;
   <a href="#your-first-call">First call</a> &nbsp; · &nbsp;
+  <a href="#shared-notes-and-games">Notes and games</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
   <a href="./history.md">Release history</a>
 </p>
@@ -20,10 +21,27 @@
 
 1. **Start muted.** Enter a display name, select the number of seats including yourself and choose **Create room**. Guests can join without registering.
 2. **Invite someone.** Share the link, code or QR privately. Send the optional password separately. To try both sides on one computer, open the invitation in a different browser profile.
-3. **Talk or type.** Enable the microphone when ready. Listeners can use chat even if they decline mic access. The headphones button silences both directions. The speaker icon opens available audio outputs.
+3. **Talk or type.** Enable the microphone when ready. Listeners can use chat even if they decline mic access. The headphones button silences both directions. On a phone, tap the speaker to alternate between 15% and full playback volume.
 4. **Keep the call open.** Select the FJRoom logo to visit the menu, then **Return to call**. Leaving as host ends the live session. Refreshing clears local chat.
 
 > Rooms start as invite-only. To meet other people, opt into the public directory. Friends-only access requires a confirmed friendship with the host, even with an invitation.
+
+## Shared notes and games
+
+Open **Notes** during a call. Type alongside your guests, even in the same paragraph. Each person chooses which tab to view. Use **+** for another document, edit the filename and press **Ctrl/⌘ + S** to download the current tab. Deleting a shared tab removes it for the whole room.
+
+[![A two-person voice room beside a shared JavaScript note](./docs/editor.png)](./docs/editor.png)
+
+> Download anything you need before leaving. Notes live in the connected browsers. Everyone in the room can read and edit them, including people who join later. FJRoom never executes the text.
+
+Under **Games**, roll a die or flip a coin. Connected participants see the same result. The recent rolls are kept in the current call.
+
+<details>
+<summary>See the dice panel during a call</summary>
+
+![Animated die at rest beside the call](./docs/dice.png)
+
+</details>
 
 ## A room that feels like yours
 
@@ -56,26 +74,37 @@ Open **Theme** to choose one of four palettes in either mode or use a photo from
 - **Test mic** pauses both directions. Stop to hear up to 15 seconds locally. Replay restores the previous call state when it finishes.
 - Hold **V** or the on-screen button for push to talk. Typing and focus changes release transmission.
 - Compare standard suppression, optional RNNoise, wind reduction, echo cancellation, speech presence and compression. Browser and hardware support varies.
-- Where the browser cannot choose a speaker, headset or Bluetooth output, use the system audio selector.
+- Your phone controls the physical audio route. Pick the headset or output in your operating system.
 
 </details>
 
 ## Accounts and Pro
 
-Email sign-in uses a one-time code. The first successful verification creates an account. Accounts add profiles, friends, a recent-call list, plan status and estimated sent and received data across signed-in devices. Totals start with this release and may differ from carrier measurements.
+Email sign-in uses a one-time code. The first successful verification creates an account. Accounts add profiles, friends, a recent-call list, plan status and estimated sent and received data across signed-in devices. Totals are estimates and may differ from carrier measurements.
 
 | | Guest | Free account | Pro account |
 |---|:---:|:---:|:---:|
 | Seats when hosting | 2–4 | 2–4 | 2–6 |
 | Voice, text and private invitations | ✓ | ✓ | ✓ |
+| Shared notes, downloads and games | ✓ | ✓ | ✓ |
 | Personal wallpaper and audio controls | ✓ | ✓ | ✓ |
 | Friends, profile photo and call history | — | ✓ | ✓ |
+| Edit room access, time, seats and password during a call | — | — | ✓ |
 | Shared profile cover | — | — | ✓ |
 | Reusable rooms during the plan | — | — | Up to 3 |
 
 Choose a timed room of one to four hours. Reusable rooms keep their configuration and receive a fresh invitation when reopened. A live call always needs a host. Five and six seats are experimental.
 
-To request Pro, sign in and choose 1, 3, 6 or 12 months. Telegram opens a draft with the chosen duration and your friend code. Review and send it yourself. A manager verifies the order and grants the plan manually. Each month represents 30 days.
+**Change a live room.** Pro hosts can update the name, visibility, seats, password, admission lock and remaining time without disconnecting members. A new time starts when saved. Changing the password or visibility replaces the invitation.
+
+**Request Pro.** Sign in, choose a term and apply a discount code if you have one. Check the total and FJRoom ID in the Telegram draft, then send it yourself. A manager checks payment and activates the plan. Each month lasts 30 days.
+
+| Default price | 1 month | 3 months | 6 months | 12 months | Lifetime |
+|---|---:|---:|---:|---:|---:|
+| Toman | 50,000 | 130,000 | 200,000 | 350,000 | 1,200,000 |
+| USD | $0.17 | $0.43 | $0.67 | $1.17 | $4.00 |
+
+The live catalog controls the final price. The default conversion uses 300,000 toman per dollar. The [manager panel](https://fj.jx3.ir/admin/) supports price changes, exchange rates, discount codes and creator links. Select **Daronely.Dev** in the footer to see the creator’s profile.
 
 ## Run locally
 
@@ -93,6 +122,8 @@ php -S 127.0.0.1:3011 -t public
 
 Open [127.0.0.1:3011](http://127.0.0.1:3011). The exact origin must match the private configuration. The first API request initializes the private SQLite database. Set up a mail transport for email codes. Other devices need HTTPS. Only `public/` belongs in the web root.
 
+To edit the client, run `npm ci` and `npm run build` locally. Commit the generated assets with the sources. The web host only serves PHP and static files.
+
 ## How the connection works
 
 ```mermaid
@@ -103,9 +134,9 @@ flowchart LR
     S --- D[(Private SQLite)]
 ```
 
-Each pair of browsers maintains its own WebRTC link. A six-person room requires five outgoing streams per participant. The PHP service handles accounts, invitations, presence and signaling. It receives aggregate data estimates for signed-in accounts. Audio and chat travel between peers.
+Each pair of browsers maintains its own WebRTC link. A six-person room requires five outgoing streams per participant. The PHP service handles accounts, invitations, presence and signaling. It receives aggregate data estimates for signed-in accounts. Audio, chat, note updates and game results travel between peers.
 
-The pilot uses STUN. Networks that block direct connections may need a TURN relay. Peers and STUN providers may see IP addresses. Participants can record what they hear. Keep invitations private. Physical phone routing, cross-network reliability and hosting capacity need device testing. File transfers are pending.
+The pilot uses STUN. Networks that block direct connections may need a TURN relay. Peers and STUN providers may see IP addresses. Participants can record what they hear. Keep invitations private. Physical phone routing, cross-network reliability and hosting capacity need device testing. General file transfers are pending.
 
 | For maintainers | Start here |
 |---|---|
@@ -121,4 +152,5 @@ Built by [Daronely.Dev](https://github.com/Daronely). The client draws the backg
 
 - [Vazirmatn](./public/assets/fonts/vazirmatn-LICENSE.txt), [Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt), [Manrope](./public/assets/fonts/manrope-LICENSE.txt) and [Lucide](./public/assets/lucide-LICENSE.txt)
 - [QR Code Generator](./public/assets/qr-LICENSE.txt), [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt), [Shiguredo](./public/assets/voice/shiguredo-LICENSE.txt) and the adapted [Sapphi-red worklet](./public/assets/voice/suppressor-LICENSE.txt)
+- Collaborative editing uses [Yjs](./public/assets/v6/yjs-LICENSE.txt), [lib0](./public/assets/v6/lib0-LICENSE.txt) and [isomorphic.js](./public/assets/v6/isomorphic.js-LICENSE.txt).
 - Regional language hint derived from [RIPE NCC delegated resource statistics](https://ftp.ripe.net/pub/stats/ripencc/)

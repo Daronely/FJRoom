@@ -51,9 +51,9 @@ The directory exposes only active, explicitly listed rooms. It returns a room id
 
 The local network badge measures one HTTP sync round trip including host processing. Remote badges use the selected WebRTC candidate pair or an audio round-trip report. Missing measurements are left blank until available. Browser and network conditions affect all timings.
 
-Subscription requests open a Telegram draft containing the term and friend code. The user decides whether to send it. A manager grants 30, 90, 180 or 360 days. The API checks entitlements for larger rooms, profile covers and persistent room creation. A saved room keeps the title, visibility, capacity and password hash while the plan is active. Closing its call clears the roster. Reopening rotates the invitation. Expiry or revocation ends saved rooms. Unexpired Pro renewals extend their expiry.
+Subscription requests open a Telegram draft containing the term, total, optional coupon and FJRoom ID. The user decides whether to send it. A manager grants 30, 90, 180 or 360 days or lifetime access. The API checks entitlements for larger rooms, profile covers and persistent room creation. A saved room keeps the title, visibility, capacity and password hash while the plan is active. Closing its call clears the roster. Reopening rotates the invitation. Expiry or revocation ends saved rooms. Unexpired Pro renewals extend their expiry.
 
-## Version five preferences and estimates
+## Appearance, playback and usage estimates
 
 English is the fallback. A Persian primary browser language or an Iranian IP registration suggests Persian. The origin checks the connection address against a local RIPE NCC allocation table. It returns a boolean and sends no visitor address to a remote localization service. VPNs, IPv6 assignment and proxies can affect the result. Language selection in local storage takes priority. The chosen theme, layout and custom background are local. A profile cover is separate and visible to room members.
 
@@ -61,4 +61,18 @@ The client counts available WebRTC transport bytes once per peer and falls back 
 
 While signed in, the tab reports cumulative sent and received totals when changed, roughly every 30 seconds, on call events and when hidden. The account and a random tab identifier scope the update. SQLite applies positive increments over stored high-water marks, expiring reconciliation records after seven days of inactivity. At most 40 expired records are cleaned per usage request. Account totals survive history clearing and disappear with account deletion. No estimate is available before the upgrade. Byte reports contain no media or browsing URLs.
 
-Selecting an output uses the supported browser device interfaces and applies to current and newly connected peers. Some browsers only allow system controls. Speaker routing is separate from the deafen toggle. A zero gain setting now closes the transmission gate.
+Phone playback scales the individual volume of current and new peers to 15% or 100%. Web Audio handles gain where supported. The system controls physical routing. The separate deafen control mutes both directions. A zero gain setting now closes the transmission gate.
+
+## In-call collaboration
+
+The ordered WebRTC data channel carries chat, microphone state and studio messages. Each browser with notes has a temporary Yjs document. A shared map holds filenames and each tab has an independent text object. Yjs merges concurrent edits and deduplicates snapshots from multiple peers. That adds a 77 KiB bundle, loaded from the same origin only when the tab needs notes. A sync handshake exchanges state on connection and first load. There is no separate collaboration service or server-side document history.
+
+Each update travels in 8 KiB pieces with per-peer buffering. The editor offers up to twelve tabs with a 128,000-character input limit per tab. A full encoded snapshot over 1 MiB cannot be synced. The editor warns at this limit. Download important documents before leaving. There is no guarantee of recovery after the last peer disconnects. A participant may retain anything shared. Typed code is plain text. The client offers a local file download and no execution path.
+
+Dice and coin outcomes come from the initiating browser's cryptographic random generator. Other peers animate the transmitted outcome and use the sender's room name. The history is local and temporary. A modified client can choose its own result. Use these games for recreation only.
+
+## Live policy and catalog
+
+The server validates session ownership, matching creator account, active Pro, current policy revision, capacity against occupied seats, and saved-room limits in a SQLite transaction. Access or password changes rotate the invitation. Existing members keep their connections. A saved timer of 1–4 hours counts from the edit. Permanent rooms expire with the entitlement.
+
+Migration 006 stores public site settings by revision and keeps discount codes separate. The manager can set five positive integer prices in toman and the toman/USD rate. A quote validates the requested plan and a case-insensitive code against its term and expiration. Discounts apply first, rounded to whole toman, then USD is rounded to cents. Coupon codes are reusable until removed or expired. Only authorized management responses include the code list. A Telegram draft can be edited, so the manager must verify the ID, code, payment and term before activation. A lifetime plan uses the end of year 9999 UTC. A manager can revoke it.

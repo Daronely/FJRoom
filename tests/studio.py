@@ -9,6 +9,14 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required'])
     a=browser.new_page(locale='en-US',viewport={'width':1390,'height':840})
     b=browser.new_page(locale='fa-IR',is_mobile=True,has_touch=True,viewport={'width':375,'height':812})
+    # Inspect the actual Web Audio output path, in addition to the toggle label.
+    b.add_init_script("""{
+      const connect=AudioNode.prototype.connect;
+      AudioNode.prototype.connect=function(target,...rest){
+        if(this instanceof GainNode && target===this.context.destination) window.playbackLevel=this.gain;
+        return connect.call(this,target,...rest);
+      };
+    }""")
     errors=[]
     for p in (a,b):
         p.on('pageerror',lambda e:errors.append(str(e)[:120]))
@@ -40,6 +48,10 @@ with sync_playwright() as pw:
     expect(b.locator('#speaker')).to_be_visible()
     b.click('#speaker')
     expect(b.locator('#speaker')).to_have_attribute('aria-pressed','false')
+    b.wait_for_function("window.playbackLevel && Math.abs(playbackLevel.value-.15)<.003")
+    b.click('#speaker')
+    b.wait_for_function("Math.abs(playbackLevel.value-1)<.003")
+    print('Measured phone output gain at 15% and 100%')
     b.click('#notes')
     expect(b.locator('#editor')).to_have_value('const room = "Studio";')
     b.fill('#editor','const room = "Studio";\nconst users = ["Noor", "Leila"];')

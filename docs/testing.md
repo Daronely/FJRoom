@@ -64,7 +64,25 @@ For physical acceptance, use two devices with headphones on separate networks. S
 ## Version five checks
 
 - Run `php tests/usage.php` for local IPv4 and IPv6 allocation lookup, out-of-order usage reports, deduplication, aggregation and account deletion. Include `php tests/migration.php` and `php tests/rooms.php` in the same run.
-- Set `FJ_SHOTS` to a writable private directory. Run `python3 tests/appearance.py` against the local server. The suite uses a touch viewport, a generated warm photo, mock output devices and a simulated region response. It checks default English, a Persian suggestion, persistence, theme neutrality, unavailable output rollback, the system fallback and forced colors.
+- Set `FJ_SHOTS` to a writable private directory. Run `python3 tests/appearance.py` against the local server. The suite uses a touch viewport, a generated warm photo, a mobile playback switch and a simulated region response. It checks default English, a Persian suggestion, persistence, theme neutrality, two playback levels without a device picker and forced colors.
 - Repeat layouts and gestures in Chromium. Older Persian-first tests set the browser locale explicitly. The account and social suites require captured mail. Check that Free and Pro status are visible and usage increases after a real WebRTC exchange.
-- On iOS Safari and Android Chrome, check the speaker button with a wired or Bluetooth headset and while the microphone is active. Confirm the chosen device receives sound from an existing and a newly joined participant. Disconnect the headset, check fallback and recheck private replay. If only the system picker is available, verify the instructions match the device.
+- On iOS Safari and Android Chrome, check the quiet and full-volume settings with a wired or Bluetooth headset and while the microphone is active. Verify that the system route is respected. Compare existing and newly joined participants, disconnect the headset and recheck private replay.
 - Compare a bright photo, a dark photo and a detailed photo in both modes. Test keyboard focus, scrolling, reduced motion, and a platform without backdrop filtering. Confirm controls remain legible at 320 pixels wide.
+
+## Version six checks
+
+Use the disposable local server with captured mail and local manager described above. Set `FJ_SHOTS` to an existing private directory. Build the client before launching the checks.
+
+```sh
+npm ci
+npm run build
+php tests/rooms.php
+python3 tests/themes.py
+python3 tests/studio.py
+python3 tests/commerce.py
+```
+
+- The PHP checks include stale revisions, expired Pro, minimum occupied seats, invite replacement, term restrictions, expired codes and rounding.
+- Themes covers both languages across all four palettes in dark and light, including press states, controls, the creator card and lifetime pricing. Use layouts.py as well for the nine viewport checks.
+- Studio uses private guests in independent browser contexts. It exercises late joining, simultaneous delayed edits, a tab rename, exact downloaded bytes, speaker visibility, shared game outcomes, menu return and teardown. The local run also transfers a large Persian note.
+- Commerce requires the same private test environment variables as social.py. It changes a disposable catalog, creates and removes a discount, tests both order languages without sending anything, updates the creator, activates a lifetime account and edits an active room with a second participant. Test accounts and rates must stay isolated. Run this suite serially with other account tests.

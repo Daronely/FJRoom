@@ -2,6 +2,28 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 2026-12-14 · Phase 6 · Shared notes, games and live settings
+
+**During a call**
+
+- Added a side panel with collaborative notes, file tabs, renaming, line numbers, local download and keyboard shortcuts. Connected guests can edit together. The mobile layout places tools above the call. Returning to the menu preserves the ongoing call.
+- Bundled Yjs with its licenses for local, on-demand loading. Updates and late-join snapshots use the existing WebRTC channel. Buffered transfers are paced per peer. No code runs and no document is saved on the host.
+- Added a 3D die and coin flip, synchronized outcomes, a recent-results list, a closed-panel indicator and reduced-motion handling. Separated the game controls from the lobby’s random-name button.
+- Added live room edits for Pro hosts. Name, access, seats, timer, password and admission lock can change while the room is active. New passwords and visibility changes rotate the invite. The server protects occupied seats and checks owner, revision and entitlement.
+
+**Appearance and accounts**
+
+- Added a theme-aware waveform mark, refined light-mode pressed states and glass settings, and adjusted controls for small screens. Replaced the device picker with a phone-only quiet/full switch. The application controls playback level while the operating system controls routing.
+- Made the FJRoom ID easier to find and copy. Added a bilingual creator card with biography, selected work and links, based on [Daronely’s public profile](https://github.com/Daronely). Text and links are editable in the manager panel.
+- Added lifetime Pro, an editable catalog, a currency rate, plan-specific or general percentage codes, optional expiry and removal. Default prices in toman are 50,000, 130,000, 200,000, 350,000 and 1,200,000. English uses a default rate of 300,000 toman per dollar. The Telegram draft includes the term, final amount, ID and any applied code. Users send the draft and managers verify payment manually.
+- Added [migration 006](./migrations/006.sql), versioned static assets, the npm lockfile, an updated build, browser and PHP checks, screenshots, four readmes and a revised [engineering handoff](./prompt.md).
+
+**Checks and deployment**
+
+Local tests covered schema migration, room policy, accounts with captured mail, plan prices, coupon validity and expiry, two-language order drafts, live edits and a 320-pixel manager view. A test discount of 25% on three months gave 97,500 toman and $0.33. The local six-person call carried audio across all 30 directions. A simulated phone measured Web Audio gain at 15% and 100%. A 116,000-character Persian note transferred intact.
+
+Staged new assets and the additive migration before switching the HTTPS pilot. Verified backend files, the public entry points, catalog, bundle and styles against [the runtime commit](https://github.com/Daronely/FJRoom/commit/810695e). Live Chromium checks covered a two-party call with synthetic microphones, chat, local mic replay, gain rollback, push to talk, reconnect, simultaneous edits, late joining, downloads, dice, coin and teardown. Both languages passed across nine viewport sizes. Checked four palettes with both themes and languages. No real order was sent or subscription changed during testing.
+
 ## 2026-12-14 · Phase 5 · Adaptive glass
 
 **User experience**
@@ -66,4 +88,4 @@ The release was deployed to the existing HTTPS pilot. The published client and p
 
 ## Still open
 
-File sharing and screen sharing are future work. The pilot lacks a managed TURN service. Validate real phone audio routes, background behavior, NAT traversal and capacity before increasing room size.
+General file sharing, screen sharing, code execution and debugging are future work. The pilot lacks a managed TURN service. Validate real phone audio routes, background behavior, NAT traversal and capacity before increasing room size.
