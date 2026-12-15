@@ -1,7 +1,7 @@
-import { $, el, action, icon, notify } from './ui.js?v=6';
-import { t, locale } from './language.js?v=6';
-import * as audio from './audio.js?v=6';
-import { makeContext, capture } from './voice.js?v=6';
+import { $, el, action, icon, notify } from './ui.js?v=7';
+import { t, locale } from './language.js?v=7';
+import * as audio from './audio.js?v=7';
+import { makeContext, capture } from './voice.js?v=7';
 const panel = $('sound'),
   trigger = $('settings'),
   talk = $('talk');
@@ -379,7 +379,9 @@ function openSound() {
   );
   save.id = 'saveSound';
   footer.append(line, caption, save);
-  panel.replaceChildren(header, tabs, body, footer);
+  const scroll = el('div', undefined, 'sound-scroll');
+  scroll.append(tabs, body, footer);
+  panel.replaceChildren(header, scroll);
   enumerate();
   if (!reduced()) {
     animation = panel.animate(

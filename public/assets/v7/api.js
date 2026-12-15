@@ -1,4 +1,4 @@
-import { t, regionHint } from './language.js?v=6';
+import { t, regionHint } from './language.js?v=7';
 export const site = {};
 let csrf,
   downloaded = 0,

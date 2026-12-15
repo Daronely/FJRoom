@@ -1,7 +1,14 @@
 {
   "name": "fjroom-client",
   "private": true,
-  "scripts": { "build": "sh scripts/package-client.sh" },
-  "dependencies": { "yjs": "13.6.27" },
-  "devDependencies": { "esbuild": "0.25.12" }
+  "scripts": {
+    "build": "sh scripts/package-client.sh"
+  },
+  "dependencies": {
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
+    "yjs": "13.6.27"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
 }

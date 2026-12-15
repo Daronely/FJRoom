@@ -1,17 +1,17 @@
-import { about } from './store.js?v=6';
-import { setupOutput } from './output.js?v=6';
-import { setupSocial, options, drawOptions, visibility } from './social.js?v=6';
-import { setupVisuals } from './visuals.js?v=6';
+import { about } from './store.js?v=7';
+import { setupOutput } from './output.js?v=7';
+import { setupSocial, options, drawOptions, visibility } from './social.js?v=7';
+import { setupVisuals } from './visuals.js?v=7';
 let selected = null,
   reopen = '';
-import { t } from './language.js?v=6';
-import { $, el, health, action, modal, notify, icon } from './ui.js?v=6';
-import { bootstrap, post, describe } from './api.js?v=6';
-import { Room, savedRoom } from './room.js?v=6';
-import * as audio from './audio.js?v=6';
+import { t } from './language.js?v=7';
+import { $, el, health, action, modal, notify, icon } from './ui.js?v=7';
+import { bootstrap, post, describe } from './api.js?v=7';
+import { Room, savedRoom } from './room.js?v=7';
+import * as audio from './audio.js?v=7';
 
-import { setupSound, closeSound, renderTalk } from './sound.js?v=6';
-import { loadAccount, renderAccount } from './profile.js?v=6';
+import { setupSound, closeSound, renderTalk } from './sound.js?v=7';
+import { loadAccount, renderAccount } from './profile.js?v=7';
 let joining = false,
   protect = false,
   capacity = 2,
@@ -220,6 +220,13 @@ $('help').onclick = () =>
       t(
         '۵. برای صحبت با نگه‌داشتن کلید V، گزینهٔ «فشار بده و صحبت کن» را در تنظیمات فعال کن. هنگام تایپ این میان‌بر غیرفعال است.',
         '5. Turn on Push to talk in audio settings and hold V or the talk button. The shortcut is disabled while typing.',
+      ),
+    ),
+    el(
+      'p',
+      t(
+        '۶. در «کد مشترک» همه می‌توانند بنویسند. برای اجرای پایتون، ورودی‌ها را هر کدام در یک خط وارد کن و «اجرای پایتون» را بزن. فقط کدی را اجرا کن که بررسی کرده‌ای. ورودی و خروجی برای خودت می‌ماند. پیش از خروج فایل را دانلود کن.',
+        '6. Everyone can edit Shared code. Review the code before running it. Enter one line per input() and choose Run Python. Input and results stay on your device. Download your files before leaving.',
       ),
     ),
     action(t('حریم خصوصی', 'Privacy'), 'shield-check', privacy),

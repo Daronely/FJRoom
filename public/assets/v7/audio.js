@@ -1,7 +1,7 @@
-import { t } from './language.js?v=6';
-import { $, notify } from './ui.js?v=6';
+import { t } from './language.js?v=7';
+import { $, notify } from './ui.js?v=7';
 
-import { capture, makeContext } from './voice.js?v=6';
+import { capture, makeContext } from './voice.js?v=7';
 let testing = false;
 let pipeline,
   held = false;

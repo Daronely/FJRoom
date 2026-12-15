@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
-let config;
+let config,
+  sequence = 0;
 let csrf,
   page = 0,
   query = '',
@@ -68,8 +69,18 @@ function account(user) {
     select.add(new Option(n ? period(n) : 'لغو اشتراک', n));
   const save = node('button', 'اعمال');
   save.className = 'primary';
-  save.onclick = async () => {
-    const months = Number(select.value);
+  const lifetime = node('button', 'فعال‌سازی دائمی');
+  lifetime.className = 'soft lifetime';
+  lifetime.type = 'button';
+  const permanent = user.pro_until === 253402300799;
+  lifetime.disabled = permanent;
+  if (permanent) {
+    lifetime.textContent = 'دائمی فعال است';
+    select.replaceChildren(new Option('لغو اشتراک', '0'));
+    save.textContent = 'لغو';
+    save.className = 'soft danger revoke';
+  }
+  const apply = async (months) => {
     if (
       !confirm(
         [
@@ -83,24 +94,28 @@ function account(user) {
       )
     )
       return;
-    save.disabled = true;
+    save.disabled = lifetime.disabled = select.disabled = true;
     try {
       if (await call('plan', { months, tag: user.tag, previous: user.pro_until })) {
         await list();
-        error('تغییر ثبت شد.');
+        error(months === -1 ? 'اشتراک دائمی فعال شد.' : months === 0 ? 'اشتراک لغو شد.' : 'اشتراک ثبت شد.');
       }
     } catch (e) {
       error(e.message);
     } finally {
-      save.disabled = false;
+      save.disabled = select.disabled = false;
+      lifetime.disabled = permanent;
     }
   };
-  row.append(info, select, save);
+  save.onclick = () => apply(Number(select.value));
+  lifetime.onclick = () => apply(-1);
+  row.append(info, select, save, lifetime);
   return row;
 }
 async function list() {
+  const current = ++sequence;
   const data = await call('list', { query, page });
-  if (!data) return;
+  if (!data || sequence !== current) return;
   $('login').hidden = true;
   $('panel').hidden = $('exit').hidden = false;
   $('prev').disabled = !page;

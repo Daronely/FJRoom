@@ -1,5 +1,6 @@
-import { $, action, el, icon, notify } from './ui.js?v=6';
-import { t, locale } from './language.js?v=6';
+import { pythonPanel } from './python.js?v=7';
+import { $, action, el, icon, notify } from './ui.js?v=7';
+import { t, locale } from './language.js?v=7';
 
 const STEP = 8192,
   LIMIT = 128000,
@@ -125,7 +126,7 @@ export class Studio {
   }
   transmit(bytes, id) {
     if (bytes.length > 1024 * 1024) {
-      notify(t('یادداشت خیلی بزرگ است. فایل را دانلود کن.', 'Notes are too large to sync. Download a copy.'));
+      notify(t('حجم کد زیاد است. فایل را دانلود کن.', 'Code is too large to sync. Download a copy.'));
       return;
     }
     const token = crypto.randomUUID();
@@ -144,7 +145,7 @@ export class Studio {
   }
   async load() {
     if (!this.loading)
-      this.loading = import('./collab.min.js?v=6')
+      this.loading = import('./collab.min.js?v=7')
         .then((Y) => {
           if (this.room.done) return;
           this.Y = Y;
@@ -158,7 +159,7 @@ export class Studio {
         })
         .catch(() => {
           this.loading = null;
-          notify(t('بارگیری ویرایشگر ممکن نشد. دوباره امتحان کن.', 'Could not load notes. Please retry.'));
+          notify(t('بارگیری ویرایشگر ممکن نشد. دوباره امتحان کن.', 'Could not load code. Please retry.'));
         });
     await this.loading;
   }
@@ -216,6 +217,8 @@ export class Studio {
     this.show(this.view === which ? '' : which);
   }
   show(view) {
+    this.python?.dispose();
+    this.python = null;
     clearTimeout(this.rolling);
     this.rolling = null;
     this.view = view;
@@ -232,7 +235,7 @@ export class Studio {
     const head = el('header', undefined, 'studio-head');
     head.append(
       icon(view === 'notes' ? 'code' : 'die'),
-      el('h2', view === 'notes' ? t('یادداشت مشترک', 'Shared notes') : t('بازی‌های اتاق', 'Room games')),
+      el('h2', view === 'notes' ? t('کد مشترک', 'Shared code') : t('بازی‌های اتاق', 'Room games')),
       button('closeStudio', 'x', t('بستن', 'Close'), () => this.toggle('')),
     );
     this.panel.append(head);
@@ -252,7 +255,7 @@ export class Studio {
         return notify(t('حداکثر ۱۲ برگه', 'Up to 12 tabs'));
       const key = crypto.randomUUID();
       this.active = key;
-      this.files.set(key, 'note-' + (this.files.size + (this.files.has('main') ? 1 : 2)) + '.txt');
+      this.files.set(key, 'script' + (this.files.size + (this.files.has('main') ? 1 : 2)) + '.py');
       this.editor.focus();
     });
     const controls = el('div', undefined, 'note-actions');
@@ -289,8 +292,8 @@ export class Studio {
     area.autocomplete = 'off';
     area.maxLength = LIMIT;
     area.setAttribute('autocorrect', 'off');
-    area.placeholder = t('اینجا با هم بنویسید…', 'Write together here…');
-    area.setAttribute('aria-label', t('محتوای مشترک', 'Shared content'));
+    area.placeholder = t('# اینجا کد پایتون بنویسید…', '# Write Python together…');
+    area.setAttribute('aria-label', t('کد مشترک', 'Shared code'));
     area.onscroll = () => {
       this.gutter.scrollTop = area.scrollTop;
     };
@@ -316,9 +319,18 @@ export class Studio {
       this.numbers();
     };
     area.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const prev = area.value.slice(0, area.selectionStart).split('\n').pop();
+        const indent = prev.match(/^[ \t]*/)[0] + (prev.trimEnd().endsWith(':') ? '    ' : '');
+        if (indent && area.value.length + indent.length < LIMIT) {
+          e.preventDefault();
+          area.setRangeText('\n' + indent, area.selectionStart, area.selectionEnd, 'end');
+          area.oninput();
+        }
+      }
       if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey) {
         e.preventDefault();
-        area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
+        area.setRangeText('    ', area.selectionStart, area.selectionEnd, 'end');
         area.oninput();
       }
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
@@ -335,11 +347,12 @@ export class Studio {
       el('small', t('مشترک با اتاق · پیش از خروج دانلود کن', 'Shared with room · Download before leaving')),
       this.count,
     );
-    this.panel.append(this.tabs, controls, wrap, foot);
+    this.python = pythonPanel(area);
+    this.panel.append(this.tabs, controls, wrap, this.python.panel, foot);
     this.reflect();
   }
   name() {
-    return this.files.get(this.active) || 'notes.txt';
+    return this.files.get(this.active) || 'main.py';
   }
   text() {
     return this.doc.getText('file-' + this.active);
@@ -361,7 +374,8 @@ export class Studio {
         .sort(),
     ];
     if (!keys.includes(this.active)) this.active = 'main';
-    const list = keys.map((k) => [k, String(this.files.get(k) || 'notes.txt').slice(0, 48)]);
+    this.python.select(this.active);
+    const list = keys.map((k) => [k, String(this.files.get(k) || 'main.py').slice(0, 48)]);
     const version = this.active + JSON.stringify(list);
     if (this.tabs.dataset.version !== version) {
       this.tabs.dataset.version = version;
@@ -434,6 +448,7 @@ export class Studio {
     this.figure = this.mode === 'dice' ? cube() : coin();
     this.figure.setAttribute('aria-hidden', 'true');
     stage.append(this.figure);
+    this.shown = null;
     this.result = el('strong', undefined, 'game-result');
     this.result.setAttribute('role', 'status');
     const roll = action(
@@ -456,11 +471,16 @@ export class Studio {
     this.log();
   }
   log() {
-    this.past.replaceChildren(...this.history.slice(0, 5).map((item) => el('div', resultText(item))));
+    this.past.replaceChildren(
+      ...this.history
+        .filter((item) => item !== this.shown)
+        .slice(0, 1)
+        .map((item) => el('div', t('قبلی · ', 'Previous · ') + resultText(item))),
+    );
   }
   outcome(event, remote = false) {
     this.history.unshift(event);
-    this.history.length = Math.min(this.history.length, 12);
+    this.history.length = Math.min(this.history.length, 2);
     if (this.view === 'games') {
       if (remote && this.mode !== event.kind) {
         this.mode = event.kind;
@@ -485,18 +505,20 @@ export class Studio {
         ][event.n]
       : [180 * event.n, 0];
     const pose = (a, b, h = 0) => 'translateY(' + h + 'px) rotateX(' + a + 'deg) rotateY(' + b + 'deg)';
-    const end = pose(x, y);
+    const end = dice ? 'rotateX(-11deg) rotateY(-14deg) ' + pose(x, y) : pose(x, y);
     this.figure.style.transform = end;
     clearTimeout(this.rolling);
     this.rolling = null;
     const done = () => {
       this.rolling = null;
+      this.shown = event;
       this.result.textContent = resultText(event);
       this.log();
       if ($('roll')) $('roll').disabled = false;
     };
     if (!animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return done();
     this.result.textContent = '…';
+    this.past.replaceChildren();
     $('roll').disabled = true;
     this.figure.getAnimations().forEach((a) => a.cancel());
     this.figure.animate(

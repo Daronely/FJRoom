@@ -1,7 +1,7 @@
-import { $, el, icon, action, modal, notify } from './ui.js?v=6';
-import { post, describe, site } from './api.js?v=6';
-import { t, locale } from './language.js?v=6';
-import { getUser, isPro, edit } from './profile.js?v=6';
+import { $, el, icon, action, modal, notify } from './ui.js?v=7';
+import { post, describe, site } from './api.js?v=7';
+import { t, locale } from './language.js?v=7';
+import { getUser, isPro, edit } from './profile.js?v=7';
 
 export function identity(tag) {
   const box = action(

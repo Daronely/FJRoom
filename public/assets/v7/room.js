@@ -1,12 +1,12 @@
-import { Studio } from './studio.js?v=6';
-import { sample, saveUsage } from './usage.js?v=6';
-import { updatePeople } from './visuals.js?v=6';
-import { t, locale } from './language.js?v=6';
-import { Controls, digits } from './controls.js?v=6';
-import { $, el, icon, action, notify, modal, health } from './ui.js?v=6';
-import { post, describe } from './api.js?v=6';
-import * as audio from './audio.js?v=6';
-import { Peer } from './peer.js?v=6';
+import { Studio } from './studio.js?v=7';
+import { sample, saveUsage } from './usage.js?v=7';
+import { updatePeople } from './visuals.js?v=7';
+import { t, locale } from './language.js?v=7';
+import { Controls, digits } from './controls.js?v=7';
+import { $, el, icon, action, notify, modal, health } from './ui.js?v=7';
+import { post, describe } from './api.js?v=7';
+import * as audio from './audio.js?v=7';
+import { Peer } from './peer.js?v=7';
 
 const storageKey = 'fj-active';
 export function savedRoom() {

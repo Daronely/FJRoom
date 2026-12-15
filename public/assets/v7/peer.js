@@ -1,4 +1,4 @@
-import * as audio from './audio.js?v=6';
+import * as audio from './audio.js?v=7';
 
 // A single designated offerer keeps simultaneous joins and ICE restarts deterministic.
 export class Peer {

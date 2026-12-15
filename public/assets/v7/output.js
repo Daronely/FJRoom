@@ -1,6 +1,6 @@
-import { $, icon, notify } from './ui.js?v=6';
-import { t } from './language.js?v=6';
-import { phone, quietMode, setQuiet, unlock } from './audio.js?v=6';
+import { $, icon, notify } from './ui.js?v=7';
+import { t } from './language.js?v=7';
+import { phone, quietMode, setQuiet, unlock } from './audio.js?v=7';
 export function setupOutput() {
   const button = $('speaker');
   button.hidden = !phone;

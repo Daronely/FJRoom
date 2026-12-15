@@ -1,6 +1,6 @@
-import { post, sentBytes, receivedBytes } from './api.js?v=6';
-import { el, icon } from './ui.js?v=6';
-import { t, locale } from './language.js?v=6';
+import { post, sentBytes, receivedBytes } from './api.js?v=7';
+import { el, icon } from './ui.js?v=7';
+import { t, locale } from './language.js?v=7';
 
 // Resource Timing counts cached assets as zero. Add WebRTC transport bytes once per
 // connection, including its data channel. Never store addresses, URLs, SDP or audio.

@@ -1,0 +1,559 @@
+/* The edge belongs to a stationary shell. Only the contents pan. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+#modal.glass[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100svh - 30px);
+  max-height: min(92dvh, 100dvh - 20px);
+  padding: 0;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  --space: clamp(16px, 5vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 29px;
+}
+#modal.glass::before {
+  content: none;
+}
+#modal > .room-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 16px var(--space) 13px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(150deg, #ffffff10, transparent 72%);
+}
+#modalTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 4.9vw, 20px);
+}
+#modal #close {
+  flex-shrink: 0;
+}
+#modal #content {
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding: 18px var(--space) var(--space);
+  scroll-padding-block: 16px;
+}
+#modal #content :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+#modal #content :is(select, input.input, textarea) {
+  border-radius: 17px;
+  background: var(--bubble), var(--well);
+  box-shadow:
+    inset 0 1px 2px #00000014,
+    inset 0 -1px 1px #ffffff20;
+}
+#modal #content :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 1px;
+}
+#modal #content :is(.soft, .primary) {
+  min-height: 42px;
+}
+#modal #content .primary {
+  min-height: 48px;
+}
+#modal #content .delete-account {
+  min-height: 46px;
+}
+#modal .editor select {
+  cursor: pointer;
+}
+#sound .sound-scroll {
+  display: contents;
+}
+@media (max-height: 550px) {
+  #sound.glass {
+    display: flex;
+    overflow: hidden;
+    padding: 10px 14px;
+  }
+  #sound .sound-head {
+    flex: none;
+  }
+  #sound .sound-scroll {
+    display: block;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 2px 5px 8px;
+    margin-inline: -5px;
+  }
+  #sound .sound-body {
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+  #modal > .room-head {
+    padding-block: 8px;
+  }
+  #modal #content {
+    padding-block: 13px 17px;
+  }
+}
+#modal:has(.room-edit) {
+  width: min(460px, 100% - 24px);
+}
+.pro-badge {
+  color: var(--gold);
+  font: 800 11px Jakarta;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  direction: ltr;
+  background: var(--bubble), var(--soft);
+  padding: 5px 9px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.pro-badge svg,
+.live-caption svg {
+  width: 16px;
+  height: 16px;
+}
+#modal #content .room-edit {
+  gap: 16px 12px;
+}
+#modal #content .room-edit .editor {
+  font-weight: 600;
+}
+.live-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding-inline: 3px;
+}
+.live-caption svg {
+  color: var(--mint);
+}
+.live-choice {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+.live-choice > svg {
+  pointer-events: none;
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  color: var(--quiet);
+  transform: translateY(-50%);
+}
+#modal #content .live-choice select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 10px 12px;
+  padding-inline-end: 33px;
+  height: 48px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 18px;
+  background: var(--bubble), var(--soft);
+  box-shadow: var(--edge);
+  transition:
+    background-color 0.2s,
+    box-shadow 0.25s;
+}
+#modal #content .live-choice select:hover {
+  background-color: var(--hover);
+}
+#modal .room-edit input.input {
+  height: 49px;
+}
+#modal .room-edit .lock-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bubble), var(--soft);
+  font-size: 14px;
+}
+#modal #liveLock {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.live-track {
+  background: var(--well);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 4px #0001;
+  display: flex;
+  align-items: center;
+  width: 43px;
+  flex: none;
+  height: 26px;
+  padding: 3px;
+  border-radius: 16px;
+  transition: background-color 0.25s;
+}
+.live-track:before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0002;
+  transition: transform 0.36s var(--spring);
+}
+#liveLock:checked + .live-track {
+  background: var(--mint);
+}
+#liveLock:checked + .live-track:before {
+  transform: translateX(17px);
+  background: var(--plain);
+}
+[dir='rtl'] #liveLock:checked + .live-track:before {
+  transform: translateX(-17px);
+}
+#liveLock:focus-visible + .live-track {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+#modal #content .room-edit p {
+  line-height: 1.75;
+  font-size: 13px;
+  margin: 0;
+}
+@media (max-width: 450px) {
+  #modal #content .room-edit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #modalTitle {
+    gap: 6px;
+  }
+  .pro-badge {
+    padding: 4px 6px;
+  }
+}
+/* Compact recessed pips and soft highlights on a six-sided die. */
+.playground {
+  background: radial-gradient(ellipse at 50% 85%, #83d8d12c, transparent 51%), var(--bubble), var(--well);
+  min-height: 215px;
+  perspective: 720px;
+}
+.die {
+  width: 90px;
+  height: 90px;
+  direction: ltr;
+  transform: rotateX(-16deg) rotateY(-23deg);
+}
+.die .face {
+  padding: 17px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  border-radius: 9px;
+  background: linear-gradient(136deg, #ffffff 6%, #eaf8f6 50%, #c6e1e0);
+  border: 1px solid #ffffff8a;
+  box-shadow:
+    inset 2px 3px 3px #fffd,
+    inset -2px -3px 4px #41615b36;
+}
+.die :is(.f2, .f5) {
+  background: linear-gradient(138deg, #d5eeec, #93bbbd);
+}
+.die :is(.f3, .f4) {
+  background: linear-gradient(138deg, #fcffff, #c7e8e7);
+}
+.die .pip {
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 58% 85%, #2e4b52, #102328 65%);
+  box-shadow:
+    inset 1px 2px 3px #071516ac,
+    0 1px 1px #ffffffc9;
+}
+.die .f1 .pip {
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 58% 80%, #f06572, #c42045);
+  box-shadow:
+    inset 0 2px 3px #790e3066,
+    0 1px 2px #fff;
+}
+.die .f1 {
+  transform: translateZ(44px);
+}
+.die .f2 {
+  transform: rotateY(90deg) translateZ(44px);
+}
+.die .f3 {
+  transform: rotateX(90deg) translateZ(44px);
+}
+.die .f4 {
+  transform: rotateX(-90deg) translateZ(44px);
+}
+.die .f5 {
+  transform: rotateY(-90deg) translateZ(44px);
+}
+.die .f6 {
+  transform: rotateX(180deg) translateZ(44px);
+}
+.die .face {
+  transform-style: preserve-3d;
+}
+.die .face:before {
+  position: absolute;
+  content: '';
+  inset: 2px;
+  background: #bfd9db;
+  border-radius: 9px;
+  transform: translateZ(-4px);
+  box-shadow: 0 0 4px #cce4e4;
+  backface-visibility: hidden;
+}
+.die .f2 .pip,
+.die .f3 .pip,
+.die .f4 .pip {
+  width: 15px;
+  height: 15px;
+}
+#studio .past-results {
+  max-height: none;
+  overflow: visible;
+  text-align: center;
+}
+#studio .past-results div {
+  background: transparent;
+  padding: 0 6px;
+}
+#room .studio-tools button {
+  padding-inline: 8px;
+  gap: 7px;
+}
+@media (max-width: 369px) {
+  #room .studio-tools button {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (forced-colors: active) {
+  #liveLock:checked + .live-track {
+    background: Highlight;
+  }
+  .live-track:before {
+    background: ButtonText;
+  }
+  #modal.glass[open] {
+    border: 1px solid CanvasText;
+  }
+}
+.python,
+.py-bar,
+.py-options {
+  min-width: 0;
+}
+.python {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.py-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+.py-options {
+  display: contents;
+}
+.py-options button,
+.py-bar #runPython {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  min-height: 44px;
+  border-radius: 18px;
+  padding: 7px 16px;
+  font-weight: 650;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.py-options button {
+  list-style: none;
+  color: var(--ink);
+  background: var(--bubble), var(--soft);
+  border: 1px solid var(--line);
+  box-shadow: var(--edge);
+}
+
+.py-options button svg,
+.py-bar #runPython svg {
+  width: 18px;
+  height: 18px;
+}
+.py-options button[aria-expanded='true'] {
+  color: var(--mint);
+  background: var(--lens);
+}
+.py-options textarea {
+  grid-row: 2;
+  grid-column: 1/-1;
+  width: 100%;
+  color: var(--ink);
+  background: var(--well);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  resize: vertical;
+  padding: 10px 12px;
+  outline: none;
+  font-size: 16px;
+  min-height: 68px;
+}
+.py-options textarea:focus-visible {
+  border-color: var(--mint);
+}
+.py-options textarea::placeholder {
+  color: var(--quiet);
+  opacity: 0.77;
+  font-family: inherit;
+}
+.py-bar #runPython {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 133px;
+  box-shadow:
+    inset 0 1px 1px #fff6,
+    0 5px 11px #081a2317;
+}
+#runPython.running {
+  color: var(--negative);
+  background: var(--red);
+  border: 1px solid var(--line);
+}
+.py-hint {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.py-console {
+  border-radius: 17px;
+  background: var(--well);
+  box-shadow: inset 0 1px 3px #10151718;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.py-title {
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bubble);
+}
+.py-title span {
+  color: var(--mint);
+  font-size: 12px;
+}
+.py-title button {
+  margin-inline-start: auto;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: inherit;
+}
+.py-title svg {
+  width: 16px;
+}
+.py-console.failed :is(.py-title span, pre) {
+  color: var(--negative);
+}
+#pyOutput {
+  margin: 0;
+  max-height: clamp(105px, 23vh, 215px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 65px;
+  padding: 12px 14px;
+  font:
+    14px/1.7 ui-monospace,
+    Consolas,
+    monospace;
+  text-align: start;
+  user-select: text;
+}
+.code-area textarea {
+  tab-size: 4;
+}
+#studio:has(.py-console:not([hidden])) .code-area {
+  height: clamp(172px, 28dvh, 345px);
+}
+#studio .note-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 380px) {
+  .py-options button,
+  .py-bar #runPython {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .py-bar #runPython {
+    min-width: 120px;
+  }
+}
+
+#studio .note-foot small {
+  min-width: 0;
+}
+#studio .py-options textarea {
+  grid-column: 1/-1;
+}
+#studio .py-bar {
+  grid-template-rows: auto;
+}
+#studio .code-area pre,
+#studio #editor {
+  font-variant-ligatures: none;
+}
+#modal #content > .results:only-child {
+  min-height: 42px;
+}
+@media (max-width: 380px) {
+  #studio .note-foot {
+    gap: 6px;
+  }
+  #studio .note-foot small {
+    font-size: 11px;
+  }
+}

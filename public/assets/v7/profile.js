@@ -1,8 +1,8 @@
-import { identity } from './store.js?v=6';
-import { session, overview, saveUsage } from './usage.js?v=6';
-import { $, el, action, icon, modal, notify } from './ui.js?v=6';
-import { post, describe } from './api.js?v=6';
-import { t, locale } from './language.js?v=6';
+import { identity } from './store.js?v=7';
+import { session, overview, saveUsage } from './usage.js?v=7';
+import { $, el, action, icon, modal, notify } from './ui.js?v=7';
+import { post, describe } from './api.js?v=7';
+import { t, locale } from './language.js?v=7';
 
 let user,
   revision = 0,
@@ -381,5 +381,5 @@ export async function loadAccount() {
 }
 account.onclick = edit;
 window.addEventListener('focus', () => {
-  if (user && !$('modal').open && !$('home').hidden) loadAccount();
+  if (user && !$('modal').open) loadAccount();
 });

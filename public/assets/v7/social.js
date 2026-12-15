@@ -1,8 +1,8 @@
-import { plan, identity } from './store.js?v=6';
-import { $, el, icon, action, modal, notify } from './ui.js?v=6';
-import { post, describe } from './api.js?v=6';
-import { getUser, isPro, edit, picture } from './profile.js?v=6';
-import { t, locale } from './language.js?v=6';
+import { plan, identity } from './store.js?v=7';
+import { $, el, icon, action, modal, notify } from './ui.js?v=7';
+import { post, describe } from './api.js?v=7';
+import { getUser, isPro, edit, picture } from './profile.js?v=7';
+import { t, locale } from './language.js?v=7';
 
 export const options = { title: '', visibility: 'invite', hours: 4 };
 export const visibility = (key) =>

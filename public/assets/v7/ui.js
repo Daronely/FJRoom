@@ -1,10 +1,10 @@
-import { t } from './language.js?v=6';
+import { t } from './language.js?v=7';
 export const $ = (id) => document.getElementById(id);
 export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(svg.namespaceURI, 'use');
-  use.setAttribute('href', 'assets/v6/symbols.svg#' + name);
+  use.setAttribute('href', 'assets/v7/symbols.svg#' + name);
   svg.append(use);
   return svg;
 }
@@ -23,10 +23,12 @@ export function action(text, symbol, click, cls = 'soft') {
   return button;
 }
 export function modal(title, ...nodes) {
-  $('modal').scrollTop = 0;
+  $('content').scrollTop = 0;
   $('modalTitle').textContent = title;
   $('content').replaceChildren(...nodes);
   if (!$('modal').open) $('modal').showModal();
+  else if (!$('modal').contains(document.activeElement)) $('close').focus({ preventScroll: true });
+  $('content').scrollTop = 0;
 }
 $('close').onclick = () => $('modal').close();
 $('modal').onclick = (e) => {

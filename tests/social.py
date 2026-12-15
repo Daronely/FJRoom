@@ -20,7 +20,7 @@ def grant(manager,address):
     manager.click('#search button')
     expect(manager.locator('article')).to_have_count(1)
     manager.once('dialog',lambda d:d.accept())
-    manager.click('article button')
+    manager.click('article .primary')
     expect(manager.locator('article b')).to_contain_text('Pro')
     manager.click('#exit')
     expect(manager.locator('#auth')).to_be_visible()

@@ -84,21 +84,41 @@ with sync_playwright() as pw:
     with b.expect_download() as item:b.click('#downloadNote')
     d=item.value
     assert d.suggested_filename=='greeting.js' and Path(d.path()).read_text()==a.input_value('#editor')
+    # Running is an explicit local action. A peer receives only the source.
+    a.fill('#filename','sum.py')
+    a.press('#filename','Enter')
+    program='def squares(n):\n    return [i ** 2 for i in range(1, n + 1)]\n\nprint(squares(5))\n'
+    a.fill('#editor',program)
+    expect(b.locator('#editor')).to_have_value(program)
+    a.click('#runPython')
+    expect(a.locator('#pyOutput')).to_have_text('[1, 4, 9, 16, 25]')
+    expect(b.locator('.py-console')).to_be_hidden()
+    b.press('#editor','Control+Enter')
+    expect(b.locator('#pyOutput')).to_have_text('[1, 4, 9, 16, 25]')
     for p,name in [(a,'editor'),(b,'studio-phone')]:
         assert p.evaluate('document.body.scrollWidth<=innerWidth')
         p.screenshot(path=out/(name+'.png'),animations='disabled',full_page=True)
+    a.click('#showInput')
+    a.fill('#pyInput','سلام\n21')
+    a.fill('#editor','print(input(), int(input()) * 2)')
+    a.click('#runPython')
+    expect(a.locator('#pyOutput')).to_have_text('سلام 42')
+    expect(b.locator('#pyInput')).to_have_value('')
+    shared_text=a.input_value('#editor')
+    print("Local execution, private input, Persian output and explicit peer runs OK")
     a.click('#games');b.click('#games')
-    for kind in ['dice','coin']:
+    for i,kind in enumerate(['dice','coin','dice','coin']):
         a.click('#game-'+kind)
         a.click('#roll')
-        for p in (a,b):expect(p.locator('.past-results>div').first).to_contain_text('Noor')
-        if kind=='coin':
-            for p in (a,b):expect(p.locator('.past-results>div')).to_have_count(2)
-        for p in (a,b):expect(p.locator('#roll')).to_be_enabled()
+        for p in (a,b):
+            expect(p.locator('#roll')).to_be_enabled()
+            expect(p.locator('.game-result')).to_contain_text('Noor')
+            expect(p.locator('.past-results>div')).to_have_count(min(i,1))
         assert a.locator('.playground>div').get_attribute('style')==b.locator('.playground>div').get_attribute('style')
         a.screenshot(path=out/(kind+'.png'),animations='disabled')
     b.click('#roll')
-    expect(a.locator('.past-results>div').first).to_contain_text('لیلا')
+    expect(a.locator('.game-result')).to_contain_text('لیلا')
+    expect(a.locator('.past-results>div')).to_have_count(1)
     a.click('#notes')
     expect(a.locator('#editor')).to_have_value(shared_text)
     if url.startswith('http://127.0.0.1:'):

@@ -1,11 +1,11 @@
-import { scenePicker, initScene } from './scenery.js?v=6';
-import { identity } from './store.js?v=6';
-import { sample } from './usage.js?v=6';
-import { $, el, icon, action, modal, notify } from './ui.js?v=6';
-import { getUser, isPro, picture, edit } from './profile.js?v=6';
-import { post, describe } from './api.js?v=6';
-import { socialAction } from './social.js?v=6';
-import { t, locale } from './language.js?v=6';
+import { scenePicker, initScene } from './scenery.js?v=7';
+import { identity } from './store.js?v=7';
+import { sample } from './usage.js?v=7';
+import { $, el, icon, action, modal, notify } from './ui.js?v=7';
+import { getUser, isPro, picture, edit } from './profile.js?v=7';
+import { post, describe } from './api.js?v=7';
+import { socialAction } from './social.js?v=7';
+import { t, locale } from './language.js?v=7';
 
 function store(key, value) {
   try {

@@ -8,8 +8,8 @@
     <link rel="icon" href="../assets/crest.svg" />
     <link rel="stylesheet" href="../assets/style.css?v=4" />
     <link rel="stylesheet" href="../assets/glass.css?v=4" />
-    <link rel="stylesheet" href="panel.css?v=6" />
-    <script type="module" src="panel.js?v=6"></script>
+    <link rel="stylesheet" href="panel7.css?v=7.0" />
+    <script type="module" src="panel7.js?v=7.0"></script>
   </head>
   <body>
     <div class="ocean"></div>
@@ -37,9 +37,9 @@
         </form>
       </section>
       <section class="glass" id="panel" hidden>
-        <h1>مدیریت FJRoom</h1>
+        <h1>مدیریت FJRoom <small class="release" dir="ltr">v7</small></h1>
         <div id="sections">
-          <button class="soft" id="usersTab" aria-pressed="true">حساب‌ها</button>
+          <button class="soft" id="usersTab" aria-pressed="true">حساب‌ها و اشتراک</button>
           <button class="soft" id="proTab" aria-pressed="false">قیمت و تخفیف</button>
           <button class="soft" id="bioTab" aria-pressed="false">رزومه و لینک‌ها</button>
         </div>
@@ -115,6 +115,7 @@
               maxlength="254"
             /><button class="soft">جست‌وجو</button>
           </form>
+          <p class="helper">برای اشتراک بدون تاریخ پایان، «فعال‌سازی دائمی» را روی کارت حساب بزن.</p>
           <div id="results"></div>
           <div class="room-head">
             <button class="soft" id="prev">قبلی</button><span id="page"></span

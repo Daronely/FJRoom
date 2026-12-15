@@ -1,5 +1,5 @@
 const labels = {
-  یادداشت: 'Notes',
+  'کد مشترک': 'Shared code',
   بازی‌ها: 'Games',
   اتاق‌ها: 'Rooms',
   دوستان: 'Friends',

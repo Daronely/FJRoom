@@ -1,9 +1,9 @@
-import { $, action, el, modal, notify } from './ui.js?v=6';
-import { post, describe } from './api.js?v=6';
-import { t, locale } from './language.js?v=6';
-import { visibility } from './social.js?v=6';
-import { isPro } from './profile.js?v=6';
-import { plan } from './store.js?v=6';
+import { $, action, el, icon, modal, notify } from './ui.js?v=7';
+import { post, describe } from './api.js?v=7';
+import { t, locale } from './language.js?v=7';
+import { visibility } from './social.js?v=7';
+import { isPro } from './profile.js?v=7';
+import { plan } from './store.js?v=7';
 
 export function configure(controls) {
   if (!isPro()) return plan();
@@ -11,8 +11,21 @@ export function configure(controls) {
   const room = controls.room;
   const form = el('form', undefined, 'room-edit');
   const add = (label, field) => {
-    const row = el('label', label, 'editor');
-    row.append(field);
+    const row = el('label', undefined, 'editor');
+    const caption = el('span', label, 'live-caption');
+    const symbols = {
+      liveAccess: 'globe',
+      liveSeats: 'users-round',
+      liveTime: 'timer',
+      liveProtection: 'key-round',
+    };
+    caption.prepend(icon(symbols[field.id] || 'pencil'));
+    row.append(caption);
+    if (field.tagName === 'SELECT') {
+      const surface = el('span', undefined, 'live-choice');
+      surface.append(field, icon('chevron-down'));
+      row.append(surface);
+    } else row.append(field);
     form.append(row);
     return field;
   };
@@ -65,7 +78,7 @@ export function configure(controls) {
       'liveProtection',
       [
         ['keep', info.protected ? t('حفظ رمز', 'Keep password') : t('بدون رمز', 'No password')],
-        ['set', t('رمز جدید', 'Set new password')],
+        ['set', t('رمز جدید', 'New password')],
         ...(info.protected ? [['clear', t('حذف رمز', 'Remove password')]] : []),
       ],
       'keep',
@@ -88,7 +101,7 @@ export function configure(controls) {
   lock.checked = !!info.locked;
   lock.id = 'liveLock';
   const wrap = el('label', t('بستن ورود مهمان جدید', 'Lock new admissions'), 'lock-change');
-  wrap.prepend(lock);
+  wrap.prepend(lock, el('span', undefined, 'live-track'));
   const status = el(
     'p',
     t(
@@ -133,4 +146,7 @@ export function configure(controls) {
     }
   };
   modal(t('تنظیمات زندهٔ اتاق', 'Live room settings'), form);
+  const badge = el('b', 'PRO', 'pro-badge');
+  badge.prepend(icon('crown'));
+  $('modalTitle').append(badge);
 }
