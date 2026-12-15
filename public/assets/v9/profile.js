@@ -9,6 +9,15 @@ let user,
   lastFilled = '';
 const account = $('account'),
   personal = $('personal');
+// Keep a single account view. History must never widen or move the lobby.
+const recent = $('recentCalls');
+recent.onclick = () => {
+  if (!user) return;
+  modal(t('حساب و تماس‌ها', 'Account & calls'), personal);
+};
+$('modal').addEventListener('close', () => {
+  if (!$('modal').open && personal.parentNode !== $('profileShelf')) $('profileShelf').append(personal);
+});
 function field(id, label, type, value = '') {
   const wrap = el('label', label, 'editor'),
     input = el('input');
@@ -305,7 +314,10 @@ function setUser(value) {
 export function renderAccount() {
   document.dispatchEvent(new Event('profilechange'));
   personal.replaceChildren();
-  personal.hidden = !user;
+  recent.hidden = personal.hidden = !user;
+  recent.querySelector('span').textContent = t('اخیر', 'Recent');
+  recent.title = t('تماس‌های اخیر', 'Recent calls');
+  recent.setAttribute('aria-label', recent.title);
   $('sharedNotice').hidden = !user;
   $('sharedNotice').textContent = t(
     'نام و تصویرت برای اعضای تماس دیده می‌شود.',

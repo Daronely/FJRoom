@@ -49,7 +49,9 @@ with sync_playwright() as pw:
     expect(p.locator('#name')).to_have_value('Nova')
     p.reload()
     expect(p.locator('#name')).to_have_value('Nova')
+    p.click('#recentCalls')
     expect(p.locator('#personal canvas')).to_be_visible()
+    p.click('#close')
     assert p.locator('html').get_attribute('lang')=='en'
     assert p.evaluate("""async code=>{
       // Check the consumed code without loading another copy of the UI modules.
@@ -73,6 +75,32 @@ with sync_playwright() as pw:
     expect(p.locator('#create')).to_have_text('اتاق جدید')
     assert p.evaluate('document.body.scrollWidth<=innerWidth')
     if out:p.screenshot(path=str(Path(out)/'profile-mobile.png'),full_page=True)
+    p.evaluate("""()=>{
+      const list=document.querySelector('#personal ol');
+      for(let i=1;i<10;i++)list.append(list.firstElementChild.cloneNode(true));
+    }""")
+    for width,height,lang in [(320,640,'fa'),(320,640,'en'),(390,844,'fa'),(1280,800,'en')]:
+        p.set_viewport_size({'width':width,'height':height})
+        if p.locator('html').get_attribute('lang')!=lang:
+            p.click('#language')
+            p.evaluate("""()=>{
+              const list=document.querySelector('#personal ol');
+              while(list.children.length<10)list.append(list.firstElementChild.cloneNode(true));
+            }""")
+        assert p.evaluate("""()=>{
+         const r=document.querySelector('#lobby').getBoundingClientRect();
+         return Math.abs(r.x+r.width/2-innerWidth/2)<2 && document.documentElement.scrollWidth<=innerWidth &&
+           [...document.querySelectorAll('.launch button')].every(b=>b.scrollWidth<=b.clientWidth+1)
+        }""")
+        if out:p.screenshot(path=str(Path(out)/f'signed-{width}-{lang}.png'),full_page=True)
+        p.click('#recentCalls')
+        expect(p.locator('#personal li')).to_have_count(10)
+        if out:p.screenshot(path=str(Path(out)/f'recent-{width}-{lang}.png'))
+        p.locator('#personal li').last.scroll_into_view_if_needed()
+        expect(p.locator('#close')).to_be_in_viewport()
+        assert p.evaluate("document.querySelector('#content').scrollWidth<=document.querySelector('#content').clientWidth+1")
+        p.click('#close')
+    if p.locator('html').get_attribute('lang')!='fa':p.click('#language')
     p.click('#account')
     p.locator('#content .soft').filter(has_text='خروج').click()
     expect(p.locator('#personal')).to_be_hidden()
@@ -84,6 +112,7 @@ with sync_playwright() as pw:
     expect(q.locator('#start')).to_be_enabled()
     login(q)
     expect(q.locator('#personal li')).to_have_count(1)
+    q.click('#recentCalls')
     q.click('#personal .minor')
     q.click('.account-form button[type=submit]')
     expect(q.locator('#personal li')).to_have_count(0)

@@ -9,10 +9,10 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="apple-touch-icon" href="assets/v9/icon192.png">
   <link rel="icon" href="assets/crest.svg">
-  <link rel="modulepreload" href="assets/v9/start.min.js?v=9.0" fetchpriority="high">
+  <link rel="modulepreload" href="assets/v9/start91.min.js?v=9.1" fetchpriority="high">
   <link rel="stylesheet" href="assets/room91.min.css?v=9.1">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v9/start.min.js?v=9.0"></script>
+  <script type="module" src="assets/v9/start91.min.js?v=9.1"></script>
 </head>
 <body>
   <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
@@ -78,14 +78,15 @@
       <div class="launch">
         <button id="discover"><i data-i="globe"></i>اتاق‌ها</button>
         <button id="contacts"><i data-i="users-round"></i>دوستان</button>
+        <button id="recentCalls" hidden aria-haspopup="dialog"><i data-i="history"></i><span></span></button>
         <button id="theme"><i data-i="palette"></i>ظاهر</button>
         <button id="pro"><i data-i="crown"></i>Pro</button>
       </div>
       <small id="sharedNotice" hidden></small>
       <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
     </section>
-    <section id="personal" class="glass" hidden></section>
     </div>
+    <div id="profileShelf" hidden><section id="personal" hidden></section></div>
     <section class="glass" id="room" hidden aria-label="اتاق صوتی">
       <div class="room-head">
         <div class="room-title"><h1 dir="auto" id="roomName">اتاق صوتی</h1><p class="muted" id="status" role="status"></p></div>

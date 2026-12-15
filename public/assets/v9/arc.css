@@ -703,3 +703,39 @@ html[lang='en'] #roomName {
     animation: none;
   }
 }
+
+/* The history panel shares the dialog's single scrolling surface. */
+#lobby .launch:has(#recentCalls:not([hidden])) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#lobby .launch button {
+  min-width: 0;
+  padding-inline: 1px;
+}
+#content #personal {
+  width: 100%;
+  padding: 0;
+  display: block;
+  text-align: start;
+}
+#content #personal ol {
+  max-height: none;
+  overflow: visible;
+}
+#content #personal li {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+#content #personal .profile-head {
+  width: 100%;
+}
+#content #personal .profile-head strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  #lobby .launch button {
+    font-size: 11px;
+  }
+}
