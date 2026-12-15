@@ -198,7 +198,7 @@ with sync_playwright() as pw:
     print("Remote energy confirmed hold, release and the typing guard",flush=True)
     b.reload()
     live(b)
-    expect(b.locator("#messages")).not_to_contain_text(message)
+    expect(b.locator("#messages")).to_contain_text(message)
     deadline = monotonic() + 10
     while monotonic() < deadline:
         stats = audio_stats(b)

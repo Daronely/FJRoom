@@ -1,0 +1,15 @@
+{
+ "name":"FJRoom",
+ "short_name":"FJRoom",
+ "description":"Talk, sketch and code together",
+ "id":"/",
+ "start_url":"/",
+ "scope":"/",
+ "display":"standalone",
+ "background_color":"#121d26",
+ "theme_color":"#121d26",
+ "icons":[
+  {"src":"assets/v8/icon192.png","type":"image/png","sizes":"192x192"},
+  {"src":"assets/v8/icon512.png","type":"image/png","sizes":"512x512"}
+ ]
+}

@@ -5,6 +5,8 @@ return [
     // 'mail_from' => 'no-reply@example.com', // Defaults to the origin host.
     'database' => dirname(__DIR__) . '/var/rooms.sqlite',
     'ice' => [['urls' => 'stun:stun.l.google.com:19302']],
+    // Optional coturn REST credentials. Keep the shared secret in the private environment.
+    // 'turn' => ['urls'=>['turns:relay.example.com:443?transport=tcp'], 'secret'=>getenv('FJ_TURN_SECRET')],
     'room_seconds' => 14400,
     'lease_seconds' => 90,
 ];

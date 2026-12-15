@@ -60,7 +60,10 @@ final class Rooms
             $hash = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
         } else {
             $room = $listed!=='' ?
-                $this->db->run("SELECT * FROM rooms WHERE id=? AND visibility IN ('public','friends') AND expires>?",[$listed,time()])->fetch() :
+                $this->db->run("SELECT r.* FROM rooms r WHERE r.id=? AND r.expires>? AND
+                    (r.visibility IN ('public','friends') OR EXISTS(SELECT 1 FROM room_invites i JOIN members m ON m.id=i.host
+                    WHERE i.digest=r.invite_digest AND m.room_id=r.id AND m.owner=1 AND i.recipient=? AND i.until_at>?))",
+                    [$listed,time(),$user?:'',time()])->fetch() :
                 $this->db->run('SELECT * FROM rooms WHERE invite_digest=? AND expires>?',[$digest,time()])->fetch();
             if (!$room || ($room['password_hash'] && !password_verify($password,$room['password_hash']))) {
                 throw new Failure(403,'invite');
@@ -68,7 +71,7 @@ final class Rooms
             $digest=$room['invite_digest'];
         }
 
-        return $this->db->transaction(function () use ($digest,$invite,$create,$hash,$name,$key,$capacity,$input,$user,$hours,$title,$visibility,$saved) {
+        return $this->db->transaction(function () use ($digest,$invite,$create,$hash,$name,$key,$capacity,$input,$user,$hours,$title,$visibility,$saved,$listed) {
             $this->db->clean();
             $now = time();
             if ($create) {
@@ -85,7 +88,7 @@ final class Rooms
                     }
                     $this->db->run('DELETE FROM members WHERE room_id=?',[$id]);
                     $this->db->run('UPDATE rooms SET invite_digest=? WHERE id=?',[$digest,$id]);
-                    $this->db->run('UPDATE room_policy SET locked=0,revision=revision+1 WHERE room_id=?',[$id]);
+                    $this->db->run('UPDATE room_policy SET locked=0,deputy=?,revision=revision+1 WHERE room_id=?',['',$id]);
                 } else {
                     if (!$hours && $this->db->run('SELECT count(*) FROM rooms WHERE creator=? AND permanent=1 AND expires>?',[$user,$now])->fetchColumn()>=3) {
                         throw new Failure(409,'roomLimit');
@@ -106,6 +109,15 @@ final class Rooms
                     ((sender=? AND recipient=?) OR (recipient=? AND sender=?))',
                     [$user,$active['creator'],$user,$active['creator']])->fetchColumn())) throw new Failure(403,'friendsOnly');
                 $id = $active['id'];
+                if ($listed!=='' && $active['visibility']==='invite') {
+                    $valid=$this->db->run('SELECT i.host FROM room_invites i JOIN members m ON m.id=i.host
+                        WHERE i.recipient=? AND i.digest=? AND i.until_at>? AND m.owner=1 AND m.room_id=?
+                        AND EXISTS (SELECT 1 FROM friendships f WHERE f.accepted=1 AND
+                         ((f.sender=m.account AND f.recipient=i.recipient) OR (f.recipient=m.account AND f.sender=i.recipient)))',
+                        [$user?:'',$digest,$now,$id])->fetchColumn();
+                    if (!$valid) throw new Failure(403,'invite');
+                    $this->db->run('DELETE FROM room_invites WHERE host=? AND recipient=?',[$valid,$user]);
+                }
                 $expires = $active['expires'];
                 $banned = $this->db->run('SELECT 1 FROM removals WHERE room_id=? AND session_digest=?',[$id,$this->session]);
                 if ($banned->fetchColumn()) throw new Failure(403,'removed');
@@ -121,20 +133,21 @@ final class Rooms
                 }
                 if (count($members)>=$capacity) throw new Failure(409,'full');
             }
+            if ($create) $this->db->run('UPDATE rooms SET active_at=? WHERE id=?',[$now,$id]);
             $member = identifier();
-            $this->db->run('INSERT INTO members (id,room_id,session_digest,name,name_key,owner,lease,account) VALUES(?,?,?,?,?,?,?,?)',
-                [$member,$id,$this->session,$name,$key,(int)$create,$now+$this->config['lease_seconds'],$user?:null]);
-            return ['member'=>$member,'selfProfile'=>$this->profileKey($member),'epoch'=>1,'code'=>$invite,'owner'=>$create,'name'=>$name,'expires'=>$expires,'remaining'=>$expires-$now]+$this->policy($id);
+            $this->db->run('INSERT INTO members (id,room_id,session_digest,name,name_key,owner,lease,account,originator,client) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                [$member,$id,$this->session,$name,$key,(int)$create,$now+$this->config['lease_seconds'],$user?:null,(int)$create,($input['client']??0)===8?8:0]);
+            return ['lead'=>$create,'member'=>$member,'selfProfile'=>$this->profileKey($member),'epoch'=>1,'code'=>$invite,'owner'=>$create,'name'=>$name,'expires'=>$expires,'remaining'=>$expires-$now]+$this->policy($id);
         });
     }
 
     private function member(string $id, int $epoch): array
     {
         $now = time();
-        $me = $this->db->run('SELECT m.*,r.expires,r.invite_digest,r.permanent FROM members m JOIN rooms r ON r.id=m.room_id
+        $me = $this->db->run('SELECT m.*,r.expires,r.invite_digest,r.permanent,host.lease AS host_lease FROM members m JOIN rooms r ON r.id=m.room_id
           JOIN members host ON host.room_id=r.id AND host.owner=1
-          WHERE m.id=? AND m.session_digest=? AND m.lease>? AND host.lease>? AND r.expires>?',
-          [$id,$this->session,$now,$now,$now])->fetch();
+          WHERE m.id=? AND m.session_digest=? AND m.lease>? AND r.expires>?',
+          [$id,$this->session,$now,$now])->fetch();
         if (!$me) {
             $removed = $this->db->run('SELECT 1 FROM removals WHERE member_id=? AND session_digest=?',[$id,$this->session]);
             throw new Failure(410,$removed->fetchColumn() ? 'removed' : 'closed');
@@ -148,8 +161,21 @@ final class Rooms
         $id = field($input,'member',32);
         $epoch = $input['epoch'] ?? 0;
         if (!is_int($epoch) || $epoch<1) throw new Failure(422,'invalid');
+        if ($action==='report') {
+            $me=$this->member($id,$epoch);
+            if ($me['host_lease']<=time()) throw new Failure(410,'closed');
+            $target=$this->db->run('SELECT id,name,account,session_digest FROM members WHERE room_id=? AND id=? AND id!=? AND lease>?',
+                [$me['room_id'],field($input,'target',32),$id,time()])->fetch();
+            $reason=field($input,'reason',24);
+            if (!$target || !in_array($reason,['spam','abuse','other'],true)) throw new Failure(422,'invalid');
+            $this->db->limit('reports'.$this->session,10,3600);
+            $this->db->run('INSERT OR IGNORE INTO reports(reporter,subject,label,reason,created) VALUES(?,?,?,?,?)',
+                [hash('sha256',$this->session),$target['account'] ?: hash('sha256',$target['session_digest']),$target['name'],$reason,time()]);
+            return ['ok'=>true];
+        }
         if ($action==='person') {
             $me=$this->member($id,$epoch);
+            if ($me['host_lease']<=time()) throw new Failure(410,'closed');
             $profile=$this->db->run("SELECT a.tag,a.name,a.portrait,a.pro_until>? AS pro,
                 CASE WHEN a.pro_until>? THEN a.cover ELSE '' END AS cover
                 FROM members m JOIN accounts a ON a.id=m.account WHERE m.room_id=? AND m.id=? AND m.lease>?",
@@ -160,14 +186,30 @@ final class Rooms
             // Observe the roster and its pending signals in one SQLite read snapshot.
             $snapshot = $this->db->transaction(function () use ($id,$epoch) {
                 $me = $this->member($id,$epoch);
-                if ($me['lease']<=time()+$this->config['lease_seconds']-15) return null;
+                if ($me['host_lease']<=time() || $me['lease']<=time()+$this->config['lease_seconds']-24) return null;
                 return $this->snapshot($me);
             }, readOnly: true);
             if ($snapshot!==null) return $snapshot;
         }
         return $this->db->transaction(function () use ($action,$input,$id,$epoch) {
             $me = $this->member($id,$epoch);
+            if ($me['host_lease']<=time()) {
+                $this->db->recoverHosts();
+                $me=$this->member($id,$epoch);
+                if ($me['host_lease']<=time()) throw new Failure(410,'closed');
+            }
             if ($action==='leave') {
+                if ($me['owner']) {
+                    $room=$me['room_id'];
+                    $this->db->run('UPDATE rooms SET active_at=? WHERE id=?',[time(),$room]);
+                    $deputy=$this->policy($room)['deputy']??'';
+                    if (empty($input['endAll']) && $this->db->promote($room,$deputy)) {
+                        $this->db->run('DELETE FROM members WHERE id=?',[$id]);
+                        return ['left'=>true,'transferred'=>true];
+                    }
+                } else {
+                    $this->db->run("UPDATE room_policy SET deputy='',revision=revision+1 WHERE room_id=? AND deputy=?",[$me['room_id'],$id]);
+                }
                 if ($me['owner'] && $me['permanent']) $this->db->run('DELETE FROM members WHERE room_id=?',[$me['room_id']]);
                 elseif ($me['owner']) $this->db->run('DELETE FROM rooms WHERE id=?',[$me['room_id']]);
                 else $this->db->run('DELETE FROM members WHERE id=?',[$id]);
@@ -181,9 +223,10 @@ final class Rooms
             } elseif ($action==='sync') {
                 $this->deliver($me,$input);
             } else throw new Failure(422,'invalid');
-            if ($action==='resume' || $me['lease']<=time()+$this->config['lease_seconds']-15) {
+            if ($action==='resume' || $me['lease']<=time()+$this->config['lease_seconds']-24) {
                 $me['lease']=time()+$this->config['lease_seconds'];
                 $this->db->run('UPDATE members SET lease=? WHERE id=?',[$me['lease'],$id]);
+                if ($me['owner'] && $me['permanent']) $this->db->run('UPDATE rooms SET active_at=? WHERE id=?',[time(),$me['room_id']]);
                 if (random_int(0,7)===0) $this->db->clean();
             }
             return $this->snapshot($me);
@@ -199,18 +242,18 @@ final class Rooms
     private function snapshot(array $me): array
     {
         $now = time();
-        $peers = $this->db->run( "SELECT m.id,m.name,m.owner,m.epoch,a.version||'-'||(a.pro_until>?) AS profile
+        $peers = $this->db->run( "SELECT m.id,m.name,m.owner,m.epoch,m.originator AS lead,m.client,a.version||'-'||(a.pro_until>?) AS profile
              FROM members m LEFT JOIN accounts a ON a.id=m.account WHERE room_id=? AND m.id!=? AND lease>?",
             [$now,$me['room_id'],$me['id'],$now])->fetchAll();
         $signals = $this->db->run('SELECT seq,sender,payload FROM signals WHERE recipient=? AND expires>? AND payload IS NOT NULL ORDER BY seq LIMIT 32',
             [$me['id'],$now])->fetchAll();
-        return ['peers'=>$peers,'selfProfile'=>$me['account']?$this->profileKey($me['id']):null,'signals'=>$signals,'epoch'=>$me['epoch'],'ttl'=>min($me['lease'],$me['expires'])-$now,
+        return ['owner'=>(bool)$me['owner'],'lead'=>(bool)$me['originator'],'serverTime'=>$now,'peers'=>$peers,'selfProfile'=>$me['account']?$this->profileKey($me['id']):null,'signals'=>$signals,'epoch'=>$me['epoch'],'ttl'=>min($me['lease'],$me['expires'])-$now,
             'remaining'=>$me['expires']-$now,'inviteDigest'=>$me['owner'] ? $me['invite_digest'] : null]+$this->policy($me['room_id']);
     }
 
     private function policy(string $room): array
     {
-        $found = $this->db->run('SELECT p.capacity+p.extra AS capacity,p.locked,p.revision,r.title,r.visibility,r.permanent,r.password_hash IS NOT NULL AS protected
+        $found = $this->db->run('SELECT p.capacity+p.extra AS capacity,p.locked,p.revision,p.deputy,r.title,r.visibility,r.permanent,r.password_hash IS NOT NULL AS protected
             FROM room_policy p JOIN rooms r ON r.id=p.room_id WHERE room_id=?',[$room])->fetch();
         return $found ?: ['capacity'=>2,'locked'=>0,'revision'=>1];
     }
@@ -224,7 +267,16 @@ final class Rooms
         if (($data['revision']??0)!==$policy['revision']) throw new Failure(409,'changed');
         $locked = $policy['locked'];
         $reply = [];
-        if ($op==='configure') {
+        if ($op==='trust' || $op==='handoff') {
+            $target=field($data,'target',32,true);
+            if ($op==='handoff') {
+                if (!$this->db->promote($room,$target)) throw new Failure(409,'gone');
+                return ['owner'=>false]+$this->policy($room);
+            }
+            if ($target!=='' && !$this->db->run('SELECT 1 FROM members WHERE id=? AND room_id=? AND owner=0 AND client>=8 AND lease>?',
+                [$target,$room,time()])->fetchColumn()) throw new Failure(409,'gone');
+            $this->db->run('UPDATE room_policy SET deputy=? WHERE room_id=?',[$target,$room]);
+        } elseif ($op==='configure') {
             $now=time();
             $actor=$data['_account']??null;
             if (!$actor || $me['account']!==$actor) throw new Failure(403,'pro');
@@ -260,8 +312,8 @@ final class Rooms
             $reply['expires']=$expires;
             $reply['remaining']=$expires-$now;
             $locked=(int)$data['locked'];
-            $this->db->run('UPDATE rooms SET title=?,visibility=?,permanent=?,expires=? WHERE id=?',
-                [$title,$access,$permanent,$expires,$room]);
+            $this->db->run('UPDATE rooms SET title=?,visibility=?,permanent=?,expires=?,active_at=? WHERE id=?',
+                [$title,$access,$permanent,$expires,$now,$room]);
             $this->db->run('UPDATE room_policy SET capacity=?,extra=? WHERE room_id=?',[min(4,$cap),max(0,$cap-4),$room]);
         } elseif ($op==='rename') {
             $title=trim(field($data,'title',180));
@@ -275,6 +327,7 @@ final class Rooms
                 $guest = $this->db->run('SELECT session_digest FROM members WHERE room_id=? AND id=? AND owner=0 AND lease>?',
                     [$room,$id,time()])->fetchColumn();
                 if (!$guest) throw new Failure(409,'gone');
+                $this->db->run("UPDATE room_policy SET deputy='' WHERE room_id=? AND deputy=?",[$room,$id]);
                 $this->db->run('INSERT INTO removals VALUES(?,?,?)',[$room,$guest,$id]);
                 $this->db->run('DELETE FROM members WHERE id=? AND room_id=?',[$id,$room]);
             }
@@ -298,11 +351,11 @@ final class Rooms
         if (!is_array($out) || count($out)>16) throw new Failure(422,'invalid');
         if (!$out) return;
         $to = field($data,'to',32);
-        $target = $this->db->run('SELECT epoch,owner FROM members WHERE id=? AND room_id=? AND id!=? AND lease>?',
+        $target = $this->db->run('SELECT epoch,originator FROM members WHERE id=? AND room_id=? AND id!=? AND lease>?',
             [$to,$me['room_id'],$me['id'],time()])->fetch();
         if (!$target || $target['epoch']!==($data['toEpoch']??0)) throw new Failure(409,'stale');
-        // The host offers to guests. Between guests the lower hexadecimal member ID offers.
-        $offers = $me['owner'] || (!$target['owner'] && strcmp($me['id'],$to)<0);
+        // Keep SDP direction stable across a change of host.
+        $offers = $me['originator'] || (!$target['originator'] && strcmp($me['id'],$to)<0);
         foreach ($out as $s) {
             if (!is_array($s)) throw new Failure(422,'invalid');
             $clientId = field($s,'id',40);

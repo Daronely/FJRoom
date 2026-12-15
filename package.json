@@ -6,6 +6,8 @@
   },
   "dependencies": {
     "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
+    "fflate": "0.8.2",
+    "php-wasm": "0.2.0",
     "yjs": "13.6.27"
   },
   "devDependencies": {

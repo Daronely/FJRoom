@@ -33,6 +33,14 @@ final class Manager
             return ['ok'=>true];
         }
         if (in_array($action,['settings','update','discount','dropcode'],true)) return Site::manage($db,$action,$data);
+        if ($action==='reports') {
+            return ['reports'=>$db->run('SELECT r.id,r.label,a.tag,r.reason,r.created FROM reports r
+                LEFT JOIN accounts a ON r.subject=a.id WHERE r.created>? ORDER BY r.created DESC LIMIT 100',[time()-30*86400])->fetchAll()];
+        }
+        if ($action==='resolve') {
+            $db->run('DELETE FROM reports WHERE id=?',[(int)($data['id']??0)]);
+            return ['ok'=>true];
+        }
         if ($action==='list') {
             $q=strtolower(trim(field($data,'query',254,true)));
             $page=$data['page']??0;

@@ -9,6 +9,13 @@ final class Community
     {
         if ($op==='directory') return $this->directory($data);
         if (!$this->id) throw new Failure(401,'signedOut');
+        if ($op==='available') {
+            $this->db->run('INSERT INTO availability(account,until_at) VALUES(?,?)
+                ON CONFLICT(account) DO UPDATE SET until_at=excluded.until_at WHERE availability.until_at<?',
+                [$this->id,time()+95,time()+65]);
+            return ['invites'=>$this->inbox()];
+        }
+        if ($op==='inviteUser') return $this->invite($data);
         if ($op==='friends') return $this->contacts();
         if ($op==='friend') return $this->change($data);
         if ($op==='cover') {
@@ -26,6 +33,7 @@ final class Community
             return ['saved'=>true];
         }
         if ($op==='saved') {
+            $this->db->expireSaved();
             return ['rooms'=>$this->db->run('SELECT r.id,r.title,r.visibility,
                EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.owner=1 AND m.lease>?) AS active
                FROM rooms r WHERE creator=? AND permanent=1 AND expires>? ORDER BY created DESC',
@@ -62,13 +70,45 @@ final class Community
         return ['rooms'=>array_slice($rows,0,20),'more'=>count($rows)>20];
     }
 
+    private function invite(array $data): array
+    {
+        $host=field($data,'member',32);
+        $tag=field($data,'tag',12);
+        $now=time();
+        $insert=$this->db->run("INSERT INTO room_invites(host,recipient,digest,until_at)
+            SELECT m.id,a.id,r.invite_digest,? FROM members m JOIN rooms r ON r.id=m.room_id
+            JOIN room_policy p ON p.room_id=r.id
+            JOIN accounts a ON a.tag=? JOIN availability v ON v.account=a.id AND v.until_at>?
+            WHERE m.id=? AND m.epoch=? AND m.owner=1 AND m.account=? AND m.session_digest=?
+            AND m.lease>? AND r.expires>? AND p.locked=0 AND (r.visibility!='friends' OR r.creator=m.account)
+            AND EXISTS (SELECT 1 FROM friendships f WHERE f.accepted=1
+            AND ((f.sender=m.account AND f.recipient=a.id) OR (f.recipient=m.account AND f.sender=a.id)))
+            ON CONFLICT(host,recipient) DO UPDATE SET digest=excluded.digest,until_at=excluded.until_at",
+            [$now+300,$tag,$now,$host,$data['epoch']??0,$this->id,$data['_browser'],$now,$now]);
+        if (!$insert->rowCount()) throw new Failure(409,'gone');
+        return ['sent'=>true];
+    }
+
+    private function inbox(): array
+    {
+        $now=time();
+        return $this->db->run("SELECT m.name AS host,r.title,r.id,r.password_hash IS NOT NULL AS protected
+            FROM room_invites i JOIN members m ON m.id=i.host AND m.owner=1
+            JOIN rooms r ON r.id=m.room_id AND r.invite_digest=i.digest
+            JOIN room_policy p ON p.room_id=r.id
+            WHERE i.recipient=? AND i.until_at>? AND r.expires>? AND m.lease>? AND p.locked=0
+            AND EXISTS (SELECT 1 FROM friendships f WHERE f.accepted=1
+            AND ((f.sender=m.account AND f.recipient=i.recipient) OR (f.recipient=m.account AND f.sender=i.recipient)))
+            ORDER BY i.until_at DESC LIMIT 15",[$this->id,$now,$now,$now])->fetchAll();
+    }
+
     private function contacts(): array
     {
-        $rows=$this->db->run('SELECT a.name,a.tag,f.accepted,f.recipient=? AS incoming,a.pro_until>? AS pro
+        $rows=$this->db->run('SELECT a.name,a.tag,f.accepted, (f.accepted AND EXISTS(SELECT 1 FROM availability v WHERE v.account=a.id AND v.until_at>?)) AS online,f.recipient=? AS incoming,a.pro_until>? AS pro
             FROM friendships f JOIN accounts a ON a.id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END
             WHERE f.sender=? OR f.recipient=? ORDER BY f.accepted,f.rowid DESC',
-            [$this->id,time(),$this->id,$this->id,$this->id])->fetchAll();
-        return ['friends'=>$rows];
+            [time(),$this->id,time(),$this->id,$this->id,$this->id])->fetchAll();
+        return ['friends'=>$rows,'invites'=>$this->inbox()];
     }
 
     private function change(array $data): array

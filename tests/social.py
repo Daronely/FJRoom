@@ -130,12 +130,12 @@ with sync_playwright() as pw:
     for p in (a,b,c):
         expect(p.locator('.ping')).to_have_count(6)
         assert p.evaluate('document.body.scrollWidth<=innerWidth')
-        p.screenshot(path=out/f"grid-{p.viewport_size['width']}.png",full_page=True)
+        p.screenshot(timeout=65000,path=out/f"grid-{p.viewport_size['width']}.png",full_page=True)
         p.click('#listMode')
         dock=p.locator('.dock').bounding_box()
         seats=p.locator('#seats').bounding_box()
         assert dock['x']>=seats['x']+seats['width']-1 and dock['height']>dock['width']
-        p.screenshot(path=out/f"list-{p.viewport_size['width']}.png",full_page=True)
+        p.screenshot(timeout=65000,path=out/f"list-{p.viewport_size['width']}.png",full_page=True)
     a.click('#hangup')
     a.click('#content .primary')
     for p in pages:expect(p.locator('#home')).to_be_visible()

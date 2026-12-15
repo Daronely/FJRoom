@@ -32,7 +32,14 @@ function dispatch(string $root): array
         }
         $db = new Storage($cfg['database']);
         $db->limit('bootstrap'.$addr,120);
-        return ['csrf'=>hash_hmac('sha256','fjroom-v1',$token),'ice'=>$cfg['ice'],'persianRegion'=>persianRegion($addr),'site'=>Site::options($db)];
+        $ice=$cfg['ice'];
+        // Optional coturn REST configuration. Only temporary credentials reach browsers.
+        if (!empty($cfg['turn']['secret']) && !empty($cfg['turn']['urls'])) {
+            $username=(time()+21600).':'.bin2hex(random_bytes(8));
+            $ice[]=['urls'=>$cfg['turn']['urls'],'username'=>$username,
+                'credential'=>base64_encode(hash_hmac('sha1',$username,$cfg['turn']['secret'],true))];
+        }
+        return ['csrf'=>hash_hmac('sha256','fjroom-v1',$token),'ice'=>$ice,'persianRegion'=>persianRegion($addr),'site'=>Site::options($db)];
     }
     if ($method!=='POST' || !$valid || ($_SERVER['HTTP_ORIGIN']??'')!==$origin ||
         !matches(hash_hmac('sha256','fjroom-v1',$token),$_SERVER['HTTP_X_FJ_CSRF']??'')) {
@@ -56,9 +63,9 @@ function dispatch(string $root): array
     }
     if ($action==='moderate') $data['_account']=$account->current();
     if ($action==='manager') return Manager::handle($db,$data,(bool)$local,$addr);
-    if (in_array($action,['friends','friend','directory','cover','saved','forget'],true)) {
+    if (in_array($action,['available','inviteUser','friends','friend','directory','cover','saved','forget'],true)) {
         $db->limit('social'.$session,60);
-        if ($action==='friend') $db->limit('requests'.$session,20);
+        if ($action==='friend'||$action==='inviteUser') $db->limit('requests'.$session,20);
         $data['_browser']=$session;
         return (new Community($db,$account->current()))->handle($action,$data);
     }

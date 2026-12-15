@@ -6,11 +6,13 @@
   <meta name="theme-color" content="#070e20">
   <meta name="referrer" content="no-referrer">
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="assets/v8/icon192.png">
   <link rel="icon" href="assets/crest.svg">
-  <link rel="modulepreload" href="assets/v7/start.min.js?v=7.0" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room7.min.css?v=7.0">
+  <link rel="modulepreload" href="assets/v8/start.min.js?v=8.0" fetchpriority="high">
+  <link rel="stylesheet" href="assets/room8.min.css?v=8.0">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v7/start.min.js?v=7.0"></script>
+  <script type="module" src="assets/v8/start.min.js?v=8.0"></script>
 </head>
 <body>
   <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
@@ -33,7 +35,7 @@
         <div class="ball"><div class="bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
       </div>
       <h1 id="title">دور هم، با یک لینک</h1>
-      <p class="tagline">گفت‌وگوی صوتی، بدون نیاز به ثبت‌نام</p>
+      <p class="tagline">گفت‌وگو، طراحی و کدنویسی با هم</p>
       <div id="pausedCall" hidden>
         <p id="callSummary"></p>
         <button class="primary" id="backToCall"><i data-i="headphones"></i>بازگشت به تماس</button>
@@ -100,8 +102,9 @@
         <span title="زمان باقی‌مانده"><i data-i="timer"></i><span id="remaining"></span></span>
       </div>
       <div class="studio-tools">
-        <button id="notes" class="soft" aria-expanded="false"><i data-i="code"></i><span>کد مشترک</span></button>
-        <button id="games" class="soft" aria-expanded="false"><i data-i="die"></i><span>بازی‌ها</span></button>
+        <button id="filesTool" class="soft" aria-expanded="false"><i data-i="paperclip"></i><span>فایل</span></button>
+        <button id="screenTool" class="soft" aria-expanded="false"><i data-i="screen"></i><span>صفحه</span></button>
+        <button id="moreTools" class="soft" aria-expanded="false"><i data-i="layout-grid"></i><span>بیشتر</span></button>
       </div>
       <div class="viewrow">
         <span id="roomKind"></span>

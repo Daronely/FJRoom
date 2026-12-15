@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     if p.locator('html').get_attribute('lang')!='en':p.click('#language')
     p.fill('#name','Rana')
     p.click('#start')
-    p.click('#notes')
+    p.click('#moreTools');p.click('#notes')
     expect(p.locator('#filename')).to_have_value('main.py')
     def run(code,expected):
         p.fill('#editor',code)

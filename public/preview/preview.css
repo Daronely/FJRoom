@@ -1,0 +1,29 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #111920;
+  color: #dbebf4;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  font:
+    14px/1.6 system-ui,
+    sans-serif;
+}
+header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 20px;
+}
+strong {
+  color: #acf4e1;
+}
+iframe {
+  background: white;
+  width: 100%;
+  flex: 1;
+  border: 0;
+}

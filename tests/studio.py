@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     a.click('#invite')
     invite=a.locator('#content code').inner_text().replace('-','')
     a.click('#close')
-    a.click('#notes')
+    a.click('#moreTools');a.click('#notes')
     expect(a.locator('#editor')).to_be_visible()
     a.fill('#editor','const room = "Studio";')
     b.click('#theme')
@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     b.click('#speaker')
     expect_gain(1)
     print('Measured phone output gain at 15% and 100%')
-    b.click('#notes')
+    b.click('#moreTools');b.click('#notes')
     expect(b.locator('#editor')).to_have_value('const room = "Studio";')
     b.fill('#editor','const room = "Studio";\nconst users = ["Noor", "Leila"];')
     expect(a.locator('#editor')).to_have_value(b.input_value('#editor'))
@@ -117,7 +117,7 @@ with sync_playwright() as pw:
     expect(b.locator('#pyInput')).to_have_value('')
     shared_text=a.input_value('#editor')
     print("Local execution, private input, Persian output and explicit peer runs OK")
-    a.click('#games');b.click('#games')
+    a.click('#moreTools');a.click('#games');b.click('#moreTools');b.click('#games')
     for i,kind in enumerate(['dice','coin','dice','coin']):
         a.click('#game-'+kind)
         a.click('#roll')
@@ -130,12 +130,12 @@ with sync_playwright() as pw:
     b.click('#roll')
     expect(a.locator('.game-result')).to_contain_text('لیلا')
     expect(a.locator('.past-results>div')).to_have_count(1)
-    a.click('#notes')
+    a.click('#moreTools');a.click('#notes')
     expect(a.locator('#editor')).to_have_value(shared_text)
     if url.startswith('http://127.0.0.1:'):
         bulk='یادداشت ' * 14500
         a.fill('#editor',bulk)
-        b.click('#notes')
+        b.click('#moreTools');b.click('#notes')
         b.wait_for_function('n=>editor.value.length===n',arg=len(bulk))
         assert b.input_value('#editor')==bulk
         print('Large multi-chunk Farsi note OK')

@@ -22,7 +22,7 @@ try {
     $old->prepare("INSERT INTO signals VALUES (1,'a','b','msg','{}',?)")->execute([time()+45]);
     unset($old);
     $db = new Storage($file);
-    check((int)$db->run('PRAGMA user_version')->fetchColumn() === 6);
+    check((int)$db->run('PRAGMA user_version')->fetchColumn() === 8);
     $rooms = new Rooms($db,['lease_seconds'=>90],'s2');
     $guest = ['member'=>'b','epoch'=>1];
     $state = $rooms->handle('sync',$guest);
