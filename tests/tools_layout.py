@@ -25,12 +25,12 @@ with sync_playwright() as pw:
           }return issues;
         }""")
         if bad:errors.append((width,lang,view,bad))
-    for lang,width,height in [('en',320,600),('fa',360,720),('en',768,1024),('fa',1024,730),('en',1440,900)]:
+    for lang,width,height in [('en',320,600),('fa',360,720),('en',390,844),('en',768,1024),('en',1024,720),('fa',1024,730),('en',1440,900)]:
         p.set_viewport_size({'width':width,'height':height})
         if p.locator('html').get_attribute('lang')!=lang:p.click('#language')
         p.click('#moreTools')
         check('more')
-        for view in ['board','notes','games','focus','party','poll','diagnostics']:
+        for view in ['board','notes','games','focus','party','poll','diagnostics','journal','effects','watch','captions','sessionZip']:
             p.click('#'+view)
             if view=='board':
                 expect(p.locator('#paper')).to_be_visible()
@@ -40,6 +40,7 @@ with sync_playwright() as pw:
                     p.click('#expandBoard')
                     p.set_viewport_size({'width':width,'height':height})
             if view=='notes':expect(p.locator('#editor')).to_be_visible()
+            if view=='journal':expect(p.locator('#journalText')).to_be_visible()
             check(view)
             p.click('#backTools')
         for view in ['filesTool','screenTool']:

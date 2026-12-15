@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     p.goto(os.environ.get('FJ_TEST_URL','http://127.0.0.1:3012/'))
     expect(p.locator('#start')).to_be_enabled(timeout=25000)
     stats=p.evaluate("""async()=>{
-        const {makeContext,capture}=await import('./assets/v8/voice.js?v=8');
+        const {makeContext,capture}=await import('./assets/v9/voice.js?v=9');
         const ctx=makeContext();
         await ctx.resume();
         const results=[];

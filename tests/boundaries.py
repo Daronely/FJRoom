@@ -11,8 +11,8 @@ with sync_playwright() as pw:
     p.goto(url)
     expect(p.locator('#start')).to_be_enabled()
     results=p.evaluate("""async()=>{
-      const {Drop}=await import('/assets/v8/drop.js?v=8');
-      const {Peer}=await import('/assets/v8/peer.js?v=8');
+      const {Drop}=await import('/assets/v9/drop.js?v=9');
+      const {Peer}=await import('/assets/v9/peer.js?v=9');
       const room={info:{selfProfile:null},peers:new Map(),studio:{send(){},tools:{refreshParty(){}}}};
       const transfer=new Drop(room);
       const mb=1024*1024;

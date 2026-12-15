@@ -7,12 +7,12 @@
   <meta name="referrer" content="no-referrer">
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
   <link rel="manifest" href="app.webmanifest">
-  <link rel="apple-touch-icon" href="assets/v8/icon192.png">
+  <link rel="apple-touch-icon" href="assets/v9/icon192.png">
   <link rel="icon" href="assets/crest.svg">
-  <link rel="modulepreload" href="assets/v8/start.min.js?v=8.1" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room8.min.css?v=8.1">
+  <link rel="modulepreload" href="assets/v9/start.min.js?v=9.0" fetchpriority="high">
+  <link rel="stylesheet" href="assets/room9.min.css?v=9.0">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v8/start.min.js?v=8.1"></script>
+  <script type="module" src="assets/v9/start.min.js?v=9.0"></script>
 </head>
 <body>
   <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
@@ -31,11 +31,16 @@
   <main>
     <div id="home">
     <section id="lobby" class="glass enter" aria-labelledby="title">
+      <div class="story">
       <div class="hero" aria-hidden="true">
+        <div class="orbit"><b></b><b></b></div><div class="orbit secondary"><b></b><b></b></div>
+        <div class="traces"><span><i data-i="music"></i></span><span><i data-i="code"></i></span><span><i data-i="board"></i></span></div>
         <div class="ball"><div class="bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
       </div>
       <h1 id="title">دور هم، با یک لینک</h1>
       <p class="tagline">گفت‌وگو، طراحی و کدنویسی با هم</p>
+      </div>
+      <div class="console">
       <div id="pausedCall" hidden>
         <p id="callSummary"></p>
         <button class="primary" id="backToCall"><i data-i="headphones"></i>بازگشت به تماس</button>
@@ -55,6 +60,7 @@
           <label for="name">نام نمایشی</label>
           <div class="input"><i data-i="user-round"></i><input id="name" dir="auto" autocomplete="nickname" maxlength="30" placeholder="دوستات چی صدات کنن؟" required><button type="button" id="dice" title="انتخاب نام تصادفی" class="icon" aria-label="انتخاب نام تصادفی"><i data-i="dices"></i></button></div>
         </div>
+        <button id="template" type="button"><i data-i="layers-2"></i>قالب اتاق<span>انتخاب قالب</span><i data-i="chevron-down"></i></button>
         <div id="capacity" role="group" aria-label="ظرفیت اتاق">
           <span><i data-i="users-round"></i>ظرفیت اتاق</span>
           <div class="choices">
@@ -77,14 +83,15 @@
         <p id="error" role="alert" hidden></p>
         <button class="primary" id="start" disabled><span>ساخت اتاق</span><i data-i="arrow-left"></i></button>
       </form>
+      <small id="sharedNotice" hidden></small>
+      <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
+      </div>
       <div class="launch">
         <button id="discover"><i data-i="globe"></i>اتاق‌ها</button>
         <button id="contacts"><i data-i="users-round"></i>دوستان</button>
         <button id="theme"><i data-i="palette"></i>ظاهر</button>
         <button id="pro"><i data-i="crown"></i>Pro</button>
       </div>
-      <small id="sharedNotice" hidden></small>
-      <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
     </section>
     <section id="personal" class="glass" hidden></section>
     </div>
@@ -108,6 +115,7 @@
       </div>
       <div class="viewrow">
         <span id="roomKind"></span>
+        <button id="react" class="soft icon" aria-label="واکنش" title="واکنش"><i data-i="heart"></i></button>
         <button id="speaker" class="soft icon" hidden><i data-i="volume-2"></i></button>
         <div class="segments" id="viewMode">
           <button id="gridMode" aria-pressed="true" aria-label="نمای کارتی"><i data-i="layout-grid"></i></button>

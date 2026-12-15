@@ -5,9 +5,13 @@
     "build": "sh scripts/package-client.sh"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
     "fflate": "0.8.2",
+    "markdown-it": "15.1.0",
     "php-wasm": "0.2.0",
+    "quickjs-emscripten-core": "0.32.0",
+    "temml": "0.14.1",
     "yjs": "13.6.27"
   },
   "devDependencies": {
