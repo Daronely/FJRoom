@@ -11,14 +11,14 @@ The current client combines voice, chat, a shared board, direct files, screen sh
 - Provision an approved TURN service with a relay budget, a private REST secret and short-lived credentials. Exercise UDP, TCP and TLS using a Wi-Fi device and a separate cellular device. Record the selected candidate type and anonymized outcomes.
 - Compare median and tail room join times, ICE recovery time, failed connections and signaling requests per minute on multiple networks. Test backgrounding, device sleep and switching between Wi-Fi and cellular.
 - Check French, Arabic and other non-Persian browser defaults against the explicit English and Persian settings. Test text expansion, screen reader focus and landscape drawing on real phones.
-- Add per-participant bitrate adaptation based on sustained loss and jitter. Keep voice usable during a screen share and a large transfer.
+- Validate per-participant screen bitrate adaptation under repeatable loss, jitter and bandwidth changes. Keep voice usable during a screen share and a large transfer.
 
 The release gate is a documented relay-only call, an interrupted call that recovers, and a cost estimate at the measured traffic level. The current pilot has no provisioned relay.
 
 ## Phase 10 · Durable projects and group safety
 
 - Add opt-in project snapshots with clear expiration, export and deletion. Design encryption and recovery before any board or code reaches persistent hosting. Keep local-only sessions available.
-- Extend the board with selection, movement, touch zoom, accessible object descriptions and a participant cursor. Add a host-controlled read-only mode.
+- Extend the board with selection, object movement, accessible descriptions and a participant cursor. Add a host-controlled read-only mode.
 - Extend local blocks with an account-level option, expiry and moderator review. Define retention and appeals before applying site-wide restrictions.
 - Evaluate an SFU on separate infrastructure against six-person mesh calls. Compare client CPU, upload, latency and recurring costs. Load test an isolated copy of the signaling API and collect SQLite lock timings before changing storage.
 

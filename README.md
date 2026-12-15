@@ -1,6 +1,6 @@
 <p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/crest.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><strong>A voice room with a shared workbench.</strong><br />Sketch an idea, share a screen and try the code together. Persian and English, on the web.</p>
+<p align="center"><strong>A voice room for working together.</strong><br />Sketch an idea, share a screen and try the code in one tab. Persian and English, on the web.</p>
 
 <p align="center">
   <a href="https://fj.jx3.ir/"><strong>Open FJRoom ↗</strong></a> &nbsp; · &nbsp;
@@ -37,9 +37,9 @@ FJRoom is for small groups who want to work on one problem while talking. Open a
 
 | Open | What you can do |
 |---|---|
-| **More → Shared board** | Draw with the pen, connect rectangles and ellipses with arrows, add labels and erase a shape. Undo your last drawing or export a PNG. |
+| **More → Shared board** | Draw with the pen, connect rectangles and ellipses with arrows, add labels and erase a shape. Pinch to zoom or use the + and − buttons, pan and tap the percentage to fit. Export the whole board as a PNG. |
 | **Files** | Drop a file, select one person or the room, and follow speed and progress. Recipients choose whether to accept. Either side can cancel. [View transfers](./docs/files.webp) |
-| **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. Share video only. The mic stays independent. Unsupported devices can watch. |
+| **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. The microphone stays independent. Screen bitrate adapts to each connection. Unsupported devices can watch. |
 | **More → Focus** | The host sets a goal and selects 15, 25, 45 or 60 minutes. The room shares a countdown and a five-minute break. Members can show their focus status. |
 | **More → Poll** | The host asks a question with two to four choices. Each member can change their vote. Votes are visible to room members. |
 | **More → Listen along** | Queue up to five audio files you can legally share. The host controls playback. Listeners accept each track and opt into playback. |
@@ -57,7 +57,7 @@ FJRoom is for small groups who want to work on one problem while talking. Open a
 
 Open **More → Shared code** during a call. Type alongside your guests, even in the same paragraph. Each person chooses which tab to view. Use **+** for another document, edit the filename and press **Ctrl/⌘ + S** to download the current tab. Deleting a shared tab removes it for the whole room.
 
-[![A two-person voice room beside a shared Python program and its output](./docs/editor.png)](./docs/editor.png)
+[![A two-person voice room beside a shared Python program and its output](./docs/editor.webp)](./docs/editor.webp)
 
 > Download anything you need before leaving. Shared files live in the connected browsers. Everyone in the room can read and edit them, including people who join later. Only run code you have reviewed.
 
@@ -68,7 +68,7 @@ Open **More → Shared code** during a call. Type alongside your guests, even in
 | `app.php` | Run PHP | Browser-side PHP 8.4 output and an HTML preview link |
 | Other extensions | Edit and download | Text only |
 
-Rename the tab to switch languages. Use the archive icon to export all tabs in one ZIP. PHP downloads about 3.7 MiB on first use, including its worker. The preview link contains the rendered markup in the URL fragment. Anyone with the link can read that snapshot. JavaScript, form submission and external resources are disabled. PHP runs a single file in an isolated browser worker. It has no connection to the host’s PHP process, database or filesystem.
+Rename the tab to switch languages. Use the archive icon to export all tabs in one ZIP. PHP downloads about 3.7 MiB on first use, including its worker. Choose **Copy preview link** to share a snapshot. Editing the file clears the old link from the panel. The rendered markup is contained in the URL fragment. Anyone with the link can read that snapshot. JavaScript, form submission and external resources are disabled. PHP runs a single file in an isolated browser worker. It has no connection to the host’s PHP process, database or filesystem.
 
 **Try Python.** Open the `main.py` tab, paste the following and select **Run Python** or press **Ctrl/⌘ + Enter**.
 
@@ -88,7 +88,7 @@ Under **More → Room games**, roll a die or flip a coin. Connected participants
 <details>
 <summary>See the dice panel during a call</summary>
 
-![Animated die at rest beside the call](./docs/dice.png)
+![Animated die at rest beside the call](./docs/dice.webp)
 
 </details>
 

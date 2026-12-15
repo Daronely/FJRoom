@@ -2,6 +2,13 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 2026-12-15 · Phase 8.1 · Touch and screen quality
+
+- Added local two-finger zoom, pan, reset and keyboard navigation on the board. Zoom never changes the shared coordinates or PNG bounds. Separated Persian participant names and file sizes in transfer rows.
+- Added a preview-link copy button and removed old links from the editor panel when the active source changes. Preview URLs already shared still refer to their own snapshots.
+- Added per-peer adaptation of screen bitrate using reported video loss and available outgoing capacity. Two bad samples reduce the target and three good samples permit gradual recovery. Browsers without usable samples keep native congestion control.
+- Added deterministic checks for file caps, one-hour expiry and bitrate changes. A simulated two-finger gesture left no extra shape. The install check verifies icon data, worker registration, offline recovery, cache contents and the admin badge.
+
 ## 2026-12-15 · Phase 8 · Workrooms
 
 - Reorganized the toolbar around Files, Screen and More. Added a bilingual shared SVG board with drawing previews, labels, shapes, arrows, local undo, erase, expansion and PNG export. Added a focus timer with a shared break, participant status, live votes, listening queue and call health. [Board](./docs/board.webp) · [Tools](./docs/tools.webp)

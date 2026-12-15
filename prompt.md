@@ -50,7 +50,7 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 ## Phase eight workrooms
 
-- Keep the call toolbar short. Files and Screen open directly. More opens the board, code, focus, poll, music, games and diagnostics. Test #studio at 320px in both directions and check expanded drawing in landscape. Use tests/tools_layout.py, work.py and webcode.py.
+- Keep the call toolbar short. Files and Screen open directly. More opens the board, code, focus, poll, music, games and diagnostics. Test #studio at 320px in both directions and check expanded drawing in landscape. Use tests/tools_layout.py, work.py, boundaries.py, install.py and webcode.py. Release 8.1 keeps assets under v8. Pan and zoom apply to the local SVG viewBox only. A change to shared code must invalidate any preview link in the panel.
 - board.js uses the existing Yjs document. Use vault.js for reload recovery. Never persist attachments, audio or capture streams there. Chat and block state live in chat.js. The official Drop clients bound size in both directions and clean up object URLs. Party uses the same transfer path.
 - Maintain the distinction between creator, live owner and original offerer. Schema 007 adds host succession, inactivity and reports. Schema 008 adds lobby availability and five-minute account-bound invitations. Run tests/workrooms.php and the local-only tests/invite.py after changes to this path.
 - Match file types on rename as well as tab changes. Run Python and PHP locally only after explicit input. Preview links contain their snapshot. Keep the restrictive worker policy in public/assets/v8/.htaccess and opaque sandbox in public/preview/. Keep admin files and the badge in sync. The offline worker caches only the fallback page.

@@ -16,7 +16,7 @@
 <summary>浅色与深色外观</summary>
 <img width="49%" src="./docs/lobby.png" alt="Graphite"/> <img width="49%" src="./docs/pearl.png" alt="Pearl"/>
 </details>
-<p align="center"><a href="./docs/editor.png"><img width="100%" src="./docs/editor.png" alt="FJRoom · 共享代码"/></a></p>
+<p align="center"><a href="./docs/editor.webp"><img width="100%" src="./docs/editor.webp" alt="FJRoom · 共享代码"/></a></p>
 
 ## 第一次通话
 
@@ -28,7 +28,7 @@
 </ol>
 
 <p>通过成员菜单可立即转交主持权，也可以指定在主持人退出或掉线时接任的成员。已保存房间的所有权仍属于创建者。连续 24 小时无人通话后，房间将被删除。</p>
-<p>在 More 中使用可导出 PNG 的共享白板、代码编辑器、投票、专注计时、同步音乐、游戏和通话诊断。点击 Screen 共享屏幕。通过 Files 直接发送文件，接收方需先确认。每个文件上限为 5 MiB，Pro 用户为 10 MiB。应用内文件一小时后失效，接收方可保留已下载的副本。</p>
+<p>在 More 中使用支持双指缩放和 PNG 导出的共享白板、代码编辑器、投票、专注计时、同步音乐、游戏和通话诊断。点击 Screen 共享屏幕。通过 Files 直接发送文件，接收方需先确认。每个文件上限为 5 MiB，Pro 用户为 10 MiB。应用内文件一小时后失效，接收方可保留已下载的副本。</p>
 <p>在通话期间刷新同一标签页可恢复最近 150 条消息、白板和代码。退出时清除本地记录。根据扩展名运行 Python、HTML 或 PHP。静态预览链接包含预览内容，任何收到链接的人都能读取。可将所有文件导出为 ZIP。支持私信、回复、表情、在线好友邀请、本地屏蔽和举报。</p>
 <h2>房间、外观和账户</h2>
 <ul>
