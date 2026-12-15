@@ -7,7 +7,7 @@
   <a href="./README.zh-CN.md" dir="ltr">简体中文</a>
 </p>
 
-<p align="center"><strong>یک لینک برای شروع گفت‌وگو</strong><br/>اتاق صوتی و چت در مرورگر، با رابط فارسی و انگلیسی. با میکروفون خاموش وارد می‌شوی و می‌توانی مهمان بمانی.</p>
+<p align="center"><strong>یک لینک برای شروع گفت‌وگو کافیست</strong><br/>اتاق صوتی و چت در مرورگر، با رابط فارسی و انگلیسی. با میکروفون خاموش وارد می‌شوی و می‌توانی مهمان بمانی.</p>
 <p align="center">۲ تا ۴ نفر رایگان · ۵ و ۶ نفر با Pro · جلسهٔ ۱ تا ۴ ساعته</p>
 <p align="center"><a href="https://fj.jx3.ir/"><b>ورود به FJRoom</b></a> · <a href="./history.md">تاریخچهٔ تغییرات</a></p>
 <p align="center" dir="rtl"><a href="./docs/deployment.md">استقرار</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">معماری و حریم خصوصی</a> &nbsp; · &nbsp; <a href="./docs/testing.md">آزمون‌ها</a></p>
