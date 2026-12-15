@@ -1,11 +1,11 @@
 <p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/crest.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><strong>Talk and write together in one browser tab.</strong><br />Voice, chat, shared notes and games for small groups. English and Persian.</p>
+<p align="center"><strong>Talk and write together in one browser tab.</strong><br />Voice, chat, shared code and games for small groups. English and Persian.</p>
 
 <p align="center">
   <a href="https://fj.jx3.ir/"><strong>Open FJRoom ↗</strong></a> &nbsp; · &nbsp;
   <a href="#your-first-call">First call</a> &nbsp; · &nbsp;
-  <a href="#shared-notes-and-games">Notes and games</a> &nbsp; · &nbsp;
+  <a href="#shared-code-and-games">Code and games</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
   <a href="./history.md">Release history</a>
 </p>
@@ -26,15 +26,28 @@
 
 > Rooms start as invite-only. To meet other people, opt into the public directory. Friends-only access requires a confirmed friendship with the host, even with an invitation.
 
-## Shared notes and games
+## Shared code and games
 
-Open **Notes** during a call. Type alongside your guests, even in the same paragraph. Each person chooses which tab to view. Use **+** for another document, edit the filename and press **Ctrl/⌘ + S** to download the current tab. Deleting a shared tab removes it for the whole room.
+Open **Shared code** during a call. Type alongside your guests, even in the same paragraph. Each person chooses which tab to view. Use **+** for another document, edit the filename and press **Ctrl/⌘ + S** to download the current tab. Deleting a shared tab removes it for the whole room.
 
-[![A two-person voice room beside a shared JavaScript note](./docs/editor.png)](./docs/editor.png)
+[![A two-person voice room beside a shared Python program and its output](./docs/editor.png)](./docs/editor.png)
 
-> Download anything you need before leaving. Notes live in the connected browsers. Everyone in the room can read and edit them, including people who join later. FJRoom never executes the text.
+> Download anything you need before leaving. Shared files live in the connected browsers. Everyone in the room can read and edit them, including people who join later. Only run code you have reviewed.
 
-Under **Games**, roll a die or flip a coin. Connected participants see the same result. The recent rolls are kept in the current call.
+**Try Python.** Open the `main.py` tab, paste the following and select **Run Python** or press **Ctrl/⌘ + Enter**.
+
+```python
+def squares(n):
+    return [i ** 2 for i in range(1, n + 1)]
+
+print(squares(5))
+```
+
+The output is `[1, 4, 9, 16, 25]`. Expand **Input** for programs that call `input()`. Put each answer on a separate line. Input and output stay on your device. Other people can edit the source and run their own copies.
+
+MicroPython downloads on the first run. Its standard library is smaller than desktop Python’s. There is no package installer. **Stop** ends a run immediately. The browser terminates a busy worker after five seconds and shows up to 24 KiB of output.
+
+Under **Games**, roll a die or flip a coin. Connected participants see the same result. The panel shows the current result and at most one previous result.
 
 <details>
 <summary>See the dice panel during a call</summary>
@@ -61,6 +74,8 @@ Open **Theme** to choose one of four palettes in either mode or use a photo from
   <img src="./docs/amber.png" width="28%" alt="Amber in dark mode on a phone" />
 </p>
 
+The [mobile profile](./docs/profile-scroll.png) keeps its title and close button in place while you scroll through the account actions.
+
 **Language.** Persian is suggested for a Persian primary browser language or an Iranian IP allocation. Other visits default to English. The language button overrides detection on this browser. The server uses an offline table.
 
 **Room controls.** Switch between cards and list view, view profiles, adjust a participant’s playback volume or send a friend request. Hosts can rename, lock, rotate invitations and remove a participant. Public results prioritize friends and preserve password checks.
@@ -86,7 +101,7 @@ Email sign-in uses a one-time code. The first successful verification creates an
 |---|:---:|:---:|:---:|
 | Seats when hosting | 2–4 | 2–4 | 2–6 |
 | Voice, text and private invitations | ✓ | ✓ | ✓ |
-| Shared notes, downloads and games | ✓ | ✓ | ✓ |
+| Shared code, downloads and games | ✓ | ✓ | ✓ |
 | Personal wallpaper and audio controls | ✓ | ✓ | ✓ |
 | Friends, profile photo and call history | — | ✓ | ✓ |
 | Edit room access, time, seats and password during a call | — | — | ✓ |
@@ -104,7 +119,7 @@ Choose a timed room of one to four hours. Reusable rooms keep their configuratio
 | Toman | 50,000 | 130,000 | 200,000 | 350,000 | 1,200,000 |
 | USD | $0.17 | $0.43 | $0.67 | $1.17 | $4.00 |
 
-The live catalog controls the final price. The default conversion uses 300,000 toman per dollar. The [manager panel](https://fj.jx3.ir/admin/) supports price changes, exchange rates, discount codes and creator links. Select **Daronely.Dev** in the footer to see the creator’s profile.
+The live catalog controls the final price. The default conversion uses 300,000 toman per dollar. For lifetime access, open **حساب‌ها و اشتراک** in the manager and select **فعال‌سازی دائمی** on the correct account. Confirm only after verifying payment. The [manager panel](https://fj.jx3.ir/admin/) supports price changes, exchange rates, discount codes and creator links. Select **Daronely.Dev** in the footer to see the creator’s profile.
 
 ## Run locally
 
@@ -134,7 +149,7 @@ flowchart LR
     S --- D[(Private SQLite)]
 ```
 
-Each pair of browsers maintains its own WebRTC link. A six-person room requires five outgoing streams per participant. The PHP service handles accounts, invitations, presence and signaling. It receives aggregate data estimates for signed-in accounts. Audio, chat, note updates and game results travel between peers.
+Each pair of browsers maintains its own WebRTC link. A six-person room requires five outgoing streams per participant. The PHP service handles accounts, invitations, presence and signaling. It receives aggregate data estimates for signed-in accounts. Audio, chat, code updates and game results travel between peers.
 
 The pilot uses STUN. Networks that block direct connections may need a TURN relay. Peers and STUN providers may see IP addresses. Participants can record what they hear. Keep invitations private. Physical phone routing, cross-network reliability and hosting capacity need device testing. General file transfers are pending.
 
@@ -152,5 +167,6 @@ Built by [Daronely.Dev](https://github.com/Daronely). The client draws the backg
 
 - [Vazirmatn](./public/assets/fonts/vazirmatn-LICENSE.txt), [Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt), [Manrope](./public/assets/fonts/manrope-LICENSE.txt) and [Lucide](./public/assets/lucide-LICENSE.txt)
 - [QR Code Generator](./public/assets/qr-LICENSE.txt), [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt), [Shiguredo](./public/assets/voice/shiguredo-LICENSE.txt) and the adapted [Sapphi-red worklet](./public/assets/voice/suppressor-LICENSE.txt)
-- Collaborative editing uses [Yjs](./public/assets/v6/yjs-LICENSE.txt), [lib0](./public/assets/v6/lib0-LICENSE.txt) and [isomorphic.js](./public/assets/v6/isomorphic.js-LICENSE.txt).
+- Collaborative editing uses [Yjs](./public/assets/v7/yjs-LICENSE.txt), [lib0](./public/assets/v7/lib0-LICENSE.txt) and [isomorphic.js](./public/assets/v7/isomorphic.js-LICENSE.txt).
+- Local Python runs use [MicroPython WebAssembly](./public/assets/v7/micropython-LICENSE.txt).
 - Regional language hint derived from [RIPE NCC delegated resource statistics](https://ftp.ripe.net/pub/stats/ripencc/)

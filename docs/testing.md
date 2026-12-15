@@ -86,3 +86,17 @@ python3 tests/commerce.py
 - Themes covers both languages across all four palettes in dark and light, including press states, controls, the creator card and lifetime pricing. Use layouts.py as well for the nine viewport checks.
 - Studio uses private guests in independent browser contexts. It exercises late joining, simultaneous delayed edits, a tab rename, exact downloaded bytes, speaker visibility, shared game outcomes, menu return and teardown. The local run also transfers a large Persian note.
 - Commerce requires the same private test environment variables as social.py. It changes a disposable catalog, creates and removes a discount, tests both order languages without sending anything, updates the creator, activates a lifetime account and edits an active room with a second participant. Test accounts and rates must stay isolated. Run this suite serially with other account tests.
+
+## Version seven checks
+
+```sh
+python3 tests/scroll.py
+python3 tests/python.py
+python3 tests/studio.py
+python3 tests/commerce.py
+```
+
+- Run scroll and commerce locally with captured mail and disposable accounts. The first checks the bounds of the dialog and close button, reachability of account deletion, desktop wheel scrolling, mobile sizing, short audio settings and both light and dark modes. It waits for friends to load before measuring. The second checks the direct lifetime button, the resulting account state, price and profile changes and live settings during a call.
+- Python covers arithmetic, math, multiple input lines, Persian text, missing input, runtime and syntax errors, output truncation and recovery. Stop and timeout tests run only on loopback. Verify that a downloaded file contains the exact text of its tab.
+- The updated studio test verifies that one participant can run Python while the other only receives source edits. The second browser runs separately with Ctrl + Enter. Several alternating rolls and flips must leave only one earlier result on each screen. Run against a local server first. Keep the production CSP active when checking a permitted public pilot. The live audio probe reads gain directly because page-side expression evaluation may be blocked.
+- Inspect the response policy on the worker itself. Check that profile actions keep a single stationary border at the bottom of the scroll area. Real-device Safari, Android and cross-network WebRTC checks remain separate from Chromium emulation.

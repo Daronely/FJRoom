@@ -65,14 +65,26 @@ Phone playback scales the individual volume of current and new peers to 15% or 1
 
 ## In-call collaboration
 
-The ordered WebRTC data channel carries chat, microphone state and studio messages. Each browser with notes has a temporary Yjs document. A shared map holds filenames and each tab has an independent text object. Yjs merges concurrent edits and deduplicates snapshots from multiple peers. That adds a 77 KiB bundle, loaded from the same origin only when the tab needs notes. A sync handshake exchanges state on connection and first load. There is no separate collaboration service or server-side document history.
+The ordered WebRTC data channel carries chat, microphone state and studio messages. Each connected editor has a temporary Yjs document. A shared map holds filenames and each tab has an independent text object. Yjs merges concurrent edits and deduplicates snapshots from multiple peers. That adds a 77 KiB bundle, loaded from the same origin only when the tab needs the document. A sync handshake exchanges state on connection and first load. There is no separate collaboration service or server-side document history.
 
-Each update travels in 8 KiB pieces with per-peer buffering. The editor offers up to twelve tabs with a 128,000-character input limit per tab. A full encoded snapshot over 1 MiB cannot be synced. The editor warns at this limit. Download important documents before leaving. There is no guarantee of recovery after the last peer disconnects. A participant may retain anything shared. Typed code is plain text. The client offers a local file download and no execution path.
+Each update travels in 8 KiB pieces with per-peer buffering. The editor offers up to twelve tabs with a 128,000-character input limit per tab. A full encoded snapshot over 1 MiB cannot be synced. The editor warns at this limit. Download important documents before leaving. There is no guarantee of recovery after the last peer disconnects. A participant may retain anything shared. Shared code arrives as plain text. Each participant chooses when to download a file or run the current tab.
 
-Dice and coin outcomes come from the initiating browser's cryptographic random generator. Other peers animate the transmitted outcome and use the sender's room name. The history is local and temporary. A modified client can choose its own result. Use these games for recreation only.
+Dice and coin outcomes come from the initiating browser's cryptographic random generator. Other peers animate the transmitted outcome and use the sender's room name. The current result and at most one earlier result are kept locally during the call. A modified client can choose its own result. Use these games for recreation only.
 
 ## Live policy and catalog
 
 The server validates session ownership, matching creator account, active Pro, current policy revision, capacity against occupied seats, and saved-room limits in a SQLite transaction. Access or password changes rotate the invitation. Existing members keep their connections. A saved timer of 1–4 hours counts from the edit. Permanent rooms expire with the entitlement.
 
 Migration 006 stores public site settings by revision and keeps discount codes separate. The manager can set five positive integer prices in toman and the toman/USD rate. A quote validates the requested plan and a case-insensitive code against its term and expiration. Discounts apply first, rounded to whole toman, then USD is rounded to cents. Coupon codes are reusable until removed or expired. Only authorized management responses include the code list. A Telegram draft can be edited, so the manager must verify the ID, code, payment and term before activation. A lifetime plan uses the end of year 9999 UTC. A manager can revoke it.
+
+## Execution on the participant’s device
+
+The run button and Ctrl/⌘ + Enter explicitly snapshot the active tab. Remote edits never trigger a run. The client loads MicroPython on demand and starts a fresh module worker for each run. A dedicated worker keeps the UI and audio controls responsive. The interpreter is small enough for a roughly 440 KiB WebAssembly download plus the worker script. Its standard library and CPython compatibility are limited.
+
+The editor transfers the runtime bytes, current code and optional input lines to the worker. The worker feeds the bytes to the loader in memory. It checks and disconnects the pinned port’s default JavaScript global proxy before running user text. The worker response policy denies network connections and nested workers. `engine.php` serves static JavaScript with response headers. It receives no source code. The parent uses plain text for stdout and tracebacks, caps captured output at 24 KiB and terminates the worker after five seconds of execution. Switching tabs, leaving the panel or pressing Stop terminates the current job.
+
+Input is supplied as plain text and read line by line via a local input helper. Neither input nor output is sent to peers. Anyone in the room can still edit the program you are about to run. Review the source and keep secrets out of the room. This is a browser runtime with resource limits, without an independent security audit.
+
+## Scrolling and controls
+
+The dialog, title and close control stay stationary while the content element scrolls. Short landscape audio panels use a separate scroller below their header. This prevents an absolutely positioned reflective border from traveling over interactive controls. The manager HTML and assets use a scoped no-store policy. The dedicated lifetime button uses the same confirmation, entitlement and stale-record checks as the duration selector.

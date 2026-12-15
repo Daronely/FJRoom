@@ -1,5 +1,6 @@
 """Two independent Chromium sessions. Share text and games in a private room."""
-import os
+import os, re
+from time import monotonic
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 url=os.environ.get('FJ_TEST_URL','http://127.0.0.1:3012/')
@@ -46,11 +47,20 @@ with sync_playwright() as pw:
     b.click('#start')
     expect(b.locator('#status.connected')).to_be_visible()
     expect(b.locator('#speaker')).to_be_visible()
+    # Poll the value directly. Page.wait_for_function may use eval between
+    # animation frames, which the live site's content security policy disallows.
+    def expect_gain(level):
+        until=monotonic()+15
+        while monotonic()<until:
+            actual=b.evaluate("()=>window.playbackLevel?.value")
+            if actual is not None and abs(actual-level)<.003:return
+            b.wait_for_timeout(80)
+        raise AssertionError(('Output gain',level,actual))
     b.click('#speaker')
     expect(b.locator('#speaker')).to_have_attribute('aria-pressed','false')
-    b.wait_for_function("window.playbackLevel && Math.abs(playbackLevel.value-.15)<.003")
+    expect_gain(.15)
     b.click('#speaker')
-    b.wait_for_function("Math.abs(playbackLevel.value-1)<.003")
+    expect_gain(1)
     print('Measured phone output gain at 15% and 100%')
     b.click('#notes')
     expect(b.locator('#editor')).to_have_value('const room = "Studio";')
@@ -71,7 +81,8 @@ with sync_playwright() as pw:
     for p,addition in [(a,'hello'),(b,'سلام')]:
         p.evaluate("""v=>{const a=document.getElementById('editor');a.value+='\\n// '+v;a.dispatchEvent(new Event('input'))}""",addition)
     for p in (a,b):p.evaluate('releaseUpdates()')
-    for p in (a,b):p.wait_for_function("editor.value.includes('hello') && editor.value.includes('سلام')")
+    for p in (a,b):
+        for piece in ('hello','سلام'):expect(p.locator('#editor')).to_have_value(re.compile(piece))
     assert a.input_value('#editor')==b.input_value('#editor')
     print('Concurrent edits converged',flush=True)
     a.click('#newNote')

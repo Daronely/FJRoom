@@ -5,20 +5,20 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 ## Establish the baseline
 
 1. Read [README.md](./README.md), [history.md](./history.md), [architecture](./docs/architecture.md), [deployment](./docs/deployment.md) and [testing](./docs/testing.md). Inspect Git status, branch ancestry, upstream changes and any active reviews before editing.
-2. The public repository is [Daronely/FJRoom](https://github.com/Daronely/FJRoom). The pilot is [fj.jx3.ir](https://fj.jx3.ir/). The owner requested publication to main for phases five and six. Treat later deployment and merge requests according to their current instructions. Preserve independent changes, including the Persian, Russian and Chinese guides.
+2. The public repository is [Daronely/FJRoom](https://github.com/Daronely/FJRoom). The pilot is [fj.jx3.ir](https://fj.jx3.ir/). The owner requested publication to main for phases five through seven. Treat later deployment and merge requests according to their current instructions. Preserve independent changes, including the Persian, Russian and Chinese guides.
 3. Work on a disposable local deployment before changing a live site. Keep credentials, mail, real profile data, database copies, invitation URLs, logs and private host configuration out of Git and public screenshots. Obtain credentials through an authorized private mechanism if needed. This document contains none.
 
 ## Runtime map
 
 | Concern | Files and behavior |
 |---|---|
-| Entry | `public/index.html` loads `assets/v6/start.min.js` and `assets/room6.min.css`. Edit the named source modules first. |
+| Entry | `public/index.html` loads `assets/v7/start.min.js` and `assets/room7.min.css`. Edit the named source modules first. |
 | Main state | `app.js` handles entry, invitations, the home menu and active-call return. `room.js` handles presence, roster changes, expiry, signaling and cleanup. `peer.js` owns one RTCPeerConnection and data channel per remote member. |
 | Audio | `audio.js` owns playback, mute gates and preferences. `voice.js` constructs the audio pipeline. `sound.js` owns live settings and private preview. `recorder.js` is an AudioWorklet. `output.js` presents a phone-only playback level switch. Keep the model and worklets under the same origin. |
-| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio. Admin loads separate styles. |
+| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v7/refine. Admin loads separate styles. |
 | Accounts | `profile.js` and `usage.js` display plan, history and data estimates. `src/Accounts.php` manages email codes, sessions and cumulative totals. `src/Community.php` enforces friendship and discovery. `src/Manager.php` backs `public/admin/`. |
-| Collaboration | `studio.js` implements shared notes, tab actions and games in the room. `collab.js` exports Yjs as a lazy local bundle. Messages use the existing data channel. |
-| Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel.js` edits the catalog and creator. |
+| Collaboration | `studio.js` implements shared code, tab actions and games in the room. `collab.js` exports Yjs as a lazy local bundle. Messages use the existing data channel. |
+| Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel7.js` edits the catalog and creator. |
 | HTTP | `api.js` is the client. `public/api.php` handles bootstrap, exact origin, CSRF, rate limits and dispatch. `src/Rooms.php` owns admission and membership. `src/Storage.php` runs numbered migrations under a SQLite transaction. Current user_version is 6. `src/Region.php` reads `src/region.txt`. |
 
 ## Product invariants
@@ -39,13 +39,19 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 - Site defaults are 50,000, 130,000, 200,000, 350,000 and 1,200,000 toman for 1, 3, 6, 12 months and lifetime. English converts the discounted total at 300,000 toman/USD by default. The live catalog takes precedence. Discounts may have a term or expiry. Telegram content is editable. Always verify the order manually.
 - Lifetime uses term -1, persisted until Unix second 253402300799. Zero revokes the subscription. For the live room editor, -1 means unchanged time, 0 makes a room persistent and 1–4 resets its timer in hours. Keep these meanings separate.
 - The live editor requires the current Pro account to own the session and room. A change to visibility or password issues a new invitation. A revision mismatch requires fresh state. Preserve current participants and reject capacity below the roster size.
-- Collaborative notes are temporary. The first tab survives tab deletion and may be renamed. Download is local. Do not execute shared text. A late joiner receives the current shared state while a peer holds it. Games are for casual use and their results originate on a participant's device. More games, running code and debugging remain future work.
+- Shared files are temporary. The first tab survives tab deletion and may be renamed. Download is local. Never run remote edits automatically. A late joiner receives the current shared state while a peer holds it. Games are for casual use and their results originate on a participant's device. Show at most two results. Debugging and other runtimes remain future work.
 - The public developer card starts from the creator’s GitHub profile and can be changed from the manager panel. It is independent of the Pro order destination.
+
+## Phase seven checks
+
+- Keep the glass border and title on a stationary shell. Only #content may scroll in the dialog. Short audio panels use .sound-scroll. Test the bottom of the profile with a signed-in disposable user in both languages. Check the anchored close button, visible delete control and keyboard access. Test the password row in live settings at narrow sizes.
+- The manager panel has a dedicated lifetime action with a confirmation. Cache control is scoped to public/admin/.htaccess. Use disposable accounts for subscription tests. Production inspections must respect real account privacy.
+- Shared code runs only when the user selects Run Python. The stdin field and results are private. The current MicroPython build is pinned. Keep the worker separate from WebRTC, verify the JS bridge guard after dependency updates and confirm the restrictive effective CSP on engine.php over HTTPS. The site-wide Apache headers may otherwise override the worker response. Neither program text nor stdin belongs on the server. Do not forward data-channel messages to the execution worker.
 
 ## Make and verify a change
 
 - Use PHP 8.4 with PDO SQLite, mbstring and intl. Only `public/` may be served. Set a local origin and a disposable database in ignored `config/local.php`. The README uses 3011 for a manual demo. Browser tests default to 3012. Match the exact port.
-- For JS or CSS work use `npm ci` and `npm run build`. The script bundles esbuild 0.25.12 outputs for entry, styles and lazy Yjs collaboration. Commit source and generated assets. Update both entry-script references and the CSS cache version together. QR encoding and the recorder load separately. Review cache versions of worklets as well.
+- For JS or CSS work use `npm ci` and `npm run build`. The script bundles esbuild 0.25.12 outputs for entry, styles, lazy Yjs collaboration and the MicroPython worker. It also copies the WebAssembly file. Commit source and generated assets. Update both entry-script references and the CSS cache version together. QR encoding and the recorder load separately. Review cache versions of worklets as well.
 - For schema changes add a new ordered migration, update Storage's upper bound and test both new databases and an upgrade retaining active rooms. Keep old tabs operational during rollout.
 - Run the suites in [docs/testing.md](./docs/testing.md). Redirect local mail to the capture fixture. Use temporary manager credentials and synthetic profiles. Exercise the feature, error recovery, a small phone, desktop, both languages and both themes. Inspect screenshots and browser errors. Confirm real received media energy when claiming a successful call.
 - For an authorized deployment follow [docs/deployment.md](./docs/deployment.md). Preserve existing host PHP directives and private data. Verify uploaded assets, API behavior, then the live two-browser flow. Avoid changes to unrelated sites. Do not send real emails, messages or modify a real subscription as part of routine testing.

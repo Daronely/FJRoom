@@ -2,6 +2,27 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 2026-12-15 · Phase 7 · Glass scrolling, lifetime controls and Python
+
+**Interface and manager**
+
+- Reproduced the second glass edge crossing profile controls at 390 and 1280 pixels. An absolutely positioned highlight traveled with the scrolling dialog. Made the frame and title stationary, moved scrolling into the content and gave short audio panels their own scroller. [Profile at the end of the form](./docs/profile-scroll.png)
+- Restyled live Pro controls with glass fields, icons, an admission switch, a plan badge and a compact single-column layout on smaller phones. Account status can refresh on focus during a call.
+- Added a dedicated, confirmed lifetime action and an active lifetime indicator on each manager account card. Updated the compact layout, version marker and asset names. Disabled caching in the administration directory. The prior live build exposed lifetime in the duration selector and lacked a cache-control header.
+- Moved the die pips closer together, added depth and a tilted resting pose. The room keeps two outcomes at most. The panel shows a current result and up to one previous result without repeating the current entry. [Game preview](./docs/dice.png)
+
+**Shared code**
+
+- Renamed the editor in both languages. Files start with main.py and new tabs use Python names. Added indentation, local execution, Ctrl/⌘ + Enter, private input lines, an output panel, errors, stop and timeout controls. The first explicit run loads a bundled MicroPython worker and WebAssembly file. The participant’s source is shared with the room. The worker’s input and output are local. [Editor preview](./docs/editor.png)
+- The port’s terminal input initially stalled. A helper now consumes the supplied lines and reports missing input. Verified Persian text, arithmetic, standard math functions, syntax errors, runtime errors, output bounds and recovery. Local loop tests verified manual termination and the five-second deadline.
+- Added a worker-specific response policy and checked it over HTTPS. The first staged response inherited the wider parent policy. A file-scoped Apache override restored the intended restrictions before the public entry point was switched. [Runtime](https://github.com/Daronely/FJRoom/commit/8ef846c) · [Response headers](https://github.com/Daronely/FJRoom/commit/bb408f5)
+
+**Verification**
+
+Local Chromium checks used disposable accounts to confirm a lifetime grant and the resulting status, catalog edits, discount behavior, live room changes, scrolling with realistic account content, and all 30 audio paths with six synthetic microphone sources. The scrolling check now waits for the async friend list before measuring. Four localized readmes, developer guidance and screenshots were updated.
+
+Compared the public HTML, manager assets, styles, script bundles, worker and binary against the release. Logged into the hosted manager, checked the version marker, independent lifetime control, narrow layout, pricing and biography, then signed out without changing production accounts. On the pilot, one audio measurement hit a browser policy restriction on the test helper. Direct readings replaced page-side expression evaluation and the complete studio rerun passed with the site policy intact. Verified two-sided audio, chat, microphone test, reconnect, concurrent editing, Python execution, private input, downloads and repeated games. Checked both languages at nine viewport sizes and all sixteen palette, mode and language combinations. Phone tests used browser emulation.
+
 ## 2026-12-14 · Phase 6 · Shared notes, games and live settings
 
 **During a call**
@@ -88,4 +109,4 @@ The release was deployed to the existing HTTPS pilot. The published client and p
 
 ## Still open
 
-General file sharing, screen sharing, code execution and debugging are future work. The pilot lacks a managed TURN service. Validate real phone audio routes, background behavior, NAT traversal and capacity before increasing room size.
+General file sharing, screen sharing, additional runtimes and interactive debugging are future work. The pilot lacks a managed TURN service. Validate real phone audio routes, background behavior, NAT traversal and capacity before increasing room size.

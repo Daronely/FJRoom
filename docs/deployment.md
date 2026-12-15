@@ -26,7 +26,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the packaged client. For current builds use the version-six instructions below. The server only needs PHP and static files.
+The repository includes the packaged client. For current builds use the version-seven instructions below. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -52,3 +52,11 @@ The region table is generated from the [RIPE NCC delegated statistics](https://f
 4. Publish admin/panel.js and panel.css before admin/index.html. Switch public/index.html last. Check both script references and all asset versions. On a future update, change the cache version of each modified file, including dynamically imported modules.
 5. Test an invite-only two-browser call including a late join, a note edit, local download and shared game outcome. Use a separate disposable local install for administrative and mail tests. To roll back to version five, restore the prior HTML, panel, runtime and assets. Preserve the additive tables and any real data entered since the release.
 6. In the manager panel, review public creator links, rates and prices. A code can apply to all terms or just one. The expiry picker uses the manager device’s local end of day. Saving an existing code updates it. Check the amount independently before granting a term. Lifetime grants stay active until revoked. Do not enter secrets in public profile fields.
+
+## Upgrade to version seven
+
+1. Keep the previous release and a private backup of application data. Version seven works with the version-six database and manager API. No database migration is required when upgrading from six.
+2. Run `npm ci` and `npm run build` locally. Publish the complete `public/assets/v7/` directory including `.htaccess`, the generated bundles, `engine.php`, the MicroPython binary and license files. Stage `public/assets/room7.min.css`. Retain the older hosted assets while previous clients may still request them.
+3. Stage `public/admin/panel7.js`, `panel7.css` and the scoped admin `.htaccess`. Preserve host-specific settings. Check the HTTPS response to `assets/v7/engine.php?v=7` before switching. It must contain the exact bytes of python.min.js, serve JavaScript and include `connect-src 'none'` and `worker-src 'none'`. Site-wide Apache headers can override response headers sent by PHP. Set the equivalent policy in the server configuration if directory overrides are unavailable.
+4. Publish the admin index, then the public index. Verify a new visit to `/admin/` shows v7 with `Cache-Control: private, no-store, max-age=0`. Under **حساب‌ها و اشتراک**, the independent lifetime action is **فعال‌سازی دائمی**. It requires explicit confirmation. Check grants and revocation only with local test accounts.
+5. Exercise a private call in two browsers. Check Python output, stdin, shared code, repeated game results and teardown. Retain the previous runtime and both entry points for rollback. Do not revert real account changes during a UI rollback.
