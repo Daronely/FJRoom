@@ -1,0 +1,6 @@
+# Apply the worker policy after the shared hosting site's default response headers.
+<IfModule mod_headers.c>
+  <Files "engine.php">
+    Header always set Content-Security-Policy "default-src 'none'; connect-src 'none'; script-src 'wasm-unsafe-eval'; worker-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  </Files>
+</IfModule>
