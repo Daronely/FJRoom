@@ -48,14 +48,62 @@ export class Peer {
     if (!this.video || this.closed) return;
     const s = this.video.sender;
     await s.replaceTrack(track || null);
-    if (track)
-      try {
-        const cfg = s.getParameters();
-        if (cfg.encodings?.length) {
-          cfg.encodings[0].maxBitrate = this.events.rate();
-          await s.setParameters(cfg);
-        }
-      } catch {}
+    this.videoBudget = null;
+    this.rateSamples = 0;
+    this.videoFactor = 1;
+    if (track) await this.adaptVideo();
+  }
+  // Reduce screen traffic only on the constrained path. Leave headroom for
+  // voice and require sustained recovery before increasing the bitrate.
+  async adaptVideo(stats, pair) {
+    const sender = this.video?.sender;
+    if (this.closed || !sender?.track || this.tuning) return;
+    const limit = this.events.rate();
+    const estimate = pair?.availableOutgoingBitrate;
+    let loss;
+    stats?.forEach((report) => {
+      if (
+        report.type === 'remote-inbound-rtp' &&
+        report.kind === 'video' &&
+        Number.isFinite(report.fractionLost)
+      )
+        loss = report.fractionLost;
+    });
+    if (stats && (loss >= 0.06 || (estimate > 0 && estimate < limit * this.videoFactor * 0.85))) {
+      this.rateSamples = Math.min(0, this.rateSamples) - 1;
+      if (this.rateSamples <= -2) {
+        this.videoFactor = Math.max(
+          0.25,
+          Math.min(this.videoFactor * 0.7, estimate > 0 ? (estimate - 80000) / limit : 1),
+        );
+        this.rateSamples = 0;
+      }
+    } else if (
+      stats &&
+      (loss < 0.02 || estimate > 0) &&
+      !(loss > 0.02) &&
+      (!estimate || estimate > limit * this.videoFactor * 1.15)
+    ) {
+      this.rateSamples = Math.max(0, this.rateSamples) + 1;
+      if (this.rateSamples >= 3) {
+        this.videoFactor = Math.min(1, this.videoFactor + 0.15);
+        this.rateSamples = 0;
+      }
+    } else this.rateSamples = 0;
+    const budget = Math.max(120000, Math.round(limit * this.videoFactor));
+    if (budget === this.videoBudget) return;
+    this.tuning = true;
+    try {
+      const cfg = sender.getParameters();
+      if (!cfg.encodings?.length) return;
+      cfg.encodings[0].maxBitrate = budget;
+      await sender.setParameters(cfg);
+      if (sender.track) this.videoBudget = budget;
+    } catch {
+      // Browser congestion control remains active on unsupported senders.
+    } finally {
+      this.tuning = false;
+    }
   }
   async start() {
     await this.share(this.events.screen());

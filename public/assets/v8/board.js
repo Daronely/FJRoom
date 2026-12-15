@@ -96,6 +96,7 @@ export class Board {
     ];
     for (const [k, s, f, e] of tools) {
       const b = keyButton('draw-' + k, s, t(f, e), () => {
+        viewport.drawMode();
         this.kind = k;
         this.select();
       });
@@ -150,13 +151,16 @@ export class Board {
       expand.title = wide ? t('کوچک کردن', 'Collapse') : t('تمام صفحه', 'Expand');
       expand.setAttribute('aria-label', expand.title);
     });
-    bottom.append(
-      action(t('دریافت تصویر', 'Save PNG'), 'download', () => this.export()),
-      el('small', t('همگام با اتاق', 'Live in room')),
-      expand,
-    );
+    const label = t('دریافت تصویر', 'Save PNG');
+    const download = action('', 'download', () => this.export());
+    download.id = 'saveBoard';
+    download.title = label;
+    download.setAttribute('aria-label', label);
+    download.append(el('span', label));
+    bottom.append(download, expand);
     this.root.append(top, paper, colors, bottom);
     panel.append(this.root);
+    const viewport = bindViewport(this, paper, expand);
     this.select();
     this.redraw();
     this.update = () => this.redraw();
@@ -167,9 +171,23 @@ export class Board {
     };
     let id = null,
       last = 0;
+    let tap = null;
     paper.onpointerdown = (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (e.button !== 0) return;
       e.preventDefault();
+      if (viewport.start(e)) {
+        tap = null;
+        id = null;
+        return;
+      }
+      if (!e.isPrimary) return;
+      if (e.pointerType === 'touch' && ['text', 'erase'].includes(this.kind)) {
+        tap = e;
+        return;
+      }
+      begin(e);
+    };
+    const begin = (e) => {
       if (this.kind === 'erase') {
         const found = e.target.closest('[data-shape]')?.dataset.shape;
         if (found) this.map.delete(found);
@@ -196,12 +214,12 @@ export class Board {
         return;
       }
       id = e.pointerId;
-      paper.setPointerCapture(id);
+
       this.draft = item;
       this.preview();
     };
     paper.onpointermove = (e) => {
-      if (!this.draft || e.pointerId !== id) return;
+      if (viewport.move(e) || !this.draft || e.pointerId !== id) return;
       const draft = this.draft,
         xy = point(e);
       if (draft.k === 'pen') {
@@ -217,13 +235,24 @@ export class Board {
       }
     };
     paper.onpointerup = (e) => {
+      if (viewport.end(e)) return;
+      if (tap?.pointerId === e.pointerId) {
+        const down = tap;
+        tap = null;
+        if (Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) < 10) begin(down);
+        return;
+      }
       if (e.pointerId !== id || !this.draft) return;
       paper.onpointermove(e);
       this.commit(this.draft);
       this.cancel();
       id = null;
     };
-    paper.onpointercancel = () => this.cancel();
+    paper.onpointercancel = (e) => {
+      viewport.end(e);
+      this.cancel();
+      id = tap = null;
+    };
   }
   commit(item) {
     if (!this.map || !this.root?.isConnected) return;
@@ -331,4 +360,108 @@ export class Board {
     for (const value of this.live.values()) clearTimeout(value.timer);
     this.live.clear();
   }
+}
+// Scale only the local SVG viewBox. Coordinates sent to other participants
+// and exported PNGs always use the complete 1200 × 800 drawing surface.
+function bindViewport(board, paper, expand) {
+  const zoom = el('div', undefined, 'board-zoom');
+  zoom.dir = 'ltr';
+  let scale = 1,
+    left = 0,
+    top = 0,
+    panning = false,
+    gesture = null;
+  const pointers = new Map();
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const pan = keyButton('panBoard', null, t('جابجایی تخته', 'Pan board'), () => setPan(!panning));
+  const glyph = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': true });
+  glyph.append(svg('path', { d: 'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3' }));
+  pan.append(glyph);
+  const minus = keyButton('zoomOut', null, t('کوچک‌نمایی', 'Zoom out'), () => step(1 / 1.5));
+  const reset = keyButton('zoomFit', null, t('نمای کامل تخته', 'Fit board'), () => draw(1, 0, 0));
+  const plus = keyButton('zoomIn', null, t('بزرگ‌نمایی', 'Zoom in'), () => step(1.5));
+  minus.textContent = '−';
+  plus.textContent = '+';
+  zoom.append(minus, reset, plus, pan);
+  expand.before(zoom);
+  function setPan(value) {
+    panning = !!value && scale > 1;
+    pan.setAttribute('aria-pressed', String(panning));
+    paper.classList.toggle('panning', panning);
+  }
+  function draw(s, x, y) {
+    scale = clamp(s, 1, 4);
+    left = clamp(x, 0, 1200 - 1200 / scale);
+    top = clamp(y, 0, 800 - 800 / scale);
+    paper.setAttribute('viewBox', [left, top, 1200 / scale, 800 / scale].join(' '));
+    reset.textContent = Math.round(scale * 100) + '%';
+    minus.disabled = pan.disabled = scale === 1;
+    plus.disabled = scale === 4;
+    if (scale === 1) setPan(false);
+    paper.style.backgroundSize = 19 * scale + 'px ' + 19 * scale + 'px';
+    const rect = paper.getBoundingClientRect(),
+      px = Math.min(rect.width / 1200, rect.height / 800) * scale;
+    paper.style.backgroundPosition = -left * px + 'px ' + -top * px + 'px';
+  }
+  function step(f) {
+    const s = clamp(scale * f, 1, 4);
+    draw(s, left + 600 / scale - 600 / s, top + 400 / scale - 400 / s);
+  }
+  function measure() {
+    const [a, b = a] = pointers.values();
+    const rx = (a.clientX + b.clientX) / 2,
+      ry = (a.clientY + b.clientY) / 2;
+    const p = new DOMPoint(rx, ry).matrixTransform(paper.getScreenCTM().inverse());
+    return {
+      fx: ((p.x - left) * scale) / 1200,
+      fy: ((p.y - top) * scale) / 800,
+      x: p.x,
+      y: p.y,
+      scale,
+      span: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+    };
+  }
+  function start(e) {
+    if (e.button !== 0) return false;
+    pointers.set(e.pointerId, e);
+    paper.setPointerCapture(e.pointerId);
+    if (panning || pointers.size > 1 || gesture) {
+      board.cancel();
+      gesture = measure();
+      paper.classList.add('moving');
+      return true;
+    }
+    return false;
+  }
+  function move(e) {
+    if (!pointers.has(e.pointerId)) return false;
+    pointers.set(e.pointerId, e);
+    if (!gesture) return false;
+    const now = measure();
+    const s = clamp((gesture.scale * now.span) / gesture.span, 1, 4);
+    draw(s, gesture.x - (now.fx * 1200) / s, gesture.y - (now.fy * 800) / s);
+    return true;
+  }
+  function end(e) {
+    pointers.delete(e.pointerId);
+    if (!gesture) return false;
+    gesture = pointers.size ? measure() : null;
+    if (!gesture) paper.classList.remove('moving');
+    return true;
+  }
+  paper.setAttribute('tabindex', '0');
+  paper.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') step(1.5);
+    else if (e.key === '-') step(1 / 1.5);
+    else if (e.key === '0') draw(1, 0, 0);
+    else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && scale > 1) {
+      const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
+      const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp');
+      draw(scale, left + (dx * 90) / scale, top + (dy * 90) / scale);
+    } else return;
+    e.preventDefault();
+  };
+  draw(1, 0, 0);
+  return { start, move, end, drawMode: () => setPan(false) };
 }

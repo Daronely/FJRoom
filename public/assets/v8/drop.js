@@ -335,11 +335,13 @@ export class Drop {
       const row = el('article', undefined, 'transfer');
       const name = el('strong', i.name);
       name.dir = 'auto';
-      const meta = el(
-        'small',
-        (i.out ? t('به ', 'To ') : t('از ', 'From ')) + i.person + ' · ' + bytes(i.size),
-      );
+      const meta = el('small');
+      const person = el('bdi', i.person);
+      const size = el('bdi', bytes(i.size));
+      size.dir = 'ltr';
+      meta.append(i.out ? t('به ', 'To ') : t('از ', 'From '), person, ' · ', size);
       const stat = (i.stat = el('small'));
+      stat.dir = 'auto';
       const bar = el('div', undefined, 'inline');
       row.append(name, meta, bar);
       if (i.state === 'busy') {

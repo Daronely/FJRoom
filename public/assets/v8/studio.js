@@ -474,6 +474,7 @@ export class Studio {
       a = this.editor,
       old = a.value;
     if (next !== old) {
+      this.python.invalidate();
       let start = 0;
       while (start < old.length && start < next.length && old[start] === next[start]) start++;
       const adjust = (p) => (p <= start ? p : Math.max(start, p + next.length - old.length));

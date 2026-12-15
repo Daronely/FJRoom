@@ -234,6 +234,7 @@ export function updatePeople(room, data, elapsed) {
             value = item.currentRoundTripTime;
           if (value == null && item.type === 'remote-inbound-rtp') value = item.roundTripTime;
         });
+        entry.peer.adaptVideo(stats, selected ? stats.get(selected) : null);
         entry.metrics = { ...entry.metrics, rtt: value * 1000 };
         ping(entry.box, value);
       })

@@ -1,4 +1,4 @@
-import { action, el, icon } from './ui.js?v=8';
+import { action, el, icon, notify } from './ui.js?v=8';
 import { t } from './language.js?v=8';
 const base = 'assets/v8/';
 let binary, phpBinary;
@@ -89,12 +89,36 @@ export function pythonPanel(editor) {
   link.id = 'previewLink';
   link.hidden = true;
   link.prepend(icon('arrow-up-right'));
+  const copy = action(
+    '',
+    'copy',
+    async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        notify(t('لینک پیش‌نمایش کپی شد.', 'Preview link copied.'));
+      } catch {
+        notify(t('برای کپی روی لینک نگه دارید.', 'Press and hold the preview link to copy.'));
+      }
+    },
+    'soft icon',
+  );
+  copy.id = 'copyPreview';
+  copy.title = t('کپی لینک پیش‌نمایش', 'Copy preview link');
+  copy.setAttribute('aria-label', copy.title);
+  const links = el('div', undefined, 'preview-actions');
+  links.append(link, copy);
+  copy.hidden = true;
+  function invalidate() {
+    link.hidden = copy.hidden = true;
+    link.removeAttribute('href');
+  }
+  editor.addEventListener('input', invalidate);
   function preview(html) {
     link.href = 'preview/#' + encodeURIComponent(html.replace(/[\uD800-\uDFFF]/gu, '�'));
-    link.hidden = false;
+    link.hidden = copy.hidden = false;
   }
   let language = '';
-  panel.append(link, foot);
+  panel.append(links, foot);
   let work, tab;
   const setButton = (busy) => {
     run.classList.toggle('running', busy);
@@ -128,7 +152,7 @@ export function pythonPanel(editor) {
   async function toggle() {
     if (work) return finish(t('متوقف شد', 'Stopped'), t('اجرای برنامه متوقف شد.', 'Execution stopped.'));
     if (!language) return;
-    link.hidden = true;
+    invalidate();
     const source = editor.value;
     if (language === 'html' && source.trim()) {
       preview(source);
@@ -181,7 +205,7 @@ export function pythonPanel(editor) {
           return;
         }
         if (data.type !== 'done') return fail();
-        if (language === 'php' && data.output && !data.error) preview(data.output);
+        if (language === 'php' && editor.value === source && data.output && !data.error) preview(data.output);
         const message = [
           data.output?.replace(/\r?\n$/, ''),
           data.overflow ? t('خروجی کوتاه شد.', 'Output truncated.') : null,
@@ -206,6 +230,7 @@ export function pythonPanel(editor) {
   return {
     panel,
     dispose,
+    invalidate,
     select(id, name) {
       const next = /\.py$/i.test(name)
         ? 'py'
@@ -218,8 +243,7 @@ export function pythonPanel(editor) {
       dispose();
       tab = id;
       language = next;
-      link.hidden = true;
-      link.removeAttribute('href');
+      invalidate();
       options.hidden = language !== 'py';
       bar.hidden = !language;
       setButton(false);
