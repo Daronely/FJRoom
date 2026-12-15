@@ -6,7 +6,7 @@ The bilingual UI is a static page with native JavaScript modules. A same-origin 
 
 The first GET sets a random, host-only HttpOnly cookie and returns a derived CSRF token and public ICE server settings. The production cookie uses Secure and SameSite Strict. POSTs require the configured origin, JSON and the CSRF header. The application stores session digests. A guest name only identifies a participant within the current room.
 
-A 128-bit random invitation is encoded as 32 hexadecimal digits. The client reads the URL fragment and clears it from the address bar. Admission sends the code in a JSON request body. Only the digest is persisted by PHP. Optional passwords use PHP password hashing. A short SQLite write transaction serializes competing seat requests.
+A 128-bit random invitation appears as a 32-digit hexadecimal code or a compact URL fragment prefixed by a tilde and containing 22 base64url characters. Both forms carry all 128 bits. The client reads the URL fragment and clears it from the address bar. Admission sends the code in a JSON request body. Only the digest is persisted by PHP. Optional passwords use PHP password hashing. A short SQLite write transaction serializes competing seat requests.
 
 ## Membership and invitations
 
@@ -18,17 +18,17 @@ The current tab saves the invitation and membership details in session storage f
 
 ## Presence and signaling
 
-- Every pair establishes one peer connection with an audio transceiver and a chat channel. The owner initiates offers to guests. Between guests the lower hexadecimal member ID initiates. An answer reuses the offered transceiver. Replacing a microphone track applies to all connections without renegotiation.
+- Every pair establishes one peer connection with an audio transceiver and a chat channel. The original host initiates offers to guests. A later change of host leaves that negotiation role unchanged. Between guests the lower hexadecimal member ID initiates. An answer reuses the offered transceiver. Replacing a microphone track applies to all connections without renegotiation.
 - The client uses one polling loop across all peers. Read-only snapshots query membership, pending signals and policy in one SQLite transaction. Each write sync acknowledges the last processed sequence and can send up to 16 signals to one member ID and epoch. PHP derives the sender, verifies the membership and checks the destination. Retries reuse message IDs. The recipient buffers ICE until the matching remote description arrives.
-- Polling uses short delays while connecting and longer delays after connection, with jitter and failure backoff. Each tab has one outstanding sync at a time. The server refreshes a 90-second lease about every 15 seconds. Reloading within the lease rotates the membership epoch and clears pending signals for that membership.
+- Polling uses short delays while connecting and longer delays after connection, with jitter and failure backoff. Each tab has one outstanding sync at a time. The server refreshes a 90-second lease after at least 24 seconds. Reloading within the lease rotates the membership epoch and clears pending signals for that membership.
 - Signals expire after 60 seconds. Acknowledgment clears payloads and preserves deduplication keys until cleanup. Database expiry checks run before protected actions. Bounded cleanup runs on admission and periodically during active sessions. Expired rows can remain on disk until traffic returns.
-- A disconnected peer gets a bounded ICE restart attempt. Closure or lease expiry releases devices and peer resources. A server cannot forcibly terminate a direct link between modified clients.
+- Each disconnection permits up to three ICE restarts with increasing waits. A successful reconnection resets the count. Closure or lease expiry releases devices and peer resources. A server cannot forcibly terminate a direct link between modified clients.
 
 ## Trust boundaries
 
 WebRTC protects audio and chat in transit. Participants trust the application and signaling host. Peers may learn IP addresses, and the default Google STUN service sees network metadata. Hosting logs and backups may retain separate metadata. Verifying an email address does not verify a participant’s identity. The app provides no anonymity, chat history or protection against recording.
 
-The client inserts participant and chat strings as text. Refreshing the page clears the local message list. Each client keeps up to 150 chat and system entries. No offline messages are queued. Each sender contacts peers directly, so participants can receive different subsets or ordering during connectivity changes. Rate controls apply to bootstrap, admission and signaling writes. Use provider-level controls for sustained traffic and read-only polling. This pilot has no independent security audit.
+The client inserts participant and chat strings as text. The active tab can restore up to 150 user messages from IndexedDB when it resumes the same membership. System events are transient. No offline messages are queued. Each sender contacts peers directly, so participants can receive different subsets or ordering during connectivity changes. Rate controls apply to bootstrap, admission and signaling writes. Use provider-level controls for sustained traffic and read-only polling. This pilot has no independent security audit.
 
 ## Optional accounts
 
@@ -51,7 +51,7 @@ The directory exposes only active, explicitly listed rooms. It returns a room id
 
 The local network badge measures one HTTP sync round trip including host processing. Remote badges use the selected WebRTC candidate pair or an audio round-trip report. Missing measurements are left blank until available. Browser and network conditions affect all timings.
 
-Subscription requests open a Telegram draft containing the term, total, optional coupon and FJRoom ID. The user decides whether to send it. A manager grants 30, 90, 180 or 360 days or lifetime access. The API checks entitlements for larger rooms, profile covers and persistent room creation. A saved room keeps the title, visibility, capacity and password hash while the plan is active. Closing its call clears the roster. Reopening rotates the invitation. Expiry or revocation ends saved rooms. Unexpired Pro renewals extend their expiry.
+Subscription requests open a Telegram draft containing the term, total, optional coupon and FJRoom ID. The user decides whether to send it. A manager grants 30, 90, 180 or 360 days or lifetime access. The API checks entitlements for larger rooms, profile covers and persistent room creation. A saved room keeps the title, visibility, capacity and password hash until the earlier of plan expiry or 24 hours without an active call. Cleanup runs on subsequent requests. Closing its call clears the roster. Reopening rotates the invitation. Expiry or revocation ends saved rooms. Unexpired Pro renewals extend their expiry.
 
 ## Appearance, playback and usage estimates
 
@@ -88,3 +88,19 @@ Input is supplied as plain text and read line by line via a local input helper. 
 ## Scrolling and controls
 
 The dialog, title and close control stay stationary while the content element scrolls. Short landscape audio panels use a separate scroller below their header. This prevents an absolutely positioned reflective border from traveling over interactive controls. The manager HTML and assets use a scoped no-store policy. The dedicated lifetime button uses the same confirmation, entitlement and stale-record checks as the duration selector.
+
+## Shared workrooms
+
+The active host, creator of a saved room and original SDP offerer are separate roles. In one SQLite write transaction the active host can designate a successor, transfer the call now, or end it for everyone. An active designated member takes over on ordinary host departure or detection of host lease loss. If the successor has left, the call ends. Session credentials and the original creator's Pro features stay with their owners. Temporary TURN credentials can be issued at bootstrap from private coturn settings. Without that service a direct candidate must work.
+
+Stable calls increase the polling interval towards 5.6 seconds in a visible tab or 8 seconds in the background. New signals use the fast path. Signed-in users in the foreground lobby advertise short-lived availability to confirmed friends. The inbox uses five-minute invitations that reference a host membership, recipient and invitation digest. A private-room invitation can be consumed once, with the usual password, friendship, block and capacity checks. Rotating the room code invalidates the invitation.
+
+Chat replies quote a text excerpt. A private message is sent only over the chosen peer's channel. Reactions to private messages follow the same route. The local block list applies to the current membership. A report carries a reason and subject identifier to the host. The report table holds the name, account identifier or session digest, reason and timestamp until resolved or cleaned up after 30 days. Reports omit chat and file content.
+
+The browser stores per-membership Yjs state, chat and block records in IndexedDB. A saved document includes both code tabs and completed board shapes. Temporary pen previews expire independently. A normal leave clears local records. Abandoned records become unavailable after 24 hours from the last write and are pruned on a subsequent visit. Private browsing, disabled storage and quota exhaustion can prevent recovery. There is no database of room documents on the PHP server.
+
+FJDrop negotiates a recipient-approved channel per transfer. The sender uses 16 KiB chunks and pauses when its send buffer fills. The receiver checks the sender's plan flag, declared size, incoming chunk sizes and final byte count. Free and guest senders are limited to 5 MiB per file, Pro senders to 10 MiB. These are checks in the official clients. A modified pair of peers controls its own direct link. Temporary references and object URLs expire after one hour or on exit. A recipient can always keep a downloaded copy. Music uses the same mechanism, with the host distributing queue and playback position over the room channel.
+
+The video transceiver is negotiated alongside audio between compatible clients. A display capture replaces its outgoing track. The browser chooses which surfaces the user may share. No system audio or camera is requested. The call health view samples the audio RTP statistics and indicates missing values explicitly. Focus and poll messages use the live host as coordinator. Each timer uses the origin's time as a common approximate reference. Vote state is visible to the room.
+
+PHP and Python run after an explicit action in disposable WebAssembly workers. The application passes runtime bytes to the worker. Its CSP denies external connections and child workers. The PHP adapter also disables JavaScript bridge imports. A run has five seconds after initialization and at most 24 KiB of output. HTML and rendered PHP previews travel as URL fragments, remain visible in browser history and can be copied to other people. The preview document filters markup and renders into a sandboxed frame with scripts, external resources and forms disabled. Never put secrets into a preview. The service worker caches only the offline notice.

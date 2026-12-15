@@ -26,7 +26,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the packaged client. For current builds use the version-seven instructions below. The server only needs PHP and static files.
+The repository includes the packaged client. For current builds use the version-eight instructions below. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -60,3 +60,16 @@ The region table is generated from the [RIPE NCC delegated statistics](https://f
 3. Stage `public/admin/panel7.js`, `panel7.css` and the scoped admin `.htaccess`. Preserve host-specific settings. Check the HTTPS response to `assets/v7/engine.php?v=7` before switching. It must contain the exact bytes of python.min.js, serve JavaScript and include `connect-src 'none'` and `worker-src 'none'`. Site-wide Apache headers can override response headers sent by PHP. Set the equivalent policy in the server configuration if directory overrides are unavailable.
 4. Publish the admin index, then the public index. Verify a new visit to `/admin/` shows v7 with `Cache-Control: private, no-store, max-age=0`. Under **حساب‌ها و اشتراک**, the independent lifetime action is **فعال‌سازی دائمی**. It requires explicit confirmation. Check grants and revocation only with local test accounts.
 5. Exercise a private call in two browsers. Check Python output, stdin, shared code, repeated game results and teardown. Retain the previous runtime and both entry points for rollback. Do not revert real account changes during a UI rollback.
+
+## Version eight
+
+1. Confirm the target subdomain, exact HTTPS origin, PHP version and the location of the private database. Back up application files and a consistent database snapshot privately. Keep generated provider directives and private configuration out of Git. Leave the version-seven assets in place for open tabs.
+2. Build locally with Node.js, gzip and GNU split using `npm ci` and `npm run build`. The published checkout already includes the outputs. The three PHP WebAssembly fragments are static binary assets. Verify the sum of their lengths and compare each fragment byte for byte after upload.
+3. Stage all of `public/assets/v8/` including its scoped `.htaccess`, `room8.min.css` under assets, both `panel8` files under admin, `preview/` including its scoped headers, `app.webmanifest`, `offline.html` and `sw.js`. Check both variants of `assets/v8/engine.php?v=8&lang=py` and `lang=php` over HTTPS. The worker policies must include `connect-src 'none'`, `worker-src 'none'` and `script-src 'wasm-unsafe-eval'`. Keep ordinary scripts under the site's existing policy. Preview markup runs in an opaque sandbox with scripting disabled.
+4. Install migrations 007 and 008 in the private migrations directory. Release Storage.php and make a normal bootstrap request to apply the additive migrations atomically. Existing saved rooms receive a fresh inactivity window at migration. Release Rooms.php, Community.php, Manager.php and api.php. Verify the bootstrap again. The first cleanup after one day of inactivity removes unused saved rooms.
+5. Publish the admin index and verify the v8 badge and no-store response. Publish the public index last. Confirm both entry references, the stylesheet and all dynamic imports. Test a private room, the board, a transfer, a screen and both local interpreters. Check a fresh visit to a preview URL. Keep sensitive data out of preview links.
+6. For rollback restore the previous entry pages and server sources with compatible private settings. The additive columns and tables may remain during rollback. Ensure no active successor-dependent calls before returning to a client that expects a fixed host. Check the service worker when changing the offline fallback.
+
+### Relay setup
+
+The example configuration documents the optional `turn` array. Provide an external coturn endpoint using its REST secret in the private environment. Bootstrap issues an expiring username and HMAC credential. Keep the service shared secret outside public files and source control. Validate the response without printing credentials, then verify that a relay candidate actually carries audio between independent networks. The PHP host does not run coturn or an SFU.

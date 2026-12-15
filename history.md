@@ -2,6 +2,16 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 2026-12-15 · Phase 8 · Workrooms
+
+- Reorganized the toolbar around Files, Screen and More. Added a bilingual shared SVG board with drawing previews, labels, shapes, arrows, local undo, erase, expansion and PNG export. Added a focus timer with a shared break, participant status, live votes, listening queue and call health. [Board](./docs/board.webp) · [Tools](./docs/tools.webp)
+- Added per-recipient WebRTC file offers, drag and drop, progress, speed, cancellation and one-hour expiration in the client. File limits are 5 MiB for guest and free users and 10 MiB for Pro senders. Added selectable screen capture quality and video-only display sharing.
+- Added shared code extension detection, ZIP export, browser-side PHP, HTML and rendered PHP preview links. Retained explicit local MicroPython execution. Added isolated worker delivery and a sandboxed static preview.
+- Added IndexedDB recovery for the same membership, direct private messages, replies, reactions, local blocking and manager report review. Added short invitation fragments, online friend invites, a manifest and a service worker with a public offline fallback.
+- Migration 007 separates call hosting from saved-room creation and SDP negotiation, adds an optional successor, report storage and a 24-hour inactivity window. Migration 008 adds short-lived availability and invitations. The client now tries up to three ICE restarts and slows polling on stable connections. A private coturn REST configuration can supply temporary credentials.
+- Tested upgrades, expiry, permissions and handoff with SQLite fixtures. Browser tests covered concurrent drawing, PNG and ZIP files, direct binary transfer and cancellation, simulated capture, timers, polls, audio, private chat, recovery, account invitations, reports, live administration and layout at multiple sizes. Six local Chromium participants exchanged audio on all 30 directed paths.
+- Published the version-eight assets, migrations, server code and entry pages to the pilot. Verified client response bytes and both worker policies, checked the API after migration and retained the previous assets for existing tabs. Updated all four guides, the engineering notes and [next phases](./docs/roadmap.md).
+
 ## 2026-12-15 · Phase 7 · Glass scrolling, lifetime controls and Python
 
 **Interface and manager**
@@ -109,4 +119,4 @@ The release was deployed to the existing HTTPS pilot. The published client and p
 
 ## Still open
 
-General file sharing, screen sharing, additional runtimes and interactive debugging are future work. The pilot lacks a managed TURN service. Validate real phone audio routes, background behavior, NAT traversal and capacity before increasing room size.
+Interactive debugging, durable project storage, an SFU and automatic checkout remain future work. The pilot lacks a managed TURN service. Validate real phone audio routes, background behavior, NAT traversal and capacity before increasing room size.

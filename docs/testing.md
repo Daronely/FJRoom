@@ -100,3 +100,31 @@ python3 tests/commerce.py
 - Python covers arithmetic, math, multiple input lines, Persian text, missing input, runtime and syntax errors, output truncation and recovery. Stop and timeout tests run only on loopback. Verify that a downloaded file contains the exact text of its tab.
 - The updated studio test verifies that one participant can run Python while the other only receives source edits. The second browser runs separately with Ctrl + Enter. Several alternating rolls and flips must leave only one earlier result on each screen. Run against a local server first. Keep the production CSP active when checking a permitted public pilot. The live audio probe reads gain directly because page-side expression evaluation may be blocked.
 - Inspect the response policy on the worker itself. Check that profile actions keep a single stationary border at the bottom of the scroll area. Real-device Safari, Android and cross-network WebRTC checks remain separate from Chromium emulation.
+
+## Version eight
+
+Run these checks against the disposable local server above with an existing private `FJ_SHOTS` directory. Configure the mail capture fixture and local manager credentials as described above for the account tests. The tests create their own sessions. Run the six-person test separately on resource-constrained machines.
+
+```sh
+php tests/migration.php
+php tests/workrooms.php
+php tests/rooms.php
+php tests/usage.php
+python3 tests/work.py
+python3 tests/webcode.py
+python3 tests/tools_layout.py
+python3 tests/invite.py
+python3 tests/studio.py
+python3 tests/call.py
+python3 tests/group.py
+python3 tests/social.py
+python3 tests/commerce.py
+python3 tests/themes.py
+python3 tests/scroll.py
+```
+
+- `workrooms.php` uses in-memory SQLite for host transfers, lease loss, creator rights, the inactivity boundary, reports and account-bound invitation invalidation.
+- `work.py` draws concurrently from English desktop and Persian mobile contexts. It verifies PNG, a byte-for-byte binary transfer, size rejection, cancellation, timer, votes, synthetic audio and a remote video frame from a synthetic captured display. It also checks private messages, replies, reactions, reload and succession.
+- `webcode.py` renames a tab, runs PHP and MicroPython, opens a sandboxed preview, checks ZIP entries and reloads a single-member document. `tools_layout.py` inspects the tool panels at 320, 360, 768, 1024 and 1440 CSS pixels and checks a landscape board.
+- `invite.py` is local only. It signs in to two disposable accounts, exercises an invite-only room, blocks and unblocks a member, reviews a report and transfers the live call. Keep tests involving account creation, plan changes, report submission and mail on the local fixture.
+- Real cellular and restrictive NAT paths, hardware output selection, operating-system install prompts and long-running background calls require a separate device matrix. Chromium’s synthetic capture and traffic from one machine cannot establish those results.
