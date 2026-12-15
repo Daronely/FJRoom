@@ -8,6 +8,7 @@ This is the public change record for the [pilot](https://fj.jx3.ir/). It describ
 - Added a preview-link copy button and removed old links from the editor panel when the active source changes. Preview URLs already shared still refer to their own snapshots.
 - Added per-peer adaptation of screen bitrate using reported video loss and available outgoing capacity. Two bad samples reduce the target and three good samples permit gradual recovery. Browsers without usable samples keep native congestion control.
 - Added deterministic checks for file caps, one-hour expiry and bitrate changes. A simulated two-finger gesture left no extra shape. The install check verifies icon data, worker registration, offline recovery, cache contents and the admin badge.
+- Published the 8.1 entry point and verified 63 public assets and worker responses against the checkout. Exercised screen frames, transfer, board, chat, successor handoff, preview links, offline recovery and the toolbar on the pilot with synthetic browser sessions. A separate local three-person check verified compact invitation handling, private message delivery and IndexedDB cleanup on exit.
 
 ## 2026-12-15 · Phase 8 · Workrooms
 

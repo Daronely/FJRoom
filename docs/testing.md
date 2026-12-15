@@ -112,6 +112,7 @@ php tests/rooms.php
 php tests/usage.php
 python3 tests/work.py
 python3 tests/boundaries.py
+python3 tests/privacy.py
 python3 tests/install.py
 python3 tests/webcode.py
 python3 tests/tools_layout.py
@@ -125,6 +126,7 @@ python3 tests/themes.py
 python3 tests/scroll.py
 ```
 
+- `privacy.py` uses three independent local contexts. It checks short-link acceptance, URL cleanup, the intended recipient of a direct message, delivery of a subsequent room-wide message and empty session stores after exit.
 - `boundaries.py` checks both file caps, expiry with a simulated clock, video bitrate changes with synthetic reports and two-finger board interaction. `install.py` checks the manifest, icons, offline fallback, service worker cache and the public admin login page.
 - `workrooms.php` uses in-memory SQLite for host transfers, lease loss, creator rights, the inactivity boundary, reports and account-bound invitation invalidation.
 - `work.py` draws concurrently from English desktop and Persian mobile contexts. It verifies PNG, a byte-for-byte binary transfer, size rejection, cancellation, timer, votes, synthetic audio and a remote video frame from a synthetic captured display. It also checks private messages, replies, reactions, reload and succession.
