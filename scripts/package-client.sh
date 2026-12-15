@@ -7,7 +7,7 @@ esbuild v9/collab.js --bundle --format=esm --target=es2022 --minify --outfile=v9
 esbuild v9/app.js --bundle --format=esm --target=es2022 --charset=utf8 --minify \
    --external:'./markdown.min.js*' --external:'./collab.min.js*' --external:'./qrcode.js*' --outfile=v9/start.min.js
 cat style.css glass.css social.css veil.css studio.css v9/refine.css v9/work.css v9/arc.css | sed 's/14px Manrope/14px Jakarta/g' | \
-   esbuild --loader=css --target=chrome108,safari16,firefox115 --charset=utf8 --minify > room9.min.css
+   esbuild --loader=css --target=chrome108,safari16,firefox115 --charset=utf8 --minify > room91.min.css
 cp ../../node_modules/@micropython/micropython-webassembly-pyscript/micropython.wasm v9/
 cp ../../node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm v9/quickjs.wasm
 esbuild v9/js-worker.js --bundle --format=esm --target=es2022 --minify --outfile=v9/js.min.js

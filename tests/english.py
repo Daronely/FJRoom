@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         issues=p.evaluate("""()=>{
           const bad=[];
           if(document.documentElement.scrollWidth>innerWidth)bad.push('page');
-          for(const e of document.querySelectorAll('button,.console,#title,.tool-card small,.caption,.presets strong,.studio-head h2')){
+          for(const e of document.querySelectorAll('button,#lobby,#title,.tool-card small,.caption,.presets strong,.studio-head h2')){
            if(!e.getClientRects().length||e.closest('[hidden]'))continue;
            const r=e.getBoundingClientRect();
            if(r.x < -1||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+3||e.scrollHeight>e.clientHeight+3)bad.push([e.id||e.className,Math.round(r.x),Math.round(r.right),e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]);

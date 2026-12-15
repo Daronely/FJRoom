@@ -79,7 +79,7 @@ The example configuration documents the optional `turn` array. Provide an extern
 From a working version eight installation, the changes are client-only. Keep the existing admin entry, API, migrations, mail, secrets and private database in place. The protocol version remains 8.
 
 1. Use `npm ci --ignore-scripts` and `npm run build` in the checkout, or serve the prebuilt assets. Review the generated diff before upload.
-2. Stage all of `public/assets/v9/` with its worker-specific `.htaccess`, and `public/assets/room9.min.css`. Leave older assets in place for already open tabs.
+2. Stage all of `public/assets/v9/` with its worker-specific `.htaccess`, and `public/assets/room91.min.css`. Leave older assets in place for already open tabs.
 3. Compare the delivered bundles and WASM files with the intended release over HTTPS. Request `assets/v9/engine.php?v=9&lang=js` and repeat for `py` and `php`. Each must return the correct worker bytes and restrict network, script and worker permissions. Verify the Markdown preview and Yjs dynamic imports separately.
 4. Replace `app.webmanifest` and then `index.html` after checking live copies for independent changes. Test a fresh English visit, a Persian phone session, direct transfers, output isolation and ZIP downloads. Use synthetic files and private rooms.
 5. Restore the previous public index and manifest to roll back. This upgrade adds no database tables. A user editing local-only session data should export before changing clients.

@@ -12,7 +12,7 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 | Concern | Files and behavior |
 |---|---|
-| Entry | `public/index.html` loads `assets/v9/start.min.js` and `assets/room9.min.css`. Edit the named source modules first. |
+| Entry | `public/index.html` loads `assets/v9/start.min.js` and `assets/room91.min.css`. Edit the named source modules first. |
 | Main state | `app.js` handles entry, invitations, the home menu and active-call return. `room.js` handles presence, roster changes, expiry, signaling and cleanup. `peer.js` owns one RTCPeerConnection and data channel per remote member. |
 | Audio | `audio.js` owns playback, mute gates and preferences. `voice.js` constructs the audio pipeline. `sound.js` owns live settings and private preview. `recorder.js` is an AudioWorklet. `output.js` presents a phone-only playback level switch. Keep the model and worklets under the same origin. |
 | UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc. Admin loads separate styles. |
