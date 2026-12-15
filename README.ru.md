@@ -14,9 +14,15 @@
 <p align="center"><img width="100%" src="./docs/group.png" alt="Тестовый разговор четырёх участников с виртуальными микрофонами"/></p>
 <details>
 <summary>Светлая и тёмная темы</summary>
-<img width="49%" src="./docs/lobby.png" alt="Graphite"/> <img width="49%" src="./docs/pearl.png" alt="Pearl"/>
+<img width="49%" src="./docs/phase9-home1440.webp" alt="Graphite"/> <img width="49%" src="./docs/phase9-home1280.webp" alt="Pearl"/>
 </details>
 <p align="center"><a href="./docs/editor.webp"><img width="100%" src="./docs/editor.webp" alt="FJRoom · Общий код"/></a></p>
+
+## Новое в FJRoom 9
+
+Выберите шаблон комнаты, поднимите руку и ведите совместные заметки с формулами и списками задач. Экспорт ZIP включает код, доску, результаты опросов и сообщения на устройстве, включая личные. Доступны синхронный просмотр видео, звуковые эффекты, статистика фокусировки, локальная история кода, запуск JavaScript и форматирование JSON. Распознавание речи зависит от браузера и языкового пакета. Облачная служба браузера требует отдельного согласия.
+
+[![FJRoom 9](./docs/phase9-toolbox.webp)](./docs/roadmap.md)
 
 ## Первый звонок
 

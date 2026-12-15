@@ -133,3 +133,23 @@ python3 tests/scroll.py
 - `webcode.py` renames a tab, runs PHP and MicroPython, opens a sandboxed preview, checks ZIP entries and reloads a single-member document. `tools_layout.py` inspects the tool panels at 320, 360, 768, 1024 and 1440 CSS pixels and checks a landscape board.
 - `invite.py` is local only. It signs in to two disposable accounts, exercises an invite-only room, blocks and unblocks a member, reviews a report and transfers the live call. Keep tests involving account creation, plan changes, report submission and mail on the local fixture.
 - Real cellular and restrictive NAT paths, hardware output selection, operating-system install prompts and long-running background calls require a separate device matrix. Chromium’s synthetic capture and traffic from one machine cannot establish those results.
+
+## Version nine
+
+Use the disposable server and screenshot directory from the beginning of this guide. Install Playwright Chromium and FFmpeg with libvpx on the test machine. Each browser uses a separate context.
+
+```sh
+python3 tests/english.py
+python3 tests/themes.py
+python3 tests/tools_layout.py
+python3 tests/session.py
+python3 tests/media.py
+python3 tests/webcode.py
+python3 tests/work.py
+python3 tests/install.py
+```
+
+- English checks LTR, control dimensions, narrow layouts, both themes, templates and joining at 320, 390, 820, 1280 and 1440 pixels. The tools sweep includes both languages. Inspect screenshots for decorative overlaps that DOM bounds cannot detect.
+- Session checks a real two-browser call, mixed languages, a clickable checklist, math, hand signals, reactions, study timing, code snapshots and restoration. It opens the ZIP on both sides of host closure. SpeechRecognition is deliberately stubbed to test consent and stopping. Check real speech, word quality and permission prompts separately on supported devices.
+- Media generates a short synthetic WebM and a silent WAV. It checks acceptance, decoding, host play/pause/seek, local copy mode above the cap, listener mute and custom audio triggers. It cannot measure perceived A/V sync over a cellular network.
+- Webcode tests JavaScript without DOM or fetch, exceptions, valid and malformed JSON, passive HTML, PHP output, MicroPython, extension changes and ZIP contents. Retain the existing revision-independent checks for calls, audio, account scroll, drag gestures and screen capture.

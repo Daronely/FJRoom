@@ -1,6 +1,6 @@
 <p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/crest.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><strong>A voice room for working together.</strong><br />Sketch an idea, share a screen and try the code in one tab. Persian and English, on the web.</p>
+<p align="center"><strong>A voice room for working together.</strong><br />Talk, sketch, write and run code together. Take the session home in a ZIP.</p>
 
 <p align="center">
   <a href="https://fj.jx3.ir/"><strong>Open FJRoom ↗</strong></a> &nbsp; · &nbsp;
@@ -8,19 +8,39 @@
   <a href="#inside-a-room">Room tools</a> &nbsp; · &nbsp;
   <a href="#shared-code-and-games">Run code</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
-  <a href="./history.md">Release history</a>
+  <a href="./docs/roadmap.md">Roadmap</a> &nbsp; · &nbsp; <a href="./history.md">Changes</a>
 </p>
 
 <p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="./README.fa.md">فارسی</a> &nbsp;·&nbsp; <a href="./README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="./docs/board.webp"><img src="./docs/board.webp" width="100%" alt="FJBoard beside an active two-person call, with a client and server diagram drawn by both participants" /></a><br />
-  <sub>Two browser sessions drew this diagram together. <a href="./docs/board-mobile.webp">See the same board on a phone</a>.</sub>
+  <a href="./docs/phase9-home1440.webp"><img src="./docs/phase9-home1440.webp" width="100%" alt="FJRoom 9 desktop lobby with room templates and a muted microphone" /></a><br />
+  <sub>English · <a href="./docs/phase9-home390.webp">فارسی روی موبایل</a> · <a href="./docs/phase9-home360.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 8
+## FJRoom 9
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
+
+### Try a design review
+
+Start with the **Meeting** template. Ask a teammate to sketch the layout on [the board](./docs/board.webp) while someone else adds tasks to **Shared notes**. Tick each item in Preview, run a poll on the next step and save the result from **Export session**.
+
+[![A two-person session with a live checklist and a typeset formula](./docs/phase9-journal.webp)](./docs/phase9-journal.webp)
+
+| Where | What to try |
+|---|---|
+| Create → Room template | Pair programming, study, game night or meeting. Each sets the room name, capacity and duration. You keep control of privacy, password and microphone. |
+| Heart next to the view switch | Raise or lower your hand. Send a quick reaction that floats above your seat. |
+| More → Shared notes | Edit Markdown together. Use `- [ ]` for a task and `$x^2$` for inline math. Preview supports clickable tasks. Download a Markdown copy at any time. |
+| More → Live captions | Select English or Persian and start with an open mic. Each speaker chooses whether to share their own final text. The last 35 lines appear in this panel. |
+| More → Watch together | Hosts choose a supported video. Guests accept the transfer and join playback. Play, pause and seeking follow the host. Above the transfer cap, everyone selects the same local video. |
+| More → [Soundboard](./docs/phase9-en-390-effects.webp) | Play four synthesized effects or share a custom audio file up to 1 MiB. Only its first six seconds play. Other people's sounds are off until enabled. Adjust the volume independently. |
+| More → Export session | Get the code tabs, Markdown, board PNG, poll counts and locally available chat. The exit dialog also offers the ZIP. |
+
+**Caption privacy.** Local recognition needs a supported browser and an installed language pack. An unavailable pack keeps recognition off. The separate browser-service option may send audio to its provider. Sharing text is a second choice. Muting stops recognition. Translation is on the [roadmap](./docs/roadmap.md).
+
+**Before sharing a ZIP**, check the chat files. They include private messages on your device. The archive excludes media, call recordings, caption text, vote identities and connection credentials. If another participant ends the room, an available archive remains in memory for up to five minutes, until dismissed, page reload or a new call.
 
 ## Your first call
 
@@ -33,23 +53,23 @@ FJRoom is for small groups who want to work on one problem while talking. Open a
 
 ## Inside a room
 
-<p align="center"><a href="./docs/tools.webp"><img src="./docs/tools.webp" width="100%" alt="The More menu with shortcuts for shared board, code, focus, polls, music, games and diagnostics" /></a></p>
+<p align="center"><a href="./docs/phase9-toolbox.webp"><img src="./docs/phase9-toolbox.webp" width="100%" alt="Twelve room tools beside the voice call" /></a></p>
 
 | Open | What you can do |
 |---|---|
 | **More → Shared board** | Draw with the pen, connect rectangles and ellipses with arrows, add labels and erase a shape. Pinch to zoom or use the + and − buttons, pan and tap the percentage to fit. Export the whole board as a PNG. |
 | **Files** | Drop a file, select one person or the room, and follow speed and progress. Recipients choose whether to accept. Either side can cancel. [View transfers](./docs/files.webp) |
 | **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. The microphone stays independent. Screen bitrate adapts to each connection. Unsupported devices can watch. |
-| **More → Focus** | The host sets a goal and selects 15, 25, 45 or 60 minutes. The room shares a countdown and a five-minute break. Members can show their focus status. |
+| **More → Focus** | The host sets a goal and selects 15, 25, 45 or 60 minutes. The room shares a countdown and a five-minute break. Select **I’m focusing** to count time while the timer runs. A seven-day chart stays on this device and can be cleared. |
 | **More → Poll** | The host asks a question with two to four choices. Each member can change their vote. Votes are visible to room members. |
 | **More → Listen along** | Queue up to five audio files you can legally share. The host controls playback. Listeners accept each track and opt into playback. |
 | **More → Call health** | Inspect microphone state, audio settings, round-trip time, jitter and received audio packet loss. A dash means the browser has no sample yet. |
 | **Chat or participant ⋯** | Reply, react or send a message to one person. Block a participant locally or submit a report for manager review. |
 | **Invite → Invite online friends** | Signed-in hosts can invite accepted friends who are active in the lobby. Look under Friends for incoming invites. They expire after five minutes. |
 
-**What survives a refresh?** Reopen the same tab during the active membership lease to recover up to 150 messages, board and editor state from IndexedDB when available. Explicit exit clears the local session. Abandoned records expire after 24 hours and are pruned on a subsequent visit. Export your work before leaving.
+**What survives a refresh?** Reopen the same tab during the active membership lease to recover up to 150 messages, poll summaries, board, notes, snapshots and editor state from IndexedDB when available. Explicit exit clears the local session. Abandoned records expire after 24 hours and are pruned on a subsequent visit. Export your work before leaving.
 
-**What happens to a file?** FJDrop uses a WebRTC data channel. The PHP host never receives the file. The sender and receiver check the advertised size and the receiver also bounds incoming bytes. Transfers expire in the app after one hour or on exit. A recipient can keep a downloaded copy. Music uses the same limits.
+**What happens to a file?** FJDrop uses a WebRTC data channel. The PHP host never receives the file. The sender and receiver check the advertised size and the receiver also bounds incoming bytes. Transfers expire in the app after one hour or on exit. A recipient can keep a downloaded copy. Music and direct movie transfers use the same 5 MiB free and 10 MiB Pro caps. For large movies, verify the files match yourself. FJRoom checks file size and exchanges playback state. It does not upload the movie to the host.
 
 **Install the app.** Open [fj.jx3.ir](https://fj.jx3.ir/) over HTTPS. Choose Install in a compatible browser or Share → Add to Home Screen on iOS. The offline notice is cached. Calls require a connection.
 
@@ -66,9 +86,13 @@ Open **More → Shared code** during a call. Type alongside your guests, even in
 | `main.py` | Run Python | MicroPython console with optional input |
 | `test.html`, `index.htm` | Create link | A sandboxed static preview of the selected file |
 | `app.php` | Run PHP | Browser-side PHP 8.4 output and an HTML preview link |
+| `app.js` | Run JS | QuickJS console in a separate worker with a five-second execution deadline and a 16 MiB runtime heap |
+| `settings.json` | Format JSON | Validate and show an indented local result without overwriting shared text |
 | Other extensions | Edit and download | Text only |
 
-Rename the tab to switch languages. Use the archive icon to export all tabs in one ZIP. PHP downloads about 3.7 MiB on first use, including its worker. Choose **Copy preview link** to share a snapshot. Editing the file clears the old link from the panel. The rendered markup is contained in the URL fragment. Anyone with the link can read that snapshot. JavaScript, form submission and external resources are disabled. PHP runs a single file in an isolated browser worker. It has no connection to the host’s PHP process, database or filesystem.
+Use **Code history → Save snapshot** to mark a version before experimenting. Compare it with the current tab, then choose **Restore for everyone** to replace the shared text. Snapshots are local to the current membership. The latest 24 fit within a combined 650,000-character budget. Large changes show the first 350 lines of the changed region.
+
+Rename the tab to switch languages. Use the archive icon to export all tabs in one ZIP. PHP downloads about 3.7 MiB on first use, including its worker. Choose **Copy preview link** to share a snapshot. Editing the file clears the old link from the panel. The rendered markup is contained in the URL fragment. Anyone with the link can read that snapshot. In HTML previews, scripting, form submission and external resources are disabled. Run standalone JavaScript explicitly in a .js tab. PHP runs a single file in an isolated browser worker. It has no connection to the host’s PHP process, database or filesystem.
 
 **Try Python.** Open the `main.py` tab, paste the following and select **Run Python** or press **Ctrl/⌘ + Enter**.
 
@@ -96,18 +120,18 @@ Under **More → Room games**, roll a die or flip a coin. Connected participants
 
 <table>
   <tr>
-    <td width="50%"><a href="./docs/lobby.png"><img src="./docs/lobby.png" alt="Graphite dark lobby" /></a></td>
-    <td width="50%"><a href="./docs/pearl.png"><img src="./docs/pearl.png" alt="Pearl light lobby" /></a></td>
+    <td width="50%"><a href="./docs/phase9-home1440.webp"><img src="./docs/phase9-home1440.webp" alt="English dark lobby" /></a></td>
+    <td width="50%"><a href="./docs/phase9-home1280.webp"><img src="./docs/phase9-home1280.webp" alt="Persian light lobby" /></a></td>
   </tr>
-  <tr><td align="center"><b>Graphite</b> · Dark</td><td align="center"><b>Pearl</b> · Light</td></tr>
+  <tr><td align="center"><b>English</b> · Dark</td><td align="center"><b>فارسی</b> · Light</td></tr>
 </table>
 
 Open **Theme** to choose one of four palettes in either mode or use a photo from your device. The main panels let the backdrop show through. The photo stays in this browser. An optional Pro profile cover is shared with participants.
 
 <p align="center">
-  <img src="./docs/iris.png" width="28%" alt="Iris in the Persian mobile lobby" /> &nbsp;
+  <img src="./docs/phase9-home390.webp" width="28%" alt="Persian mobile lobby" /> &nbsp;
   <img src="./docs/list.png" width="28%" alt="Six seats in list view with the controls on the right" /> &nbsp;
-  <img src="./docs/amber.png" width="28%" alt="Amber in dark mode on a phone" />
+  <img src="./docs/phase9-home360.webp" width="28%" alt="English mobile lobby" />
 </p>
 
 The [mobile profile](./docs/profile-scroll.png) keeps its title and close button in place while you scroll through the account actions.
@@ -138,7 +162,8 @@ Email sign-in uses a one-time code. The first successful verification creates an
 | Seats when hosting | 2–4 | 2–4 | 2–6 |
 | Voice, text and private invitations | ✓ | ✓ | ✓ |
 | Board, code, focus, games, polls and screen viewing | ✓ | ✓ | ✓ |
-| File size per transfer, including music | 5 MiB | 5 MiB | 10 MiB |
+| Notes, session export, captions, soundboard and watch parties | ✓ | ✓ | ✓ |
+| File size per transfer, including music and videos | 5 MiB | 5 MiB | 10 MiB |
 | Personal wallpaper and audio controls | ✓ | ✓ | ✓ |
 | Friends, profile photo and call history | — | ✓ | ✓ |
 | Edit room access, time, seats and password during a call | — | — | ✓ |
@@ -205,8 +230,9 @@ Built by [Daronely.Dev](https://github.com/Daronely). The client draws the backg
 
 - [Vazirmatn](./public/assets/fonts/vazirmatn-LICENSE.txt), [Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt), [Manrope](./public/assets/fonts/manrope-LICENSE.txt) and [Lucide](./public/assets/lucide-LICENSE.txt)
 - [QR Code Generator](./public/assets/qr-LICENSE.txt), [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt), [Shiguredo](./public/assets/voice/shiguredo-LICENSE.txt) and the adapted [Sapphi-red worklet](./public/assets/voice/suppressor-LICENSE.txt)
-- Collaborative editing uses [Yjs](./public/assets/v8/yjs-LICENSE.txt), [lib0](./public/assets/v8/lib0-LICENSE.txt) and [isomorphic.js](./public/assets/v8/isomorphic.js-LICENSE.txt).
-- Local Python runs use [MicroPython WebAssembly](./public/assets/v8/micropython-LICENSE.txt).
-- PHP runs with [php-wasm](./public/assets/v8/php-wasm-LICENSE.txt), its [notices](./public/assets/v8/php-wasm-NOTICE.txt) and the [PHP license](./public/assets/v8/PHP-LICENSE.txt).
-- ZIP exports use [fflate](./public/assets/v8/fflate-LICENSE.txt).
+- Collaborative editing uses [Yjs](./public/assets/v9/yjs-LICENSE.txt), [lib0](./public/assets/v9/lib0-LICENSE.txt) and [isomorphic.js](./public/assets/v9/isomorphic.js-LICENSE.txt).
+- Local Python runs use [MicroPython WebAssembly](./public/assets/v9/micropython-LICENSE.txt).
+- PHP runs with [php-wasm](./public/assets/v9/php-wasm-LICENSE.txt), its [notices](./public/assets/v9/php-wasm-NOTICE.txt) and the [PHP license](./public/assets/v9/PHP-LICENSE.txt).
+- JavaScript runs in [QuickJS WebAssembly](./public/assets/v9/quickjs-LICENSE.txt). The [Markdown and math preview](./public/assets/v9/markdown-LICENSE.txt) uses markdown-it and Temml.
+- ZIP exports use [fflate](./public/assets/v9/fflate-LICENSE.txt).
 - Regional language hint derived from [RIPE NCC delegated resource statistics](https://ftp.ripe.net/pub/stats/ripencc/)

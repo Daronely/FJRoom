@@ -1,5 +1,5 @@
 """Locally generated video and silent WAV. Only synthetic media reaches the other test context."""
-import io,subprocess,wave,os
+import time,io,subprocess,wave,os
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
 url=os.getenv('FJ_TEST_URL','http://127.0.0.1:3012/')
@@ -26,25 +26,32 @@ with sync_playwright() as pw:
     for p in (a,b):tool(p,'watch')
     def media(p,buf):
         p.set_input_files('#filmFile',{'name':'sample.webm','mimeType':'video/webm','buffer':buf})
+    def wait_video(p,condition):
+        # Poll the element from Playwright. The site CSP excludes string evaluation.
+        end=time.monotonic()+17
+        while time.monotonic()<end:
+            if p.locator('#film').evaluate(condition):return
+            p.wait_for_timeout(150)
+        raise AssertionError(condition)
     media(a,movie)
     b.click('#receiveFilm');b.click('#joinFilm')
-    for p in (a,b):p.wait_for_function('document.querySelector("#film").videoWidth===240')
+    for p in (a,b):wait_video(p,'v=>v.videoWidth===240')
     a.locator('#film').evaluate('v=>v.play()')
-    b.wait_for_function('document.querySelector("#film").currentTime>.4')
+    wait_video(b,'v=>v.currentTime>.4')
     a.locator('#film').evaluate('v=>v.pause()')
-    b.wait_for_function('document.querySelector("#film").paused')
+    wait_video(b,'v=>v.paused')
     a.locator('#film').evaluate('v=>v.currentTime=8')
-    b.wait_for_function('Math.abs(document.querySelector("#film").currentTime-8)<0.7')
+    wait_video(b,'v=>Math.abs(v.currentTime-8)<0.7')
     print('WebRTC file consent, video decoding, host play, pause and seek OK')
     large=movie+bytes(6*1048576)
     media(a,large);expect(b.locator('#filmFile')).to_have_count(1)
     expect(b.locator('#receiveFilm')).to_have_count(0)
     media(b,large)
-    b.wait_for_function('document.querySelector("#film").videoWidth===240')
+    wait_video(b,'v=>v.videoWidth===240')
     a.locator('#film').evaluate('v=>v.play()')
-    b.wait_for_function('document.querySelector("#film").currentTime>.4')
+    wait_video(b,'v=>v.currentTime>.4')
     b.click('#followFilm')
-    b.wait_for_function('document.querySelector("#film").paused')
+    wait_video(b,'v=>v.paused')
     print('Over-limit video stays on device, local copy sync and opt out OK')
     for p in (a,b):tool(p,'effects')
     expect(b.locator('#fxMute')).to_have_attribute('aria-pressed','true')

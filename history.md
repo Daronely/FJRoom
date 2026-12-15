@@ -2,6 +2,19 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 2026-12-15 · Phase 9 · A complete session
+
+[Desktop](docs/phase9-home1440.webp) · [Mobile](docs/phase9-home390.webp) · [Tools](docs/phase9-toolbox.webp) · [Notes](docs/phase9-journal.webp) · [Next phases](docs/roadmap.md)
+
+- Rebuilt the lobby around a responsive entry form, a glass audio illustration with animated orbital elements, a lighter phone layout, four room templates and a compact More panel. Adjusted English spacing and icon clearance separately. Preserved theme choice, bidirectional text, touch controls and reduced motion.
+- Added hand raising, floating reactions and FJCaption for opt-in speaker transcription. Device-local processing requires browser and language support. Browser service use and remote sharing each have a separate switch. Mic mute, mic testing and push-to-talk release stop transcription.
+- Added FJNotes with Yjs, Markdown, math preview, clickable task lists and Markdown downloads. FJSession combines current code tabs, the note, a board image, poll summaries and available local messages. The ZIP prompt discloses private messages. A remotely ended call offers an archive for five minutes in the current tab.
+- Added direct opt-in movie transfers, host playback state, local copies for larger movies, synthesized and custom sound effects with an independent volume and listener mute. Kept the existing direct transfer caps and media expiry.
+- Added QuickJS WebAssembly with a restricted worker, JSON checking and formatted output, local code checkpoints, line comparison and conflict-aware shared restoration. Added device-local seven-day focus totals and an erase control. New heavy runtimes load only on use.
+- Extended the test suite with English layout, two-member sessions, movie and effect checks, JS output and JSON validation. Local checks include both themes, all four palettes, both languages, widths down to 320px, real peer connections between test browsers, direct file transfer, microphone state, screen frames, poll totals, guest recovery and host succession. The recognition adapter uses synthetic text. This does not measure real Persian speech accuracy.
+- Published the versioned web client, stylesheet, manifest and public entry. Compared 72 HTTPS resources including three worker responses with the checkout. The signaling protocol, admin release and database remain at their existing versions. A private pilot session verified peer edits, captions using the test adapter, restore and both ZIP downloads. Replaced a Playwright string predicate that the site's content security policy disallowed with element-level media checks. The site policy is unchanged.
+- Refreshed repository guides in four languages, updated the maintainer handoff, documented privacy boundaries, and split the remaining requests across [phases 10–14](docs/roadmap.md).
+
 ## 2026-12-15 · Phase 8.1 · Touch and screen quality
 
 - Added local two-finger zoom, pan, reset and keyboard navigation on the board. Zoom never changes the shared coordinates or PNG bounds. Separated Persian participant names and file sizes in transfer rows.

@@ -14,9 +14,15 @@
 <p align="center"><img width="100%" src="./docs/group.png" alt="四个浏览器使用模拟麦克风进行通话测试"/></p>
 <details>
 <summary>浅色与深色外观</summary>
-<img width="49%" src="./docs/lobby.png" alt="Graphite"/> <img width="49%" src="./docs/pearl.png" alt="Pearl"/>
+<img width="49%" src="./docs/phase9-home1440.webp" alt="Graphite"/> <img width="49%" src="./docs/phase9-home1280.webp" alt="Pearl"/>
 </details>
 <p align="center"><a href="./docs/editor.webp"><img width="100%" src="./docs/editor.webp" alt="FJRoom · 共享代码"/></a></p>
+
+## FJRoom 9 新功能
+
+使用房间模板、举手和实时表情，与同伴一起编辑支持公式和任务清单的 Markdown 笔记。会议 ZIP 包含代码、笔记、白板、投票结果和此设备上的消息，包括私聊。还可同步观看视频、使用音效板、查看专注统计、保存和比较本地代码快照、运行 JavaScript 和格式化 JSON。语音识别取决于浏览器和语言包。使用浏览器的在线语音服务需要单独同意。
+
+[![FJRoom 9](./docs/phase9-toolbox.webp)](./docs/roadmap.md)
 
 ## 第一次通话
 

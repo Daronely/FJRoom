@@ -5,17 +5,17 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 ## Establish the baseline
 
 1. Read [README.md](./README.md), [history.md](./history.md), [architecture](./docs/architecture.md), [deployment](./docs/deployment.md) and [testing](./docs/testing.md). Inspect Git status, branch ancestry, upstream changes and any active reviews before editing.
-2. The public repository is [Daronely/FJRoom](https://github.com/Daronely/FJRoom). The pilot is [fj.jx3.ir](https://fj.jx3.ir/). The owner requested publication to main for phases five through eight. Treat later deployment and merge requests according to their current instructions. Preserve independent changes, including the Persian, Russian and Chinese guides.
+2. The public repository is [Daronely/FJRoom](https://github.com/Daronely/FJRoom). The pilot is [fj.jx3.ir](https://fj.jx3.ir/). The owner requested publication to main for phases five through nine. Treat later deployment and merge requests according to their current instructions. Preserve independent changes, including the Persian, Russian and Chinese guides.
 3. Work on a disposable local deployment before changing a live site. Keep credentials, mail, real profile data, database copies, invitation URLs, logs and private host configuration out of Git and public screenshots. Obtain credentials through an authorized private mechanism if needed. This document contains none.
 
 ## Runtime map
 
 | Concern | Files and behavior |
 |---|---|
-| Entry | `public/index.html` loads `assets/v8/start.min.js` and `assets/room8.min.css`. Edit the named source modules first. |
+| Entry | `public/index.html` loads `assets/v9/start.min.js` and `assets/room9.min.css`. Edit the named source modules first. |
 | Main state | `app.js` handles entry, invitations, the home menu and active-call return. `room.js` handles presence, roster changes, expiry, signaling and cleanup. `peer.js` owns one RTCPeerConnection and data channel per remote member. |
 | Audio | `audio.js` owns playback, mute gates and preferences. `voice.js` constructs the audio pipeline. `sound.js` owns live settings and private preview. `recorder.js` is an AudioWorklet. `output.js` presents a phone-only playback level switch. Keep the model and worklets under the same origin. |
-| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v8/refine, v8/work. Admin loads separate styles. |
+| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc. Admin loads separate styles. |
 | Accounts | `profile.js` and `usage.js` display plan, history and data estimates. `src/Accounts.php` manages email codes, sessions and cumulative totals. `src/Community.php` enforces friendship and discovery. `src/Manager.php` backs `public/admin/`. |
 | Collaboration | `studio.js` implements shared code, tab actions and games in the room. `collab.js` exports Yjs as a lazy local bundle. Messages use the existing data channel. |
 | Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel7.js` edits the catalog and creator. |
@@ -48,12 +48,23 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 - The manager panel has a dedicated lifetime action with a confirmation. Cache control is scoped to public/admin/.htaccess. Use disposable accounts for subscription tests. Production inspections must respect real account privacy.
 - Python runs on an explicit action in the active .py tab. The stdin field and results are private. The current MicroPython build is pinned. Keep the worker separate from WebRTC, verify the JS bridge guard after dependency updates and confirm the restrictive effective CSP on engine.php over HTTPS. The site-wide Apache headers may otherwise override the worker response. Neither program text nor stdin belongs on the server. Do not forward data-channel messages to the execution worker.
 
+## Phase nine
+
+- The public entry loads release 9. The room transport still advertises protocol 8. The admin panel and server are unchanged. Keep version numbers independent when updating cached clients.
+- Read [the roadmap](docs/roadmap.md). Phase 9 shipped the prioritized group tools. Next milestones cover connectivity and actual device checks, social features, the expanded editor, recurring groups and games.
+- `studio.js` owns the shared Yjs document. The historical view ID `notes` means code. `journal` is FJNotes. `markdown.js` is built separately and loads on preview. Scheduling, identity and permissions belong outside Yjs.
+- `session.js` exports current documents, board PNG, text and JSON chat and aggregate poll history. Private chat is included. Keep the disclosure by the button and discard the remote-end archive on timeout, new call or explicit dismissal. Never log ZIP contents.
+- `live.js` gates speech on an enabled mic. Never fall back to off-device recognition automatically. Caption sharing and the browser service have independent consent. Test audio isolation, PTT release and normal mute. A test adapter cannot establish Persian recognition quality.
+- `media.js` uses Drop tagged transfers and ephemeral media objects. Movie state follows the verified host. Effects start muted for listeners. Keep file caps, accept gestures and one-hour cleanup when changing the player.
+- `revisions.js` handles membership-local code snapshots. Shared restore checks whether text changed since the diff opened. `study.js` stores only day totals on this browser. `js-worker.js` runs QuickJS in a fresh restricted worker. Keep scripts out of HTML previews.
+- Rebuild with npm, check both reading directions including 320px English and run the [version nine checks](docs/testing.md#version-nine). Verify release assets over HTTPS before changing the public entry. The last test accounts and calls were synthetic.
+
 ## Phase eight workrooms
 
 - Keep the call toolbar short. Files and Screen open directly. More opens the board, code, focus, poll, music, games and diagnostics. Test #studio at 320px in both directions and check expanded drawing in landscape. Use tests/tools_layout.py, work.py, boundaries.py, install.py and webcode.py. Release 8.1 keeps assets under v8. Pan and zoom apply to the local SVG viewBox only. A change to shared code must invalidate any preview link in the panel.
 - board.js uses the existing Yjs document. Use vault.js for reload recovery. Never persist attachments, audio or capture streams there. Chat and block state live in chat.js. The official Drop clients bound size in both directions and clean up object URLs. Party uses the same transfer path.
 - Maintain the distinction between creator, live owner and original offerer. Schema 007 adds host succession, inactivity and reports. Schema 008 adds lobby availability and five-minute account-bound invitations. Run tests/workrooms.php and the local-only tests/invite.py after changes to this path.
-- Match file types on rename as well as tab changes. Run Python and PHP locally only after explicit input. Preview links contain their snapshot. Keep the restrictive worker policy in public/assets/v8/.htaccess and opaque sandbox in public/preview/. Keep admin files and the badge in sync. The offline worker caches only the fallback page.
+- Match file types on rename as well as tab changes. Run Python, JavaScript and PHP locally only after explicit input. Preview links contain their snapshot. Keep the restrictive worker policy in public/assets/v9/.htaccess and opaque sandbox in public/preview/. Keep admin files and the badge in sync. The offline worker caches only the fallback page.
 - The current host is PHP and SQLite. A coturn REST configuration is supported but no relay is provisioned. Keep the six-person limit until cross-network and load tests support a change. See [the proposed roadmap](./docs/roadmap.md) for infrastructure and payment dependencies.
 
 ## Make and verify a change

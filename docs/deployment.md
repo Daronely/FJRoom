@@ -73,3 +73,13 @@ The region table is generated from the [RIPE NCC delegated statistics](https://f
 ### Relay setup
 
 The example configuration documents the optional `turn` array. Provide an external coturn endpoint using its REST secret in the private environment. Bootstrap issues an expiring username and HMAC credential. Keep the service shared secret outside public files and source control. Validate the response without printing credentials, then verify that a relay candidate actually carries audio between independent networks. The PHP host does not run coturn or an SFU.
+
+## Version nine
+
+From a working version eight installation, the changes are client-only. Keep the existing admin entry, API, migrations, mail, secrets and private database in place. The protocol version remains 8.
+
+1. Use `npm ci --ignore-scripts` and `npm run build` in the checkout, or serve the prebuilt assets. Review the generated diff before upload.
+2. Stage all of `public/assets/v9/` with its worker-specific `.htaccess`, and `public/assets/room9.min.css`. Leave older assets in place for already open tabs.
+3. Compare the delivered bundles and WASM files with the intended release over HTTPS. Request `assets/v9/engine.php?v=9&lang=js` and repeat for `py` and `php`. Each must return the correct worker bytes and restrict network, script and worker permissions. Verify the Markdown preview and Yjs dynamic imports separately.
+4. Replace `app.webmanifest` and then `index.html` after checking live copies for independent changes. Test a fresh English visit, a Persian phone session, direct transfers, output isolation and ZIP downloads. Use synthetic files and private rooms.
+5. Restore the previous public index and manifest to roll back. This upgrade adds no database tables. A user editing local-only session data should export before changing clients.
