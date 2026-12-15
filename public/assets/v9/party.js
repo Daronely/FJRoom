@@ -1,10 +1,12 @@
 import { el, action, notify } from './ui.js?v=9';
 import { t } from './language.js?v=9';
+import * as audio from './audio.js?v=9';
 const ttl = 3600000;
 export class Party {
   constructor(tools) {
     this.tools = tools;
     this.audio = new Audio();
+    this.listening = true;
     this.queue = [];
     this.index = 0;
     this.audio.onended = () => {
@@ -26,15 +28,26 @@ export class Party {
       if (this.position?.isConnected) this.position.textContent = this.time();
     }, 1000);
   }
+  get live() {
+    return !!this.tools.room.peers.get(this.remote)?.peer.music;
+  }
+  get playing() {
+    return this.live ? this.listening && this.state?.playing : !this.audio.paused;
+  }
   time() {
-    const seconds = Math.floor(this.audio.currentTime);
+    const seconds = Math.floor(this.live ? this.state.position : this.audio.currentTime);
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
   get track() {
     return this.queue[this.index];
   }
-  release() {
+  pause() {
     this.audio.pause();
+    if (this.broadcasting) this.tools.publish('music', null);
+    this.broadcasting = false;
+  }
+  release() {
+    this.pause();
     this.audio.removeAttribute('src');
     this.audio.load();
     if (this.url) URL.revokeObjectURL(this.url);
@@ -46,13 +59,15 @@ export class Party {
     this.release();
     this.queue = [];
     this.index = 0;
-    this.listening = false;
+    this.following = false;
     this.remote = null;
     this.state = null;
   }
   close() {
     clearInterval(this.clock);
     this.reset();
+    this.source?.disconnect();
+    this.output?.stream.getTracks().forEach((track) => track.stop());
   }
   detach(id) {
     if (id === this.remote) {
@@ -61,11 +76,16 @@ export class Party {
     }
   }
   ready(id) {
+    if (this.broadcasting) this.tools.publish('music', this.output.stream.getAudioTracks()[0], id);
     for (const tr of this.queue) this.offer(tr, id);
     this.sync(id);
   }
   offer(tr, id) {
-    const prev = [...this.tools.drop.items.values()].find((i) => i.peer === id && i.track === tr.id && i.out);
+    // Older tabs still require the listener's explicit acceptance for file transfers.
+    if (this.tools.room.peers.get(id)?.peer.music) return;
+    const prev = [...this.tools.drop.items.values()].find(
+      (i) => i.peer === id && i.track === tr.id && i.out && i.state !== 'cancelled',
+    );
     if (!prev) this.tools.drop.send(tr.file, id, tr.id);
   }
   sync(id) {
@@ -84,6 +104,7 @@ export class Party {
   }
   receive(other, m) {
     if (
+      typeof m.playing !== 'boolean' ||
       !Array.isArray(m.tracks) ||
       m.tracks.length > 5 ||
       !m.tracks.every(
@@ -109,13 +130,16 @@ export class Party {
     this.queue = m.tracks;
     this.index = m.index;
     this.state = m;
-    if (this.current !== this.track?.id) this.release();
-    if (this.listening) this.align();
-    if (diff) this.refresh();
+    if (this.current && this.current !== this.track?.id) this.release();
+    if (!this.live && this.following) this.align();
+    if (diff) {
+      audio.playbackState();
+      this.refresh();
+    }
   }
   offered() {
     return [...this.tools.drop.items.values()].find(
-      (i) => !i.out && i.track === this.track?.id && i.peer === this.remote,
+      (i) => !i.out && i.track === this.track?.id && i.peer === this.remote && i.state !== 'cancelled',
     );
   }
   load(tr, file) {
@@ -125,20 +149,32 @@ export class Party {
     this.url = URL.createObjectURL(file);
     this.audio.src = this.url;
   }
-  play() {
-    this.audio
-      .play()
-      .then(() => {
-        if (this.tools.host) this.sync();
-        this.refresh();
-      })
-      .catch(() => {
-        this.listening = false;
-        notify(
-          t('برای پخش، فایل صوتی معتبر انتخاب و دوباره تلاش کن.', 'Check the audio file and tap play again.'),
-        );
-        this.refresh();
-      });
+  async play() {
+    const url = this.url;
+    try {
+      const ctx = audio.unlock();
+      if (ctx && !this.source) {
+        this.source = ctx.createMediaElementSource(this.audio);
+        this.source.connect(audio.monitor());
+      }
+      if (this.tools.host && audio.supportsRoomAudio && !this.output) {
+        this.output = ctx.createMediaStreamDestination();
+        this.source.connect(this.output);
+      }
+      if (this.tools.host && this.output) {
+        this.broadcasting = true;
+        this.tools.publish('music', this.output.stream.getAudioTracks()[0]);
+      }
+      await this.audio.play();
+      if (this.url !== url) return;
+    } catch (error) {
+      if (this.url !== url || error.name === 'AbortError') return;
+      this.pause();
+      this.following = false;
+      notify(t('فایل صوتی را بررسی کن و دوباره پخش را بزن.', 'Check the audio file and tap play again.'));
+    }
+    if (this.tools.host) this.sync();
+    this.refresh();
   }
   align() {
     const item = this.offered(),
@@ -177,7 +213,7 @@ export class Party {
     body.replaceChildren();
     const host = this.tools.host;
     const art = el('div', undefined, 'record');
-    art.classList.toggle('spinning', !this.audio.paused);
+    art.classList.toggle('spinning', !!this.playing);
     body.append(art);
     if (host) {
       const input = el('input');
@@ -217,7 +253,7 @@ export class Party {
               this.load(tr, tr.file);
               this.play();
             } else {
-              this.audio.pause();
+              this.pause();
               this.sync();
               this.refresh();
             }
@@ -228,6 +264,20 @@ export class Party {
         controls.append(play);
         if (this.index + 1 < this.queue.length)
           controls.append(action(t('بعدی', 'Next'), 'arrow-right', () => this.next()));
+      } else if (this.live) {
+        const listen = action(
+          this.listening ? t('قطع موسیقی برای من', 'Mute music') : t('شنیدن موسیقی', 'Unmute music'),
+          this.listening ? 'volume-2' : 'volume-x',
+          () => {
+            audio.unlock();
+            this.listening = !this.listening;
+            audio.playbackState();
+            this.refresh();
+          },
+        );
+        listen.id = 'songMute';
+        listen.setAttribute('aria-pressed', String(!this.listening));
+        controls.append(listen);
       } else {
         const item = this.offered();
         if (item?.state === 'offer')
@@ -245,11 +295,11 @@ export class Party {
         else if (item?.file)
           controls.append(
             action(
-              this.listening ? t('توقف شنیدن', 'Stop listening') : t('گوش می‌دهم', 'Listen along'),
+              this.following ? t('توقف شنیدن', 'Stop listening') : t('گوش می‌دهم', 'Listen along'),
               'headphones',
               () => {
-                this.listening = !this.listening;
-                if (this.listening) this.align();
+                this.following = !this.following;
+                if (this.following) this.align();
                 else this.audio.pause();
                 this.refresh();
               },
@@ -281,10 +331,12 @@ export class Party {
               'فقط صدای مجاز · تا پنج آهنگ · همان محدودیت فایل‌ها',
               'Only audio you can share. Up to five tracks. File limits apply.',
             )
-          : t(
-              'میزبان پخش را کنترل می‌کند. دریافت آهنگ با تأیید شماست.',
-              'The host controls playback. Accept a track to receive it.',
-            ),
+          : this.track && !this.live
+            ? t('برای شنیدن، آهنگ را بپذیر.', 'Accept the track to listen.')
+            : t(
+                'میزبان برای همه پخش می‌کند. می‌توانی صدا را برای خودت قطع کنی.',
+                'The host plays music for everyone. You can mute it here.',
+              ),
         'caption',
       ),
     );

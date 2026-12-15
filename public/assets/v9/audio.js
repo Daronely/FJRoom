@@ -11,6 +11,11 @@ let stream,
   deaf = false,
   desired = false;
 const outputs = new Map();
+let roomOutput;
+export const supportsRoomAudio = !!(
+  globalThis.AudioContext?.prototype.createMediaStreamDestination &&
+  globalThis.AudioContext.prototype.createMediaElementSource
+);
 export const phone = !!(
   navigator.userAgentData?.mobile ||
   /iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) ||
@@ -30,11 +35,23 @@ export function setQuiet(value) {
   playbackState();
 }
 const mutedPeers = new Set();
-function playbackState() {
-  for (const [id, output] of outputs) {
+export const silenced = () => testing || deaf;
+// Only local monitoring goes through this bus. Outgoing streams never contain mic or remote audio.
+export function monitor() {
+  if (!roomOutput) {
+    roomOutput = context.createGain();
+    roomOutput.connect(context.destination);
+    playbackState();
+  }
+  return roomOutput;
+}
+export function playbackState() {
+  const master = silenced() ? 0 : quiet ? 0.15 : 1;
+  if (roomOutput) roomOutput.gain.value = master;
+  for (const [id, { output, level }] of outputs) {
     const route = routes.get(id);
-    const off = testing || deaf || mutedPeers.has(id);
-    const scale = volume(id) * (quiet ? 0.15 : 1);
+    const scale = master * (level ? level() : mutedPeers.has(id) ? 0 : volume(id));
+    const off = scale === 0;
     if (route) {
       output.muted = true;
       const gain = route.level.gain;
@@ -95,9 +112,17 @@ export const track = () => stream?.getAudioTracks()[0] || null;
 export const isDeaf = () => deaf;
 export const wantsMic = () => desired;
 
+function showPlayButton() {
+  $('play').hidden = !pending.size && (!context || context.state === 'running');
+}
 export function unlock() {
-  if (!context && globalThis.AudioContext) context = makeContext();
-  context?.resume().catch(() => {});
+  if (!context && globalThis.AudioContext) {
+    context = makeContext();
+    context.onstatechange = showPlayButton;
+    showPlayButton();
+  }
+  if (context && context.state !== 'running') context.resume().catch(showPlayButton);
+  return context;
 }
 async function play(output) {
   try {
@@ -106,10 +131,10 @@ async function play(output) {
   } catch {
     if (output.srcObject) pending.add(output);
   }
-  $('play').hidden = !pending.size;
+  showPlayButton();
 }
-export function attachRemote(id, stream) {
-  const previous = outputs.get(id);
+export function attachRemote(id, stream, mediaLevel) {
+  const previous = outputs.get(id)?.output;
   if (previous) {
     const route = routes.get(id);
     route?.source.disconnect();
@@ -120,7 +145,7 @@ export function attachRemote(id, stream) {
     pending.delete(previous);
     outputs.delete(id);
   }
-  $('play').hidden = !pending.size;
+  showPlayButton();
   if (!stream) {
     mutedPeers.delete(id);
     return;
@@ -130,9 +155,9 @@ export function attachRemote(id, stream) {
   output.muted = deaf || testing || mutedPeers.has(id);
   output.volume = volume(id);
   output.srcObject = stream;
-  outputs.set(id, output);
+  outputs.set(id, { output, level: mediaLevel });
   // Mobile WebKit can ignore HTMLMediaElement.volume. Use a single audible Web Audio route.
-  if (phone && context) {
+  if ((phone || mediaLevel) && context) {
     try {
       const source = context.createMediaStreamSource(stream);
       const level = context.createGain();
@@ -254,7 +279,8 @@ export function stop() {
   for (const id of outputs.keys()) attachRemote(id, null);
   levels.clear();
   context?.close().catch(() => {});
-  context = null;
+  context = roomOutput = null;
+  showPlayButton();
 }
 
 export function isolate(active, changed) {

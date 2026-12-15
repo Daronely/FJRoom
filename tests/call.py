@@ -30,6 +30,8 @@ def new_window(browser, width=1280, height=820):
       window.RTCPeerConnection = class extends RTC {
         constructor(opts) { super(opts); window.connections.push(this); }
       };
+      window.voicePlayer=()=>players.find(p=>p.srcObject?.getAudioTracks()[0]===
+        connections.at(-1).getReceivers().find(r=>r.track.kind==='audio').track);
     }""")
     return page
 
@@ -47,7 +49,7 @@ def paused(a,b,packets):
     # actual sender, packets received and playback mute independently.
     assert b.evaluate('connections.at(-1).getSenders()[0].track===null')
     assert audio_stats(a)['packets']==packets
-    assert a.evaluate('players.at(-1).muted')
+    assert a.evaluate('voicePlayer().muted')
 
 def live(page):
     try:
@@ -157,7 +159,7 @@ with sync_playwright() as pw:
     while monotonic()<deadline and audio_stats(a)['energy']-before<.01:
         a.wait_for_timeout(100)
     assert audio_stats(a)['energy']-before>.01
-    assert a.evaluate('!players.at(-1).muted')
+    assert a.evaluate('!voicePlayer().muted')
     print('Live gain, revert, private recording and replay, restored remote audio OK',flush=True)
     b.click('#closeSound')
     b.click('#brand')

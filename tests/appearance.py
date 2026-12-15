@@ -41,11 +41,13 @@ with sync_playwright() as pw:
         p.reload()
         expect(p.locator('#wallpaper')).to_be_visible()
         expect(p.locator('html')).to_have_attribute('data-mode',mode)
-        assert p.evaluate("""()=>['#room','#lobby','#personal'].every(id=>{
+        assert p.evaluate("""()=>['#room','#lobby'].every(id=>{
            const color=getComputedStyle(document.querySelector(id)).backgroundColor;
            const [r,g,b,a]=color.match(/[.0-9]+/g).map(Number);
            return r===g && g===b && a>0 && a<.7;
         })""")
+        # Recent calls now live inside the profile dialog and have no panel of their own.
+        expect(p.locator('#personal')).to_have_css('background-color','rgba(0, 0, 0, 0)')
         p.screenshot(path=out/('custom-'+mode+'.png'),animations='disabled')
     p.tap('#theme')
     p.tap('[data-wall=silk]')
@@ -55,6 +57,13 @@ with sync_playwright() as pw:
     p.fill('#name','Alex')
     p.tap('#start')
     expect(p.locator('#speaker')).to_be_visible()
+    for width in [320, 360, 390]:
+        p.set_viewport_size({'width':width,'height':844})
+        for button in ('#react', '#speaker'):
+            # Measure layout independently of the call's scale-in animation.
+            box = p.locator(button).evaluate('e=>[e.offsetWidth,e.offsetHeight,getComputedStyle(e).borderRadius]')
+            assert box == [42,42,'50%'], (width,button,box)
+        assert p.locator('.viewrow').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
     p.tap('#speaker')
     expect(p.locator('#speaker')).to_have_attribute('aria-pressed','false')
     expect(p.locator('#modal')).to_be_hidden()

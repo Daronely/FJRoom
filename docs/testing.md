@@ -140,16 +140,20 @@ Use the disposable server and screenshot directory from the beginning of this gu
 
 ```sh
 python3 tests/english.py
+python3 tests/compact.py
 python3 tests/themes.py
 python3 tests/tools_layout.py
 python3 tests/session.py
 python3 tests/media.py
+python3 tests/room_audio.py
 python3 tests/webcode.py
 python3 tests/work.py
 python3 tests/install.py
 ```
 
+- `compact.py` checks lobby alignment, the 42 × 42 reaction button and soundboard spacing at five viewport sizes. `tools_layout.py` also exercises the waveform on hover. Use `accounts.py` with the local mail fixture to check Profile → Recent calls with ten entries.
 - English checks LTR, control dimensions, narrow layouts, both themes, templates and joining at 320, 390, 820, 1280 and 1440 pixels. The tools sweep includes both languages. Inspect screenshots for decorative overlaps that DOM bounds cannot detect.
 - Session checks a real two-browser call, mixed languages, a clickable checklist, math, hand signals, reactions, study timing, code snapshots and restoration. It opens the ZIP on both sides of host closure. SpeechRecognition is deliberately stubbed to test consent and stopping. Check real speech, word quality and permission prompts separately on supported devices.
 - Media generates a short synthetic WebM and a silent WAV. It checks acceptance, decoding, host play/pause/seek, local copy mode above the cap, listener mute and custom audio triggers. It cannot measure perceived A/V sync over a cellular network.
+- `room_audio.py` observes test tones at the Web Audio output in three isolated Chromium contexts, including a late join and an emulated phone. It tests playback without opening a panel, simultaneous music and guest clips, pause, deafen, independent mute and recovery after reloading the listener. If local UDP is unavailable, configure a disposable loopback TURN service with TCP transport for this suite. Never commit relay credentials.
 - Webcode tests JavaScript without DOM or fetch, exceptions, valid and malformed JSON, passive HTML, PHP output, MicroPython, extension changes and ZIP contents. Retain the existing revision-independent checks for calls, audio, account scroll, drag gestures and screen capture.

@@ -29,6 +29,11 @@ function startRoom(bool $saved=false): array {
     return [$a,$b];
 }
 [$a,$b]=startRoom();
+ensure($room['A']->handle('sync',$a)['peers'][0]['client']===8);
+$b['epoch']=$room['B']->handle('resume',['roomAudio'=>true]+$b)['epoch'];
+ensure($room['A']->handle('sync',$a)['peers'][0]['client']===9);
+$b['epoch']=$room['B']->handle('resume',$b)['epoch'];
+ensure($room['A']->handle('sync',$a)['peers'][0]['client']===8);
 $trust=['operation'=>'trust','target'=>$b['member']];
 denied('host',fn()=>$room['B']->handle('moderate',$trust+$b));
 denied('gone',fn()=>$room['A']->handle('moderate',['operation'=>'handoff','target'=>identifier()]+$a));

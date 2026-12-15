@@ -113,6 +113,16 @@ export class Tools {
   broadcast(data, id) {
     this.studio.send(data, id);
   }
+  async publish(kind, track, recipient) {
+    const sends = [];
+    for (const [id, { peer }] of this.room.peers) {
+      if (recipient && recipient !== id) continue;
+      sends.push(peer.publish(kind, track));
+    }
+    const results = await Promise.allSettled(sends);
+    if (track && !this.room.done && results.some((r) => r.status === 'rejected'))
+      notify(t('صدا به بعضی اعضا نرسید.', 'Some members could not receive audio.'));
+  }
   ready(id) {
     this.captions.ready(id);
     this.effects.ready(id);
@@ -130,6 +140,7 @@ export class Tools {
     this.watch.reset();
     this.watch.refresh();
     this.party.reset();
+    audio.playbackState();
     if (this.host) {
       this.syncFocus();
       this.syncPoll();
@@ -208,6 +219,9 @@ export class Tools {
   }
   detach(id) {
     this.drop.detach(id);
+    this.effects.detach(id);
+    this.publish('music', null, id);
+    this.publish('clip', null, id);
     this.focused.delete(id);
     this.party.detach(id);
     this.watch.detach(id);

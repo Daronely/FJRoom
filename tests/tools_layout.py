@@ -28,6 +28,10 @@ with sync_playwright() as pw:
     for lang,width,height in [('en',320,600),('fa',360,720),('en',390,844),('en',768,1024),('en',1024,720),('fa',1024,730),('en',1440,900)]:
         p.set_viewport_size({'width':width,'height':height})
         if p.locator('html').get_attribute('lang')!=lang:p.click('#language')
+        assert p.locator('#react').evaluate('''e=>{
+            const r=e.getBoundingClientRect();
+            return r.width===r.height && r.width>=38 && getComputedStyle(e).borderRadius==='50%';
+        }'''),(lang,width)
         p.click('#moreTools')
         check('more')
         for view in ['board','notes','games','focus','party','poll','diagnostics','journal','effects','watch','captions','sessionZip']:
@@ -41,6 +45,18 @@ with sync_playwright() as pw:
                     p.set_viewport_size({'width':width,'height':height})
             if view=='notes':expect(p.locator('#editor')).to_be_visible()
             if view=='journal':expect(p.locator('#journalText')).to_be_visible()
+            if view=='effects':
+                p.emulate_media(reduced_motion='no-preference')
+                p.hover('#fx-sparkle')
+                p.wait_for_timeout(350)
+                assert p.locator('.fx-grid button').evaluate_all('''pads=>pads.length===4 && pads.every(pad=>{
+                    const r=pad.querySelector("span").getBoundingClientRect();
+                    return [...pad.querySelectorAll('i')].every(bar=>{
+                        const b=bar.getBoundingClientRect();
+                        return b.top>=r.top && b.bottom<=r.bottom && b.left>=r.left && b.right<=r.right;
+                    });
+                })'''),(lang,width,'waveform overflow')
+                p.emulate_media(reduced_motion='reduce')
             check(view)
             p.click('#backTools')
         for view in ['filesTool','screenTool']:

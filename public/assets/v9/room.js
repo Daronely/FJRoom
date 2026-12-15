@@ -159,7 +159,7 @@ export class Room {
   }
   async start(resume) {
     if (resume) {
-      const result = await post('resume', this.details());
+      const result = await post('resume', { ...this.details(), roomAudio: audio.supportsRoomAudio });
       if (this.done) return;
       this.info.epoch = result.epoch;
       this.controls.update(result);
@@ -383,6 +383,10 @@ export class Room {
       },
       file: (ch) => (active() && !entry.blocked ? tools.drop.channel(other, ch) : ch.close()),
       blocked: () => entry.blocked,
+      level: (kind) => {
+        if (kind === 'music') return other.owner && tools.party.playing ? 1 : 0;
+        return tools.effects.mute ? 0 : tools.effects.volume;
+      },
       screen: () => (entry.blocked ? null : tools.track),
       rate: () => tools.rate(),
       audio: (stream) => {
@@ -437,7 +441,7 @@ export class Room {
     try {
       if (this.resuming) {
         this.resuming = false;
-        const resumed = await post('resume', this.details());
+        const resumed = await post('resume', { ...this.details(), roomAudio: audio.supportsRoomAudio });
         if (this.done) return;
         this.info.epoch = resumed.epoch;
         this.save();

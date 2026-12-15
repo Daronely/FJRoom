@@ -14,10 +14,24 @@ export class Peer {
     const pc = this.pc;
     this.transceiver = initiator ? pc.addTransceiver('audio', { direction: 'sendrecv' }) : null;
     if (initiator && other.client >= 8) this.video = pc.addTransceiver('video', { direction: 'sendrecv' });
-    pc.ontrack = ({ track }) => {
+    // Audio sections always appear in voice, host music, custom effect order.
+    if (initiator && audio.supportsRoomAudio && other.client >= 9) {
+      this.music = pc.addTransceiver('audio', { direction: 'sendrecv' });
+      this.clip = pc.addTransceiver('audio', { direction: 'sendrecv' });
+    }
+    pc.ontrack = ({ track, transceiver }) => {
       if (!this.closed && track.kind === 'video') events.video(new MediaStream([track]));
       if (!this.closed && track.kind === 'audio') {
         const stream = new MediaStream([track]);
+        const index = this.audioSections().indexOf(transceiver);
+        if (index !== 0) {
+          const kind = ['voice', 'music', 'clip'][index];
+          if (kind && this.other.client >= 9)
+            audio.attachRemote(transceiver, stream, () =>
+              this.closed || this.events.blocked() ? 0 : this.events.level(kind),
+            );
+          return;
+        }
         audio.attachRemote(this.other.id, stream);
         events.audio(stream);
       }
@@ -44,6 +58,14 @@ export class Peer {
     this.watch(15000);
   }
 
+  audioSections() {
+    return this.pc.getTransceivers().filter((t) => t.receiver.track.kind === 'audio');
+  }
+  async publish(kind, track) {
+    const sender = this[kind]?.sender;
+    if (!sender || this.closed) return;
+    await sender.replaceTrack(this.events.blocked() ? null : track);
+  }
   async share(track) {
     if (!this.video || this.closed) return;
     const s = this.video.sender;
@@ -151,10 +173,12 @@ export class Peer {
       }
       this.waiting = [];
       if (data.type === 'offer') {
-        // Reuse the offered audio section. A second transceiver leaves the
-        // answerer's microphone on an unnegotiated section.
-        this.transceiver = pc.getTransceivers().find((t) => t.receiver.track.kind === 'audio');
+        // Reuse offered sections, including after an ICE restart.
+        [this.transceiver, this.music, this.clip] = this.audioSections();
         this.transceiver.direction = 'sendrecv';
+        if (this.music && this.clip && this.other.client >= 9) {
+          this.music.direction = this.clip.direction = 'sendrecv';
+        }
         this.video = pc.getTransceivers().find((t) => t.receiver.track.kind === 'video');
         if (this.video) {
           this.video.direction = 'sendrecv';
@@ -232,5 +256,6 @@ export class Peer {
     this.channel?.close();
     this.pc.close();
     audio.attachRemote(this.other.id, null);
+    for (const section of [this.music, this.clip]) if (section) audio.attachRemote(section, null);
   }
 }

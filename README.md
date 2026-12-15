@@ -35,7 +35,7 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 | More → Shared notes | Edit Markdown together. Use `- [ ]` for a task and `$x^2$` for inline math. Preview supports clickable tasks. Download a Markdown copy at any time. |
 | More → Live captions | Select English or Persian and start with an open mic. Each speaker chooses whether to share their own final text. The last 35 lines appear in this panel. |
 | More → Watch together | Hosts choose a supported video. Guests accept the transfer and join playback. Play, pause and seeking follow the host. Above the transfer cap, everyone selects the same local video. |
-| More → [Soundboard](./docs/phase9-en-390-effects.webp) | Play four synthesized effects or share a custom audio file up to 1 MiB. Only its first six seconds play. Other people's sounds are off until enabled. Adjust the volume independently. |
+| More → [Soundboard](./docs/phase9-en-390-effects.webp) | Tap a pad or play the first six seconds of a custom clip up to 1 MiB. Everyone hears effects by default. Change the volume or mute others’ effects here. |
 | More → Export session | Get the code tabs, Markdown, board PNG, poll counts and locally available chat. The exit dialog also offers the ZIP. |
 
 **Caption privacy.** Local recognition needs a supported browser and an installed language pack. An unavailable pack keeps recognition off. The separate browser-service option may send audio to its provider. Sharing text is a second choice. Muting stops recognition. Translation is on the [roadmap](./docs/roadmap.md).
@@ -62,14 +62,14 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 | **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. The microphone stays independent. Screen bitrate adapts to each connection. Unsupported devices can watch. |
 | **More → Focus** | The host sets a goal and selects 15, 25, 45 or 60 minutes. The room shares a countdown and a five-minute break. Select **I’m focusing** to count time while the timer runs. A seven-day chart stays on this device and can be cleared. |
 | **More → Poll** | The host asks a question with two to four choices. Each member can change their vote. Votes are visible to room members. |
-| **More → Listen along** | Queue up to five audio files you can legally share. The host controls playback. Listeners accept each track and opt into playback. |
+| **More → Listen along** | The host can queue up to five tracks they have permission to share. The room hears the live music even with microphones off. Choose **Mute music** to silence it just for you. |
 | **More → Call health** | Inspect microphone state, audio settings, round-trip time, jitter and received audio packet loss. A dash means the browser has no sample yet. |
 | **Chat or participant ⋯** | Reply, react or send a message to one person. Block a participant locally or submit a report for manager review. |
 | **Invite → Invite online friends** | Signed-in hosts can invite accepted friends who are active in the lobby. Look under Friends for incoming invites. They expire after five minutes. |
 
 **What survives a refresh?** Reopen the same tab during the active membership lease to recover up to 150 messages, poll summaries, board, notes, snapshots and editor state from IndexedDB when available. Explicit exit clears the local session. Abandoned records expire after 24 hours and are pruned on a subsequent visit. Export your work before leaving.
 
-**What happens to a file?** FJDrop uses a WebRTC data channel. The PHP host never receives the file. The sender and receiver check the advertised size and the receiver also bounds incoming bytes. Transfers expire in the app after one hour or on exit. A recipient can keep a downloaded copy. Music and direct movie transfers use the same 5 MiB free and 10 MiB Pro caps. For large movies, verify the files match yourself. FJRoom checks file size and exchanges playback state. It does not upload the movie to the host.
+**What happens to a file?** FJDrop uses a WebRTC data channel. The PHP host never receives the file. The sender and receiver check the advertised size and the receiver also bounds incoming bytes. Transfers expire in the app after one hour or on exit. A recipient can keep a downloaded copy. Music and direct movie transfers use the same 5 MiB free and 10 MiB Pro caps. Updated clients stream music and custom effects over separate WebRTC tracks. Older tabs still require approval to receive files. If your browser pauses audio, select **Play audio** in the room. For large movies, verify the files match yourself. FJRoom checks file size and exchanges playback state. It does not upload the movie to the host.
 
 **Install the app.** Open [fj.jx3.ir](https://fj.jx3.ir/) over HTTPS. Choose Install in a compatible browser or Share → Add to Home Screen on iOS. The offline notice is cached. Calls require a connection.
 
@@ -155,7 +155,7 @@ The [mobile profile](./docs/profile-scroll.png) keeps its title and close button
 
 ## Accounts and Pro
 
-Email sign-in uses a one-time code. The first successful verification creates an account. Accounts add profiles, friends, a recent-call list, plan status and estimated sent and received data across signed-in devices. Totals are estimates and may differ from carrier measurements.
+Email sign-in uses a one-time code. The first successful verification creates an account. Open **Profile → Recent calls** to view or clear your history. Accounts also include friends, plan status and estimated sent and received data across signed-in devices. Totals are estimates and may differ from carrier measurements.
 
 | | Guest | Free account | Pro account |
 |---|:---:|:---:|:---:|

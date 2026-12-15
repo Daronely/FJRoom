@@ -10,11 +10,6 @@ let user,
 const account = $('account'),
   personal = $('personal');
 // Keep a single account view. History must never widen or move the lobby.
-const recent = $('recentCalls');
-recent.onclick = () => {
-  if (!user) return;
-  modal(t('حساب و تماس‌ها', 'Account & calls'), personal);
-};
 $('modal').addEventListener('close', () => {
   if (!$('modal').open && personal.parentNode !== $('profileShelf')) $('profileShelf').append(personal);
 });
@@ -266,6 +261,10 @@ export function edit() {
   node.prepend(block, wrap);
   const email = el('small', user.email, 'address');
   email.dir = 'ltr';
+  const recent = action(t('تماس‌های اخیر', 'Recent calls'), 'history', () =>
+    modal(t('حساب و تماس‌ها', 'Account & calls'), personal),
+  );
+  recent.id = 'recentCalls';
   modal(
     t('پروفایل من', 'My profile'),
     email,
@@ -280,6 +279,7 @@ export function edit() {
     ),
     identity(user.tag),
     node,
+    recent,
     action(t('کاور پروفایل · Pro', 'Profile cover · Pro'), 'image', () =>
       document.dispatchEvent(new Event('showcover')),
     ),
@@ -314,10 +314,7 @@ function setUser(value) {
 export function renderAccount() {
   document.dispatchEvent(new Event('profilechange'));
   personal.replaceChildren();
-  recent.hidden = personal.hidden = !user;
-  recent.querySelector('span').textContent = t('اخیر', 'Recent');
-  recent.title = t('تماس‌های اخیر', 'Recent calls');
-  recent.setAttribute('aria-label', recent.title);
+  personal.hidden = !user;
   $('sharedNotice').hidden = !user;
   $('sharedNotice').textContent = t(
     'نام و تصویرت برای اعضای تماس دیده می‌شود.',

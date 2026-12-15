@@ -21,7 +21,7 @@ Phase 8 combined voice, chat, a shared board, direct files, screen sharing, grou
 
 [Release notes](../history.md) · [First session](../README.md#try-a-design-review) · [Browser checks](testing.md#version-nine)
 
-- A two-column desktop lobby, compact phone layout, both reading directions, motion preferences and four editable room templates. Raise a hand or send a short room reaction.
+- A centered lobby on desktop and mobile, both reading directions, motion preferences and four editable room templates. Raise a hand or send a short room reaction.
 - **FJNotes** shares Markdown, checklists and inline math through Yjs. **FJSession** exports a local ZIP before exit or briefly after a remote closure.
 - **FJCaption** takes opt-in input from each speaker. The device needs browser recognition and the corresponding language pack for local transcription. Remote recognition requires an independent opt-in. Coverage for Persian varies.
 - **FJWatch** uses direct transfers within the 5/10 MiB limits. For larger videos each person opens their own copy. **FJSoundboard** provides four pads, a custom clip, separate volume and a listener mute.
@@ -37,7 +37,7 @@ Phase 8 combined voice, chat, a shared board, direct files, screen sharing, grou
 ### Speech and media
 
 - Measure FJCaption Persian and English recognition on real iOS, Android and desktop browsers with differing pack availability. Measure latency, battery draw and word error on consenting samples. Evaluate a light offline Persian model before adding live translation. Do not silently send audio to a new provider.
-- Validate autoplay, Bluetooth output, long video drift, getting back in sync after a backgrounded tab and matching local videos by a content fingerprint. Keep larger transfers outside the current file limits until storage, memory and consent are reviewed.
+- Check live music and custom soundboard clips across devices with microphones muted, including a late join and a reconnect. Validate autoplay, Bluetooth output, long video drift, getting back in sync after a backgrounded tab and matching local videos by a content fingerprint. Keep larger transfers outside the current file limits until storage, memory and consent are reviewed.
 
 The release gate is a documented relay-only call, an interrupted call that recovers, and a cost estimate at the measured traffic level. The current pilot has no provisioned relay.
 

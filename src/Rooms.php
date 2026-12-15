@@ -31,6 +31,13 @@ final class Rooms
         private string $session
     ) {}
 
+    // Older tabs use the v8 handshake. Only capable peers negotiate extra audio tracks.
+    private static function clientVersion(bool $v8, array $input): int
+    {
+        if (!$v8) return 0;
+        return ($input['roomAudio'] ?? false) === true ? 9 : 8;
+    }
+
     public function enter(array $input, bool $create, string|false $user=false): array
     {
         $name = Normalizer::normalize(trim(field($input,'name',150)));
@@ -135,8 +142,9 @@ final class Rooms
             }
             if ($create) $this->db->run('UPDATE rooms SET active_at=? WHERE id=?',[$now,$id]);
             $member = identifier();
+            $client = self::clientVersion(($input['client'] ?? 0) === 8, $input);
             $this->db->run('INSERT INTO members (id,room_id,session_digest,name,name_key,owner,lease,account,originator,client) VALUES(?,?,?,?,?,?,?,?,?,?)',
-                [$member,$id,$this->session,$name,$key,(int)$create,$now+$this->config['lease_seconds'],$user?:null,(int)$create,($input['client']??0)===8?8:0]);
+                [$member,$id,$this->session,$name,$key,(int)$create,$now+$this->config['lease_seconds'],$user?:null,(int)$create,$client]);
             return ['lead'=>$create,'member'=>$member,'selfProfile'=>$this->profileKey($member),'epoch'=>1,'code'=>$invite,'owner'=>$create,'name'=>$name,'expires'=>$expires,'remaining'=>$expires-$now]+$this->policy($id);
         });
     }
@@ -218,7 +226,9 @@ final class Rooms
             if ($action==='moderate') return $this->moderate($me,$input);
             if ($action==='resume') {
                 $this->db->run('DELETE FROM signals WHERE sender=? OR recipient=?',[$id,$id]);
-                $this->db->run('UPDATE members SET epoch=epoch+1 WHERE id=?',[$id]);
+                // A refresh can load a different bundle. Update support as the peers rebuild their links.
+                $client = self::clientVersion($me['client'] >= 8, $input);
+                $this->db->run('UPDATE members SET epoch=epoch+1,client=? WHERE id=?',[$client,$id]);
                 $me['epoch']++;
             } elseif ($action==='sync') {
                 $this->deliver($me,$input);

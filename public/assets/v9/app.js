@@ -337,6 +337,7 @@ function showLobby() {
 }
 async function enter(info, resume) {
   closeSound();
+  if (resume) audio.unlock();
   room = new Room(info, ice, showLobby);
   $('lobby').hidden = $('home').hidden = true;
   $('room').hidden = false;
@@ -377,6 +378,7 @@ $('entry').onsubmit = async (event) => {
     name: $('name').value.trim(),
     protocol: 2,
     client: 8,
+    roomAudio: audio.supportsRoomAudio,
     ...options,
     listing: joining && selected ? selected.id : '',
     saved: reopen,

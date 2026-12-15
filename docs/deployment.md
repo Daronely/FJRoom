@@ -26,7 +26,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the packaged client. For current builds use the version-eight instructions below. The server only needs PHP and static files.
+The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.2. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -76,10 +76,17 @@ The example configuration documents the optional `turn` array. Provide an extern
 
 ## Version nine
 
-From a working version eight installation, the changes are client-only. Keep the existing admin entry, API, migrations, mail, secrets and private database in place. The protocol version remains 8.
+From version eight through 9.1, the changes are client-only. Keep the existing admin entry, API, migrations, mail, secrets and private database in place. The protocol version remains 8.
 
 1. Use `npm ci --ignore-scripts` and `npm run build` in the checkout, or serve the prebuilt assets. Review the generated diff before upload.
 2. Stage all of `public/assets/v9/` with its worker-specific `.htaccess`, and `public/assets/room91.min.css`. Leave older assets in place for already open tabs.
 3. Compare the delivered bundles and WASM files with the intended release over HTTPS. Request `assets/v9/engine.php?v=9&lang=js` and repeat for `py` and `php`. Each must return the correct worker bytes and restrict network, script and worker permissions. Verify the Markdown preview and Yjs dynamic imports separately.
 4. Replace `app.webmanifest` and then `index.html` after checking live copies for independent changes. Test a fresh English visit, a Persian phone session, direct transfers, output isolation and ZIP downloads. Use synthetic files and private rooms.
 5. Restore the previous public index and manifest to roll back. This upgrade adds no database tables. A user editing local-only session data should export before changing clients.
+
+## Version 9.2
+
+1. From a working 9.1 installation, back up the current runtime and stage `src/Rooms.php` first. This enables negotiation of music and custom effects on separate WebRTC tracks. The database schema, admin files and private settings are unchanged.
+2. Upload `public/assets/v9/start92.min.js` and `public/assets/room92.min.css`. Verify both with `?v=9.2` over HTTPS and compare the delivered bytes with the build. Preserve earlier assets for open tabs.
+3. Publish `public/index.html` last. In a private room, mute all microphones and test a built-in sound, a guest clip and host music with a listener who joins midway. Check a phone on a separate network. Older tabs still use file acceptance until refreshed.
+4. To roll back, restore the previous public entry. The updated backend accepts the earlier handshake. Keep the 9.2 assets available until active calls finish.

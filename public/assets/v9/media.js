@@ -343,8 +343,8 @@ export class Effects {
   constructor(tools) {
     this.tools = tools;
     this.volume = 0.4;
-    this.mute = true;
-    this.active = [];
+    this.mute = false;
+    this.active = new Map();
     this.last = new Map();
     this.timer = setInterval(() => {
       if (this.custom && Date.now() - this.custom.at >= ttl) {
@@ -354,7 +354,7 @@ export class Effects {
       if (this.tools.studio.view === 'effects' && this.items().length !== this.count) this.refresh();
     }, 1500);
     this.silence = () => {
-      if (audio.isDeaf()) this.stop();
+      if (audio.silenced()) this.stopAll();
     };
     document.addEventListener('micchange', this.silence);
   }
@@ -364,39 +364,57 @@ export class Effects {
     );
   }
   unlock() {
-    this.ctx ??= new AudioContext();
-    this.ctx.resume().catch(() => {});
+    this.ctx = audio.unlock();
     if (!this.gain) {
       this.gain = this.ctx.createGain();
       this.gain.gain.value = this.volume;
-      this.gain.connect(this.ctx.destination);
+      this.gain.connect(audio.monitor());
     }
   }
-  stop() {
-    this.serial = null;
-    for (const n of this.active)
-      try {
-        n.stop();
-      } catch {}
-    this.active = [];
+  // A pad from another participant must not interrupt a clip being sent to the room.
+  stop(from) {
+    const nodes = this.active.get(from);
+    if (!nodes) return;
+    this.active.delete(from);
+    if (!from && this.broadcasting) {
+      this.tools.publish('clip', null);
+      this.broadcasting = false;
+    }
+    for (const node of nodes) node.stop();
+  }
+  stopAll(remoteOnly = false) {
+    for (const from of this.active.keys()) if (!remoteOnly || from) this.stop(from);
+  }
+  detach(id) {
+    this.stop(id);
+    this.last.delete(id);
   }
   close() {
     clearInterval(this.timer);
-    this.stop();
-    this.ctx?.close().catch(() => {});
+    this.stopAll();
+    this.gain?.disconnect();
+    this.output?.stream.getTracks().forEach((track) => track.stop());
     document.removeEventListener('micchange', this.silence);
   }
   async play(id, from) {
     const remote = !!from;
-    if (audio.isDeaf() || (remote && (this.mute || !this.ctx))) return;
+    if (audio.silenced() || (remote && this.mute)) return;
     const built = Object.hasOwn(sounds, id);
     const item = remote ? this.items().find((i) => i.peer === from && i.track === id && i.file) : this.custom;
+    if (!built && remote && this.tools.room.peers.get(from)?.peer.clip) {
+      // The clip itself is already on the dedicated audio track, never play a second copy.
+      if (fxId.test(id) && this.status?.isConnected)
+        this.status.textContent =
+          this.tools.room.peers.get(from).other.name + t(' · افکت شخصی', ' · Custom effect');
+      return;
+    }
     if (!built && (!item || Date.now() - item.at >= ttl)) return;
     const now = Date.now();
     if (now - (this.last.get(from) || 0) < 650) return;
     this.last.set(from, now);
-    this.stop();
-    const serial = (this.serial = Symbol());
+    this.stop(from);
+    const nodes = [];
+    this.active.set(from, nodes);
     try {
       this.unlock();
       const ctx = this.ctx;
@@ -412,16 +430,27 @@ export class Effects {
           tone.connect(envelope).connect(this.gain);
           tone.start(start);
           tone.stop(start + duration);
-          this.active.push(tone);
+          nodes.push(tone);
         }
       } else {
         const data = await ctx.decodeAudioData(await item.file.arrayBuffer());
-        if (serial !== this.serial || audio.isDeaf() || (remote && this.mute)) return;
+        if (this.active.get(from) !== nodes || audio.silenced() || (remote && this.mute)) return;
         const source = ctx.createBufferSource();
         source.buffer = data;
         source.connect(this.gain);
+        if (!remote && audio.supportsRoomAudio) {
+          // Send only the bounded clip, before the sender's local volume control.
+          this.output ??= ctx.createMediaStreamDestination();
+          source.connect(this.output);
+          this.broadcasting = true;
+          await this.tools.publish('clip', this.output.stream.getAudioTracks()[0]);
+          if (this.active.get(from) !== nodes) return;
+          source.onended = () => {
+            if (this.active.get(from) === nodes) this.stop(from);
+          };
+        }
         source.start(0, 0, Math.min(6, data.duration));
-        this.active.push(source);
+        nodes.push(source);
       }
       if (!remote) this.tools.broadcast({ kind: 'effect', sound: id });
       if (this.status?.isConnected)
@@ -430,6 +459,7 @@ export class Effects {
           ' · ' +
           (built ? this.names()[id] : item.file.name || item.name);
     } catch {
+      if (this.active.get(from) === nodes) this.stop(from);
       if (!remote) unavailable();
     }
   }
@@ -442,11 +472,17 @@ export class Effects {
     };
   }
   ready(id) {
+    if (this.tools.room.peers.get(id)?.peer.clip) {
+      if (this.broadcasting) this.tools.publish('clip', this.output.stream.getAudioTracks()[0], id);
+      return;
+    }
     const i = this.custom;
     if (
       i &&
       Date.now() - i.at < ttl &&
-      ![...this.tools.drop.items.values()].some((x) => x.peer === id && x.track === i.track && x.out)
+      ![...this.tools.drop.items.values()].some(
+        (x) => x.peer === id && x.track === i.track && x.out && x.state !== 'cancelled',
+      )
     )
       this.tools.drop.send(i.file, id, i.track);
   }
@@ -479,18 +515,20 @@ export class Effects {
       this.volume = Number(slider.value) / 100;
       pct.textContent = slider.value + '%';
       if (this.gain) this.gain.gain.value = this.volume;
+      audio.playbackState();
     };
-    slider.oninput();
+    pct.textContent = slider.value + '%';
     label.append(el('span', t('شدت صدا', 'Volume')), slider, pct);
     const mute = action(
       this.mute
         ? t('شنیدن افکت دیگران', 'Enable others’ effects')
-        : t('بی‌صدا کردن دیگران', 'Mute others’ effects'),
+        : t('قطع افکت دیگران', 'Mute others’ effects'),
       this.mute ? 'volume-x' : 'volume-2',
       () => {
-        this.unlock();
+        audio.unlock();
         this.mute = !this.mute;
-        if (this.mute) this.stop();
+        if (this.mute) this.stopAll(true);
+        audio.playbackState();
         this.refresh();
       },
     );
@@ -507,12 +545,12 @@ export class Effects {
         if (this.custom)
           for (const i of drop.items.values()) if (i.out && i.track === this.custom.track) drop.remove(i);
         this.custom = { file: f, track: 'fx:' + crypto.randomUUID(), at: Date.now() };
-        drop.send(f, null, this.custom.track);
+        for (const id of this.tools.room.peers.keys()) this.ready(id);
         this.refresh();
       }),
       hint(
-        '۱ مگابایت · ۶ ثانیهٔ اول · نیاز به تأیید شنونده',
-        '1 MiB · first 6 seconds · listener approval required',
+        'تا ۱ مگابایت · ۶ ثانیهٔ اول برای اتاق پخش می‌شود.',
+        'Up to 1 MiB · the room hears the first 6 seconds.',
       ),
     );
     if (this.custom && Date.now() - this.custom.at < ttl) {

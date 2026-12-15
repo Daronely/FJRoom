@@ -2,6 +2,12 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.2 · Room audio and layout · Pending deployment
+
+- Moved Recent calls and its clear action into Profile. Kept the ten-call history and the centered lobby. Aligned the circular 42 px reaction and phone speaker buttons and reserved space for the soundboard animation.
+- Enabled shared effects on room entry. Added separate WebRTC audio tracks for host music and custom clips. Listeners can join mid-song and mute each independently. Older tabs retain the file approval flow. No database migration is required.
+- Tested with disposable profiles in Persian and English at widths down to 320 pixels. Measured music and effect tones in three local Chromium sessions with a temporary loopback TURN relay. Verified playback on a late join and after a listener reload. Confirmed file acceptance with both a 9.1 host and a 9.1 guest. Physical phones and independent networks still need testing.
+
 ## 2026-12-15 · Phase 9 · A complete session
 
 [Desktop](docs/phase9-home1440.webp) · [Mobile](docs/phase9-home390.webp) · [Tools](docs/phase9-toolbox.webp) · [Notes](docs/phase9-journal.webp) · [Next phases](docs/roadmap.md)

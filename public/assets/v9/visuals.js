@@ -219,7 +219,11 @@ export function updatePeople(room, data, elapsed) {
         sample(entry.peer.pc, stats);
         let selected, value;
         stats.forEach((item) => {
-          if (item.type === 'inbound-rtp' && item.kind === 'audio') {
+          if (
+            item.type === 'inbound-rtp' &&
+            item.kind === 'audio' &&
+            (item.mid == null || item.mid === entry.peer.transceiver?.mid)
+          ) {
             const lost = Math.max(0, item.packetsLost),
               total = lost + item.packetsReceived;
             entry.metrics = { jitter: item.jitter * 1000, loss: total ? (100 * lost) / total : NaN };
