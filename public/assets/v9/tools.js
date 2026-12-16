@@ -37,6 +37,8 @@ export class Tools {
     this.captions = new Live(this);
     this.journal = new Journal(this.studio);
     this.offset = 0;
+    this.canShare = typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+    this.refreshScreen();
     this.quality = 720;
     this.focused = new Set();
     this.study = new Study(this);
@@ -68,7 +70,7 @@ export class Tools {
         t('بررسی تماس', 'Call health'),
         t('میکروفون و کیفیت شبکه', 'Microphone and network'),
       ],
-      watch: ['screen', t('تماشای گروهی', 'Watch together'), t('همگام با میزبان', 'Shared playback')],
+      watch: ['play-code', t('تماشای گروهی', 'Watch together'), t('همگام با میزبان', 'Shared playback')],
       effects: ['sliders-vertical', t('ساندبورد', 'Soundboard'), t('افکت‌های صوتی', 'Custom sounds')],
       captions: ['languages', t('زیرنویس زنده', 'Live captions'), t('فارسی و انگلیسی', 'Persian & English')],
       sessionZip: ['archive', t('خروجی جلسه', 'Export session'), t('فایل ZIP', 'Save a ZIP')],
@@ -137,6 +139,7 @@ export class Tools {
     this.broadcast({ kind: 'toolRequest' }, id);
   }
   hostChanged() {
+    this.watch.draft = '';
     this.watch.reset();
     this.watch.refresh();
     this.party.reset();
@@ -252,7 +255,12 @@ export class Tools {
     );
   }
   refreshScreen() {
-    if (this.studio.view === 'screen' && this.body) this.screen();
+    const viewing = [...this.room.peers.values()].some((e) => e.casting && !e.blocked);
+    $('screenTool').hidden = !this.canShare && !viewing;
+    if (this.studio.view === 'screen' && this.body) {
+      if ($('screenTool').hidden) this.studio.show('');
+      else this.screen();
+    }
   }
   async start() {
     if (this.busy || this.track) return;
@@ -278,6 +286,10 @@ export class Tools {
       if (this.track === track) this.broadcast({ kind: 'cast', on: true });
     } catch (err) {
       if (this.track) this.stop();
+      if (err.name === 'NotSupportedError') {
+        this.canShare = false;
+        this.refreshScreen();
+      }
       if (err.name !== 'NotAllowedError')
         notify(t('اشتراک صفحه در این مرورگر ممکن نشد.', 'Could not start screen sharing in this browser.'));
     } finally {
@@ -312,7 +324,7 @@ export class Tools {
       this.track ? 'soft danger' : 'primary',
     );
     toggle.id = 'shareScreen';
-    if (navigator.mediaDevices?.getDisplayMedia)
+    if (this.canShare)
       body.append(
         q,
         toggle,

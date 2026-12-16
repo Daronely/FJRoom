@@ -2,6 +2,14 @@
 
 You are maintaining an existing bilingual voice-room app for Daronely. Continue from the checked-out source and the current owner's request. Use Persian for communication with the owner unless they request another language. Keep the product usable in Persian RTL and English LTR. Explain decisions and report the evidence for each shipped change.
 
+## Every change and release
+
+- For every program change, record user-visible behavior, implementation changes, migrations, evidence and remaining limitations in [history.md](history.md) in the same change. Update the main README and all three localized guides. Check links, screenshots, installation steps, dependency notices and test commands against the new build.
+- Review GitHub Settings, About description, homepage, topics, Discussions, issue forms, reporting and social preview on every update. Keep these in sync with the actual product. Keep unrelated access, visibility, branch protections and integrations intact. Record any setting you could not verify. Regenerate the share card with `python3 scripts/social-card.py` against the local app when the identity changes and upload the 1280 × 640 file in the repository settings.
+- For every published version, bump `VERSION` and the archive name in [INSTALL.md](INSTALL.md). Write `docs/releases/vX.Y.Z.md` in English and Persian. Include the actual changes, requirements, verification, a full cPanel installation, upgrade, backup, rollback and limitations. Follow [the release checklist](docs/deployment.md#publishing-a-release). Always provide a tested cPanel ZIP and SHA256SUMS in GitHub Releases.
+- For authorized publication, verify the commit on main, the version tag, GitHub Actions result, download and checksum. Check production independently, testing real HTTPS from fresh phone-sized and desktop sessions. Report the URLs, commit, omitted steps and evidence.
+- برای هر تغییر برنامه، همان موقع history.md و راهنماهای README را به‌روزرسانی کن. تنظیمات مخزن، About و پیش‌نمایش را بررسی و هماهنگ کن. برای هر نسخهٔ منتشرشده، ریلیز همراه با بستهٔ نصب سی‌پنل و توضیحات کامل فارسی و انگلیسی بساز.
+
 ## Establish the baseline
 
 1. Read [README.md](./README.md), [history.md](./history.md), [architecture](./docs/architecture.md), [deployment](./docs/deployment.md) and [testing](./docs/testing.md). Inspect Git status, branch ancestry, upstream changes and any active reviews before editing.
@@ -12,10 +20,10 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 | Concern | Files and behavior |
 |---|---|
-| Entry | `public/index.html` loads `assets/v9/start92.min.js` and `assets/room92.min.css`. Edit the named source modules first. |
+| Entry | `public/index.html` loads `assets/v9/start93.min.js` and `assets/room93.min.css`. Edit the named source modules first. |
 | Main state | `app.js` handles entry, invitations, the home menu and active-call return. `room.js` handles presence, roster changes, expiry, signaling and cleanup. `peer.js` owns one RTCPeerConnection and data channel per remote member. |
 | Audio | `audio.js` owns playback, mute gates and preferences. `voice.js` constructs the audio pipeline. `sound.js` owns live settings and private preview. `recorder.js` is an AudioWorklet. `output.js` presents a phone-only playback level switch. Keep the model and worklets under the same origin. |
-| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc. Admin loads separate styles. |
+| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc, v9/orbit. Admin loads separate styles. |
 | Accounts | `profile.js` and `usage.js` display plan, history and data estimates. `src/Accounts.php` manages email codes, sessions and cumulative totals. `src/Community.php` enforces friendship and discovery. `src/Manager.php` backs `public/admin/`. |
 | Collaboration | `studio.js` implements shared code, tab actions and games in the room. `collab.js` exports Yjs as a lazy local bundle. Messages use the existing data channel. |
 | Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel7.js` edits the catalog and creator. |
@@ -54,8 +62,8 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 - Read [the roadmap](docs/roadmap.md). Phase 9 shipped the prioritized group tools. Next milestones cover connectivity and actual device checks, social features, the expanded editor, recurring groups and games.
 - `studio.js` owns the shared Yjs document. The historical view ID `notes` means code. `journal` is FJNotes. `markdown.js` is built separately and loads on preview. Scheduling, identity and permissions belong outside Yjs.
 - `session.js` exports current documents, board PNG, text and JSON chat and aggregate poll history. Private chat is included. Keep the disclosure by the button and discard the remote-end archive on timeout, new call or explicit dismissal. Never log ZIP contents.
-- `live.js` gates speech on an enabled mic. Never fall back to off-device recognition automatically. Caption sharing and the browser service have independent consent. Test audio isolation, PTT release and normal mute. A test adapter cannot establish Persian recognition quality.
-- `media.js` uses Drop tagged transfers and ephemeral media objects. Movie state follows the verified host. Effects start audible through the room audio context. Keep the microphone on the first audio transceiver, host music on the second and custom clips on the third. Preserve listener controls, deafen, private mic tests, legacy file acceptance, size limits and one-hour cleanup. Check real output with `tests/room_audio.py`.
+- `live.js` gates speech on an enabled mic. Never fall back to off-device recognition automatically. Caption sharing and the browser service have independent consent. Test audio isolation, PTT release and normal mute. Typed captions remain available without a microphone. A test adapter cannot establish Persian recognition quality.
+- `media.js` uses Drop tagged transfers and ephemeral media objects. Only the verified host supplies the direct HTTPS movie URL and playback state. Load the video on guest consent. Keep the media CSP scoped to the public entry. Test with media.py and recovery.py. Effects start audible through the room audio context. Keep the microphone on the first audio transceiver, host music on the second and custom clips on the third. Preserve listener controls, deafen, private mic tests, legacy file acceptance, size limits and one-hour cleanup. Check real output with `tests/room_audio.py`.
 - `revisions.js` handles membership-local code snapshots. Shared restore checks whether text changed since the diff opened. `study.js` stores only day totals on this browser. `js-worker.js` runs QuickJS in a fresh restricted worker. Keep scripts out of HTML previews.
 - Rebuild with npm, check both reading directions including 320px English and run the [version nine checks](docs/testing.md#version-nine). Verify release assets over HTTPS before changing the public entry. The last test accounts and calls were synthetic.
 

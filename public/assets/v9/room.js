@@ -41,7 +41,11 @@ export class Room {
     this.chat = new Chat(this);
     this.quiet = 0;
     $('status').classList.remove('connected');
-    this.ice = ice;
+    // Use a second endpoint only for the pilot default. Preserve custom ICE/TURN policies.
+    this.ice =
+      ice?.length === 1 && ice[0].urls === 'stun:stun.l.google.com:19302'
+        ? [...ice, { urls: 'stun:stun1.l.google.com:19302' }]
+        : ice;
     this.exit = exit;
     this.peers = new Map();
     this.out = [];
@@ -133,17 +137,23 @@ export class Room {
     };
     this.localChanged();
     this.refresh();
-    this.listen = () => {
+    this.listen = (event) => {
       if (!document.hidden && !this.done) {
         if (Date.now() >= this.deadline) this.finish(false, describe(new Error('closed')));
         else if (!this.retryAt || Date.now() >= this.retryAt) {
           this.errors = 0;
+          this.quiet = 0;
+          for (const e of this.peers.values()) {
+            if (e.state === 'unreachable' || ['failed', 'disconnected'].includes(e.peer.pc.connectionState))
+              e.peer.recover(event.type !== 'visibilitychange');
+          }
           this.soon();
         }
       }
     };
     document.addEventListener('visibilitychange', this.listen);
     window.addEventListener('online', this.listen);
+    navigator.connection?.addEventListener?.('change', this.listen);
   }
   translate() {
     this.studio.translate();
@@ -232,7 +242,7 @@ export class Room {
   }
   refresh() {
     const entries = [...this.peers.values()];
-    const online = entries.filter((entry) => entry.state === 'connected').length;
+    const online = entries.filter((entry) => entry.state === 'connected' && entry.ready).length;
     const failed = entries.some((entry) => entry.state === 'unreachable');
     const available = entries.some((entry) => entry.ready);
     const ok = !!entries.length && online === entries.length;
@@ -400,6 +410,25 @@ export class Room {
       ready: (value) => {
         if (active()) {
           entry.ready = value;
+          // An ICE restart cannot reopen a closed data channel. Coalesce failures, and
+          // avoid rebuilding any healthy calls in a group.
+          if (!value) {
+            state('unreachable');
+            clearTimeout(this.channelRecovery);
+            this.channelRecovery = setTimeout(() => {
+              if (
+                this.done ||
+                this.resuming ||
+                Date.now() < (this.retryAt || 0) ||
+                Date.now() < (this.rebuiltUntil || 0) ||
+                !this.peers.size
+              )
+                return;
+              if (![...this.peers.values()].every((e) => e.peer.channel?.readyState === 'closed')) return;
+              this.rebuiltUntil = Date.now() + 60000;
+              this.reconnect();
+            }, 2500);
+          }
           if (value && !entry.blocked) {
             this.studio.sync(other.id);
             tools.ready(other.id);
@@ -500,10 +529,10 @@ export class Room {
           ? document.hidden
             ? 6000
             : Math.min(3500, 1400 + this.quiet * 220)
-          : entries.every((e) => e.state === 'connected')
+          : entries.every((e) => e.state === 'connected' && e.ready)
             ? document.hidden
               ? 8000
-              : Math.min(5600, 3000 + this.quiet * 250)
+              : Math.min(5600, 1000 + this.quiet * 390)
             : 820;
     } catch (error) {
       if (this.done) return;
@@ -543,6 +572,8 @@ export class Room {
     clearTimeout(this.timer);
     document.removeEventListener('visibilitychange', this.listen);
     window.removeEventListener('online', this.listen);
+    navigator.connection?.removeEventListener?.('change', this.listen);
+    clearTimeout(this.channelRecovery);
     this.stopSelf?.();
     this.controls.close();
     this.vault.forget();

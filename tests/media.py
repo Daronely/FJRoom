@@ -10,6 +10,14 @@ with sync_playwright() as pw:
     a=browser.new_page(locale='en-US',viewport={'width':1440,'height':920})
     b=browser.new_page(locale='fa-IR',viewport={'width':375,'height':812},is_mobile=True,has_touch=True)
     errors=[]
+    film_url = 'https://media.example.test/demo.webm?part=1'
+    loaded = []
+    def stream(route):
+        loaded.append(route.request.url)
+        pos=int(route.request.headers.get('range','bytes=0-').split('=')[1].split('-')[0])
+        route.fulfill(status=206,body=movie[pos:],content_type='video/webm',
+          headers={'Accept-Ranges':'bytes','Content-Range':f'bytes {pos}-{len(movie)-1}/{len(movie)}'})
+    for page in (a,b):page.route('https://media.example.test/**',stream)
     expect.set_options(timeout=21000)
     for page in [a,b]:
         page.set_default_timeout(25000)
@@ -24,8 +32,6 @@ with sync_playwright() as pw:
     def tool(p,name):
         p.click('#moreTools');p.click('#'+name)
     for p in (a,b):tool(p,'watch')
-    def media(p,buf):
-        p.set_input_files('#filmFile',{'name':'sample.webm','mimeType':'video/webm','buffer':buf})
     def wait_video(p,condition):
         # Poll the element from Playwright. The site CSP excludes string evaluation.
         end=time.monotonic()+17
@@ -33,8 +39,15 @@ with sync_playwright() as pw:
             if p.locator('#film').evaluate(condition):return
             p.wait_for_timeout(150)
         raise AssertionError(condition)
-    media(a,movie)
-    b.click('#receiveFilm');b.click('#joinFilm')
+    for invalid in ['javascript:alert(1)', 'http://example.test/file.mp4','https://name:pass@example.test/movie']:
+        a.fill('#filmURL',invalid);a.click('#startFilm')
+        expect(a.locator('#film')).to_have_count(0)
+    a.fill('#filmURL',film_url)
+    a.click('#startFilm')
+    expect(b.locator('#joinFilm')).to_be_visible()
+    expect(b.locator('#film')).to_have_count(0)
+    assert all(link==film_url for link in loaded)
+    b.click('#joinFilm')
     for p in (a,b):wait_video(p,'v=>v.videoWidth===240')
     a.locator('#film').evaluate('v=>v.play()')
     wait_video(b,'v=>v.currentTime>.4')
@@ -42,17 +55,19 @@ with sync_playwright() as pw:
     wait_video(b,'v=>v.paused')
     a.locator('#film').evaluate('v=>v.currentTime=8')
     wait_video(b,'v=>Math.abs(v.currentTime-8)<0.7')
-    print('WebRTC file consent, video decoding, host play, pause and seek OK')
-    large=movie+bytes(6*1048576)
-    media(a,large);expect(b.locator('#filmFile')).to_have_count(1)
-    expect(b.locator('#receiveFilm')).to_have_count(0)
-    media(b,large)
-    wait_video(b,'v=>v.videoWidth===240')
+    a.locator('#film').evaluate('v=>v.playbackRate=1.5')
+    wait_video(b,'v=>v.playbackRate===1.5')
+    print('HTTPS link, explicit guest join, play, pause, speed and seek OK')
     a.locator('#film').evaluate('v=>v.play()')
     wait_video(b,'v=>v.currentTime>.4')
     b.click('#followFilm')
     wait_video(b,'v=>v.paused')
-    print('Over-limit video stays on device, local copy sync and opt out OK')
+    a.locator('#film').evaluate('v=>v.pause()')
+    b.click('#followFilm')
+    wait_video(b,'v=>v.paused')
+    a.get_by_text('End screening',exact=True).click()
+    expect(b.locator('#film')).to_have_count(0)
+    print('Personal pause, follow and end screening OK')
     for p in (a,b):tool(p,'effects')
     expect(b.locator('#fxMute')).to_have_attribute('aria-pressed','false')
     b.click('#fxMute')

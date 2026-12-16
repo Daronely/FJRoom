@@ -1,0 +1,32 @@
+name: Bug report · گزارش مشکل
+description: Tell us what went wrong on a phone or computer.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and فارسی are welcome. Use [private reporting](https://github.com/Daronely/FJRoom/security/advisories/new) for security concerns. Omit invites, private conversations and personal data.
+  - type: input
+    id: setup
+    attributes:
+      label: Release, device and browser
+      placeholder: "9.3, Android 15, Chrome, 390 px, Persian RTL"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include host or guest role and room size when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional screenshot or short recording with synthetic data

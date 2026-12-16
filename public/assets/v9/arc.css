@@ -1,62 +1,3 @@
-#brand .ball {
-  --pearl: clamp(34px, 5vw, 44px);
-  position: relative;
-  flex: none;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  overflow: hidden;
-  z-index: 1;
-  width: var(--pearl);
-  height: var(--pearl);
-  margin: 0;
-  border-radius: 50%;
-  border: 1px solid #fff9;
-  box-shadow:
-    0 4px 12px #070f3f45,
-    inset 1px 1px 2px #fffc,
-    inset -1px -2px 3px #64d9f0aa,
-    inset 0 0 6px #efffff77,
-    0 0 14px #93d0ff33;
-  background:
-    radial-gradient(ellipse at 28% 12%, #fff9, transparent 35%),
-    radial-gradient(ellipse at 75% 95%, #86fcff99, transparent 37%),
-    radial-gradient(circle at 42% 43%, #09143299 22%, transparent 63%),
-    conic-gradient(from 200deg, #60cfe280, #656fee90, #5de5e080, #dcb6ff90, #5b6fc7cc, #60cfe280);
-  backdrop-filter: blur(5px);
-}
-#brand .ball:before {
-  width: 84%;
-  height: 70%;
-  border-radius: 50%;
-  inset: 3% 0 auto 7%;
-  transform: rotate(-29deg);
-  background: linear-gradient(157deg, #fff9, transparent 31%);
-  opacity: 0.81;
-}
-#brand .ball:after {
-  inset: 25% 4% 5%;
-  border-radius: 50%;
-  transform: rotate(-19deg);
-  background: linear-gradient(0deg, #ffffff87, transparent 14%);
-}
-#brand .bars {
-  height: auto;
-  transform: scale(0.39);
-  gap: 4px;
-  position: relative;
-  z-index: 2;
-}
-#brand .bars b {
-  width: 5px;
-  background: linear-gradient(140deg, #fff, #dafffd 32%, #83f0fa);
-  box-shadow:
-    0 0 7px #abfeff99,
-    0 3px 3px #16354c55;
-}
-#brand .bars b:nth-child(n + 5) {
-  background: linear-gradient(#fff, #cfc4ff);
-}
 #lobby #template {
   display: flex;
   align-items: center;
@@ -703,8 +644,8 @@ html[lang='en'] #roomName {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #brand .ball,
-  #brand .bars b {
+  #home .ball,
+  #home .bars b {
     animation: none;
   }
 }

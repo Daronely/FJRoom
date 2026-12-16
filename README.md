@@ -1,6 +1,12 @@
-<p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/crest.svg" width="66" alt="FJRoom sound wave" /></a></p>
+<p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/v9/voice93.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><strong>A voice room for working together.</strong><br />Talk, sketch, write and run code together. Take the session home in a ZIP.</p>
+<p align="center"><strong>Self-hosted voice rooms for 2–6 people.</strong><br />Talk, draw, code and watch together in your browser. Guests can join with one link.</p>
+<p align="center">
+  <a href="https://github.com/Daronely/FJRoom/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Daronely/FJRoom?color=24857f" /></a>
+  <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-24857f" /></a>
+  <a href="https://github.com/Daronely/FJRoom/actions/workflows/checks.yml"><img alt="Build and tests" src="https://github.com/Daronely/FJRoom/actions/workflows/checks.yml/badge.svg?branch=main" /></a>
+</p>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>Download for cPanel</b></a> · <a href="./INSTALL.md">Installation</a> · <a href="./CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Daronely/FJRoom/discussions">Discussions</a></p>
 
 <p align="center">
   <a href="https://fj.jx3.ir/"><strong>Open FJRoom ↗</strong></a> &nbsp; · &nbsp;
@@ -18,7 +24,9 @@
   <sub>English · <a href="./docs/phase9-home390.webp">فارسی روی موبایل</a> · <a href="./docs/phase9-home360.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 9
+## FJRoom 9.3
+
+[Read the release notes](./docs/releases/v9.3.0.md) · [See the phone layout](./docs/phase9-home360.webp) · [Try the live site](https://fj.jx3.ir/)
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
 
@@ -33,8 +41,8 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 | Create → Room template | Pair programming, study, game night or meeting. Each sets the room name, capacity and duration. You keep control of privacy, password and microphone. |
 | Heart next to the view switch | Raise or lower your hand. Send a quick reaction that floats above your seat. |
 | More → Shared notes | Edit Markdown together. Use `- [ ]` for a task and `$x^2$` for inline math. Preview supports clickable tasks. Download a Markdown copy at any time. |
-| More → Live captions | Select English or Persian and start with an open mic. Each speaker chooses whether to share their own final text. The last 35 lines appear in this panel. |
-| More → Watch together | Hosts choose a supported video. Guests accept the transfer and join playback. Play, pause and seeking follow the host. Above the transfer cap, everyone selects the same local video. |
+| More → [Live captions](./docs/phase9-en-390-captions.webp) | Choose English or Persian, turn on your mic and start. Install the language pack if offered. Each speaker chooses whether to share their final text. You can also type a caption and send it to the room without using a microphone. The panel keeps the latest 35 lines in memory. |
+| More → [Watch together](./docs/phase9-en-390-watch.webp) | Paste a direct HTTPS video link (e.g. MP4 or WebM). All members receive the URL, so avoid private links. Guests check the domain and tap **Join playback** once. Playback, pause, speed and seeking follow the host. The source must allow embedding and work in each browser. Video web pages are unsupported. |
 | More → [Soundboard](./docs/phase9-en-390-effects.webp) | Tap a pad or play the first six seconds of a custom clip up to 1 MiB. Everyone hears effects by default. Change the volume or mute others’ effects here. |
 | More → Export session | Get the code tabs, Markdown, board PNG, poll counts and locally available chat. The exit dialog also offers the ZIP. |
 
@@ -59,7 +67,7 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 |---|---|
 | **More → Shared board** | Draw with the pen, connect rectangles and ellipses with arrows, add labels and erase a shape. Pinch to zoom or use the + and − buttons, pan and tap the percentage to fit. Export the whole board as a PNG. |
 | **Files** | Drop a file, select one person or the room, and follow speed and progress. Recipients choose whether to accept. Either side can cancel. [View transfers](./docs/files.webp) |
-| **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. The microphone stays independent. Screen bitrate adapts to each connection. Unsupported devices can watch. |
+| **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. The microphone stays independent. Screen bitrate adapts to each connection. On devices without screen capture, Screen appears only while a participant is sharing. |
 | **More → Focus** | The host sets a goal and selects 15, 25, 45 or 60 minutes. The room shares a countdown and a five-minute break. Select **I’m focusing** to count time while the timer runs. A seven-day chart stays on this device and can be cleared. |
 | **More → Poll** | The host asks a question with two to four choices. Each member can change their vote. Votes are visible to room members. |
 | **More → Listen along** | The host can queue up to five tracks they have permission to share. The room hears the live music even with microphones off. Choose **Mute music** to silence it just for you. |
@@ -69,7 +77,7 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 
 **What survives a refresh?** Reopen the same tab during the active membership lease to recover up to 150 messages, poll summaries, board, notes, snapshots and editor state from IndexedDB when available. Explicit exit clears the local session. Abandoned records expire after 24 hours and are pruned on a subsequent visit. Export your work before leaving.
 
-**What happens to a file?** FJDrop uses a WebRTC data channel. The PHP host never receives the file. The sender and receiver check the advertised size and the receiver also bounds incoming bytes. Transfers expire in the app after one hour or on exit. A recipient can keep a downloaded copy. Music and direct movie transfers use the same 5 MiB free and 10 MiB Pro caps. Updated clients stream music and custom effects over separate WebRTC tracks. Older tabs still require approval to receive files. If your browser pauses audio, select **Play audio** in the room. For large movies, verify the files match yourself. FJRoom checks file size and exchanges playback state. It does not upload the movie to the host.
+**What happens to a file?** FJDrop uses a WebRTC data channel. The PHP host never receives the file. The sender and receiver check the advertised size and the receiver also bounds incoming bytes. Transfers expire in the app after one hour or on exit. A recipient can keep a downloaded copy. Files and music selections have 5 MiB free and 10 MiB Pro caps. Updated clients stream music and custom effects over separate WebRTC tracks. Older tabs still require approval to receive files. If your browser pauses audio, select **Play audio** in the room. Watch together uses a direct link. Participants who join playback contact the video provider directly, so it can see their IP address.
 
 **Install the app.** Open [fj.jx3.ir](https://fj.jx3.ir/) over HTTPS. Choose Install in a compatible browser or Share → Add to Home Screen on iOS. The offline notice is cached. Calls require a connection.
 
@@ -183,6 +191,10 @@ Choose a timed room of one to four hours. Reusable rooms keep their configuratio
 
 The live catalog controls the final price. The default conversion uses 300,000 toman per dollar. For lifetime access, open **حساب‌ها و اشتراک** in the manager and select **فعال‌سازی دائمی** on the correct account. Confirm only after verifying payment. The [manager panel](https://fj.jx3.ir/admin/) supports price changes, exchange rates, discount codes and creator links. Select **Daronely.Dev** in the footer to see the creator’s profile.
 
+## Host a room on your own domain
+
+Download the **cPanel ZIP** and **SHA256SUMS** from [Releases](https://github.com/Daronely/FJRoom/releases/latest). The archive contains the compiled client and a PHP backend. Extract it outside any public directory and point your domain only at `FJRoom/public`. Copy the sample configuration and set the exact HTTPS origin. [Follow the full installation and upgrade guide](INSTALL.md).
+
 ## Run locally
 
 Use PHP 8.4 with PDO SQLite, mbstring, intl and SQLite 3.24 or newer. The packaged client is ready to serve. In a new checkout on Linux or macOS, run
@@ -223,6 +235,16 @@ The pilot uses STUN. Networks that block direct connections may need a TURN rela
 | Plan the next phases | [Roadmap](./docs/roadmap.md) |
 | Review previous work | [history.md](./history.md) |
 | Continue development with an assistant | [prompt.md](./prompt.md) |
+
+## Contribute
+
+**Help us test on real phones.** Open a private room on Wi-Fi and a second browser on mobile data. Tell us which browser and network you used and whether both people could hear each other. Omit names and invite links.
+
+We also welcome translations, design suggestions and patches. [Join Discussions](https://github.com/Daronely/FJRoom/discussions), [pick a first task](CONTRIBUTING.md#pick-a-first-task) or [file an issue](https://github.com/Daronely/FJRoom/issues/new/choose). Please follow the [community guidelines](CODE_OF_CONDUCT.md) and send sensitive reports through [private reporting](SECURITY.md).
+
+## License
+
+Original FJRoom code is available under the [MIT license](LICENSE). Bundled components keep [their respective licenses and notices](THIRD_PARTY.md).
 
 ## Credits
 

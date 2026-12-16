@@ -19,6 +19,14 @@ with sync_playwright() as pw:
  for w,h,l in sizes:
   setup(w,h,l)
   shot(w,'start')
+  assert p.locator('#brand img').evaluate('img=>img.complete && img.naturalWidth>0')
+  assert p.evaluate('''() => {
+    const rect = s => document.querySelector(s).getBoundingClientRect()
+    const orb=rect('.hero .ball'), form=rect('.console'), menu=rect('.launch')
+    return orb.width===orb.height && orb.width>=60 &&
+      [...document.querySelectorAll('.launch button')].every(b=>b.offsetHeight>=68) &&
+      (innerWidth<=880 ? menu.bottom<=form.top : (menu.right<=form.left || form.right<=menu.left))
+  }'''), (w,l)
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  p.fill('#name','Sam');p.click('#start')
  p.click('#moreTools');p.click('#effects')

@@ -1,0 +1,75 @@
+name: Build, test and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, intl
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Verify the packaged client
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          git diff --exit-code --stat -- public/
+          test -z "$(git ls-files --others --exclude-standard -- public/)"
+      - name: Check PHP and room behavior
+        run: |
+          find public src config tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          for suite in tests/*.php; do php "$suite"; done
+      - name: Test a fresh installation
+        run: |
+          python3 scripts/package-release.py
+          python3 tests/package.py
+          cd dist && sha256sum -c SHA256SUMS
+      - name: Check mobile and desktop layouts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          sed 's|https://voice.example.com|http://127.0.0.1:3012|' config/example.php > config/local.php
+          php -S 127.0.0.1:3012 -t public > "$RUNNER_TEMP/php.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          export FJ_SHOTS="$RUNNER_TEMP"
+          python tests/compact.py
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare a tested main release
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          git merge-base --is-ancestor HEAD origin/main
+          python3 scripts/package-release.py
+          python3 tests/package.py
+      - name: Publish the cPanel ZIP and checksum with bilingual notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "FJRoom $GITHUB_REF_NAME" \
+            --notes-file "docs/releases/$GITHUB_REF_NAME.md" dist/*.zip dist/SHA256SUMS public/assets/v9/social-preview.jpg

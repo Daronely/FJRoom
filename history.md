@@ -2,7 +2,18 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
-## 9.2 · Room audio and layout · Pending deployment
+## 9.3 · Orbit and synchronized screenings
+
+- [Release v9.3.0](docs/releases/v9.3.0.md) adds a tested cPanel ZIP, SHA-256 checklist, bilingual installation guide, tag-based publishing and desktop and phone checks in CI.
+- Added MIT terms for original code, a third-party notice index, [contribution guide](CONTRIBUTING.md), issue and PR templates, private reporting, Discussions, a new About description and a 1280 × 640 share card for the site.
+- Verified the shipped client and media policy on the pilot with two synthetic guest browsers, an intercepted HTTPS test video and a local relay.
+
+- Returned the animated orb to the lobby with four prominent shortcuts, a separate room form, compact mobile arrangement and new waveform speech-bubble icons. Rounded audio tracks and controls respect both languages and reduced motion.
+- Replaced movie transfers with a direct HTTPS link, guest consent and host-controlled timing. Added typed captions, local language pack installation where available and a temporary in-room caption display.
+- Hid unsupported screen capture while preserving incoming shares. Added network-change recovery, a secondary STUN endpoint for the default configuration and a bounded reconnect for closed data channels.
+- Verified guest playback with synthetic WebM, mobile viewing of a desktop share, caption delivery and reconnect without reloading on local Chromium. Real speech quality, device support and restrictive carrier networks need physical device tests. No permanent TURN service was provisioned.
+
+## 9.2 · Room audio and layout
 
 - Moved Recent calls and its clear action into Profile. Kept the ten-call history and the centered lobby. Aligned the circular 42 px reaction and phone speaker buttons and reserved space for the soundboard animation.
 - Enabled shared effects on room entry. Added separate WebRTC audio tracks for host music and custom clips. Listeners can join mid-song and mute each independently. Older tabs retain the file approval flow. No database migration is required.

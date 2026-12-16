@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--allow-loopback-in-peer-connection'])
     a=browser.new_page(locale='en-US',viewport={'width':1440,'height':922})
     b=browser.new_page(locale='fa-IR',viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    b.add_init_script('window.SpeechRecognition = window.webkitSpeechRecognition = undefined')
     a.add_init_script("""window.SpeechRecognition=class{
      get processLocally(){return this.local}set processLocally(v){this.local=v}
      static available(){return Promise.resolve('available')}
@@ -58,6 +59,10 @@ with sync_playwright() as pw:
     for p in (a,b):tool(p,'captions')
     a.click('#toggle')
     expect(a.locator('#toggle')).to_have_attribute('aria-pressed','true')
+    b.fill('#captionText','سلام به همه')
+    b.click('#sendCaption')
+    expect(a.locator('#captionsFeed')).to_contain_text('سلام به همه')
+    expect(b.locator('#startCaptions')).to_have_count(0)
     a.check('#caption-share');a.click('#startCaptions')
     a.evaluate("window.started.speak('testing captions')")
     expect(b.locator('#captionsFeed')).to_contain_text('testing captions')

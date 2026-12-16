@@ -306,7 +306,9 @@ export class Controls {
     range.dir = 'ltr';
     range.value = Math.round(audio.volume(other.id) * 100);
     const output = el('output', digits(+range.value) + t('٪', '%'));
+    range.style.setProperty('--level', range.value + '%');
     range.oninput = () => {
+      range.style.setProperty('--level', range.value + '%');
       audio.volume(other.id, +range.value / 100);
       output.textContent = digits(+range.value) + t('٪', '%');
     };

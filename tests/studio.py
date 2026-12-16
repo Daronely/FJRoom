@@ -12,9 +12,16 @@ with sync_playwright() as pw:
     b=browser.new_page(locale='fa-IR',is_mobile=True,has_touch=True,viewport={'width':375,'height':812})
     # Inspect the actual Web Audio output path, in addition to the toggle label.
     b.add_init_script("""{
+      // The last gain now belongs to effects. Match the first negotiated audio
+      // receiver so this test continues to measure the voice path.
       const connect=AudioNode.prototype.connect;
+      window.RTCPeerConnection=class extends RTCPeerConnection {
+        constructor(config){super(config); window.link=this}
+      };
       AudioNode.prototype.connect=function(target,...rest){
-        if(this instanceof GainNode && target===this.context.destination) window.playbackLevel=this.gain;
+        if (this instanceof MediaStreamAudioSourceNode && target instanceof GainNode &&
+            this.mediaStream.getAudioTracks()[0]===window.link?.getReceivers().find(r=>r.track.kind==='audio')?.track)
+          window.playbackLevel=target.gain;
         return connect.call(this,target,...rest);
       };
     }""")

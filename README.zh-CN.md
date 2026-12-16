@@ -1,4 +1,5 @@
 <h1 align="center">FJRoom</h1>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>下载 cPanel 安装包</b></a> · <a href="./INSTALL.md">安装指南</a> · <a href="./CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Daronely/FJRoom/discussions">讨论区</a> · <a href="./LICENSE">MIT</a></p>
 
 <p align="center" dir="ltr">
   <a href="./README.md" dir="ltr">English</a> &nbsp; · &nbsp;
@@ -20,7 +21,7 @@
 
 ## FJRoom 9 新功能
 
-使用房间模板、举手和实时表情，与同伴一起编辑支持公式和任务清单的 Markdown 笔记。会议 ZIP 包含代码、笔记、白板、投票结果和此设备上的消息，包括私聊。还可同步观看视频、使用音效板、查看专注统计、保存和比较本地代码快照、运行 JavaScript 和格式化 JSON。即使麦克风已关闭，所有成员默认也能听到主持人播放的音乐和房间音效。可在 More 中分别静音。旧版标签页仍需确认接收文件。请在个人资料中查看或清除最近通话。语音识别取决于浏览器和语言包。使用浏览器的在线语音服务需要单独同意。
+使用房间模板、举手和实时表情，与同伴一起编辑支持公式和任务清单的 Markdown 笔记。会议 ZIP 包含代码、笔记、白板、投票结果和此设备上的消息，包括私聊。还可同步观看视频、使用音效板、查看专注统计、保存和比较本地代码快照、运行 JavaScript 和格式化 JSON。即使麦克风已关闭，所有成员默认也能听到主持人播放的音乐和房间音效。可在 More 中分别静音。旧版标签页仍需确认接收文件。请在个人资料中查看或清除最近通话。主持人可粘贴 HTTPS 视频直链。所有成员都能看到链接，加入观看后会同步播放、暂停和跳转。也可手动输入字幕并发送到房间。语音识别取决于浏览器和语言包。使用浏览器的在线语音服务需要单独同意。
 
 [![FJRoom 9](./docs/phase9-toolbox.webp)](./docs/roadmap.md)
 
@@ -86,3 +87,9 @@ php -S 127.0.0.1:3011 -t public
 <p>由 <a href="https://github.com/Daronely" dir="ltr">Daronely.Dev</a> 开发。字体 <a href="./public/assets/fonts/vazirmatn-LICENSE.txt">Vazirmatn</a>、<a href="./public/assets/fonts/manrope-LICENSE.txt">Manrope</a> 和图标 <a href="./public/assets/lucide-LICENSE.txt">Lucide</a> 均由应用服务器提供，仓库内附各自的许可文件。背景波形由数学公式绘制。</p>
 
 [Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt) · [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt) · [QR](./public/assets/qr-LICENSE.txt) · [RIPE NCC](https://ftp.ripe.net/pub/stats/ripencc/)
+
+## 一起改进 FJRoom
+
+欢迎分享手机通话体验、改进翻译或提交代码。FJRoom 原创代码采用 MIT 许可证。
+
+[参与贡献](./CONTRIBUTING.md) · [讨论区](https://github.com/Daronely/FJRoom/discussions) · [MIT](./LICENSE) · [Third-party notices](./THIRD_PARTY.md) · [Security](./SECURITY.md)

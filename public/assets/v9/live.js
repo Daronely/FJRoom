@@ -16,6 +16,10 @@ export class Live {
     this.badge = action('', 'languages', () => this.stop(), 'soft');
     this.badge.id = 'stopSpeakingText';
     this.badge.hidden = true;
+    this.strip = el('div', undefined, 'caption-strip');
+    this.strip.hidden = true;
+    this.strip.setAttribute('role', 'status');
+    $('room').querySelector('.viewrow').after(this.strip);
     $('connectionNote').before(this.badge);
     $('react').onclick = () => this.picker();
     this.mic = () => {
@@ -78,6 +82,13 @@ export class Live {
   }
   line(name, text) {
     this.lines.push({ name, text });
+    if (this.tools.studio.view !== 'captions') {
+      const speaker = el('bdi', name);
+      this.strip.replaceChildren(speaker, el('bdi', text));
+      this.strip.hidden = false;
+      clearTimeout(this.hide);
+      this.hide = setTimeout(() => (this.strip.hidden = true), 7500);
+    }
     if (this.lines.length > 35) this.lines.shift();
     this.paint();
   }
@@ -115,13 +126,37 @@ export class Live {
     feed.setAttribute('aria-live', 'polite');
     body.append(feed);
     this.paint();
+    this.strip.hidden = true;
+    // A typed line is always an explicit room send, independent of microphone consent.
+    const form = el('form', undefined, 'type-caption');
+    const input = el('input', undefined, 'input');
+    input.id = 'captionText';
+    input.dir = 'auto';
+    input.maxLength = 380;
+    input.value = this.draft || '';
+    input.oninput = () => (this.draft = input.value);
+    input.placeholder = t('زیرنویس دستی بنویس…', 'Type a caption…');
+    input.setAttribute('aria-label', input.placeholder);
+    const send = action(t('ارسال به اتاق', 'Send to room'), 'arrow-up-right', null);
+    send.type = 'submit';
+    send.id = 'sendCaption';
+    form.append(input, send);
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      this.line(this.room.info.name, text);
+      this.tools.broadcast({ kind: 'caption', text });
+      this.draft = input.value = '';
+    };
+    body.append(form);
     if (!Recognition) {
       body.append(
         el(
           'small',
           t(
-            'تشخیص صدای شما در این مرورگر پشتیبانی نمی‌شود.',
-            'Speech recognition is unavailable in this browser.',
+            'تشخیص گفتار در این مرورگر فعال نیست. می‌توانی زیرنویس را تایپ کنی.',
+            'Speech recognition is unavailable here. You can still send typed captions.',
           ),
           'caption',
         ),
@@ -133,7 +168,10 @@ export class Live {
     lang.add(new Option('فارسی', 'fa-IR'));
     lang.add(new Option('English', 'en-US'));
     lang.value = this.lang;
-    lang.onchange = () => (this.lang = lang.value);
+    lang.onchange = () => {
+      this.lang = lang.value;
+      this.refresh();
+    };
     lang.disabled = !!this.engine;
     body.append(lang);
     const check = (key, label) => {
@@ -175,6 +213,26 @@ export class Live {
       'primary',
     );
     b.disabled = !this.service && !canLocal;
+    if (!this.engine && !this.service && canLocal && Recognition.available && Recognition.install) {
+      const options = { langs: [this.lang], processLocally: true };
+      Promise.resolve()
+        .then(() => Recognition.available(options))
+        .then((state) => {
+          if (!b.isConnected || state !== 'downloadable') return;
+          const install = action(t('دریافت بستهٔ زبان', 'Download language pack'), 'download', async () => {
+            install.disabled = true;
+            try {
+              if (!(await Recognition.install(options))) throw Error();
+              this.refresh();
+            } catch {
+              install.disabled = false;
+              notify(t('دریافت بسته ممکن نشد.', 'Could not install this language pack.'));
+            }
+          });
+          b.before(install);
+        })
+        .catch(() => {});
+    }
     b.id = 'startCaptions';
     body.append(b);
   }
@@ -272,6 +330,8 @@ export class Live {
   close() {
     this.stop();
     this.badge.remove();
+    clearTimeout(this.hide);
+    this.strip.remove();
     $('react').onclick = null;
     document.removeEventListener('micchange', this.mic);
     document.removeEventListener('audiogate', this.mic);

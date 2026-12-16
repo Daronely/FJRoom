@@ -47,7 +47,9 @@ export class Peer {
       if (state === 'connected') {
         clearTimeout(this.timeout);
         this.attempts = 0;
-      } else if (state === 'failed' || state === 'disconnected') this.watch(4500);
+      } else if (state === 'failed' || state === 'disconnected') {
+        this.watch(state === 'failed' ? 600 : 2500);
+      }
     };
     if (initiator) this.useChannel(pc.createDataChannel('chat'));
     pc.ondatachannel = (e) => {
@@ -55,7 +57,7 @@ export class Peer {
       if (!initiator && e.channel.label === 'chat' && !this.channel) this.useChannel(e.channel);
       else e.channel.close();
     };
-    this.watch(15000);
+    this.watch(12000);
   }
 
   audioSections() {
@@ -190,6 +192,16 @@ export class Peer {
         this.signal({ type: 'answer', sdp: answer.sdp });
       }
     }
+  }
+  recover(networkChanged) {
+    if (this.closed || this.pc.connectionState === 'connected' || this.channel?.readyState === 'closed')
+      return;
+    // A network handover can restore a path that had exhausted its retry budget.
+    if (!networkChanged && this.attempts <= 3) return;
+    if (Date.now() < (this.nextRecovery || 0)) return;
+    this.nextRecovery = Date.now() + 8000;
+    this.attempts = 0;
+    this.watch(300);
   }
   watch(ms) {
     clearTimeout(this.timeout);

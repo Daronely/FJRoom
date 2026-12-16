@@ -6,18 +6,27 @@
   <meta name="theme-color" content="#070e20">
   <meta name="referrer" content="no-referrer">
   <title>FJRoom — اتاق گفت‌وگوی صوتی</title>
-  <link rel="manifest" href="app.webmanifest">
-  <link rel="apple-touch-icon" href="assets/v9/icon192.png">
-  <link rel="icon" href="assets/crest.svg">
-  <link rel="modulepreload" href="assets/v9/start92.min.js?v=9.2" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room92.min.css?v=9.2">
+  <meta name="description" content="Join a voice room with one link. Talk, draw, code and watch together in English or Persian.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FJRoom — One link. One room.">
+  <meta property="og:description" content="Voice rooms for 2–6 people. Talk, draw, code and watch together in your browser.">
+  <meta property="og:image" content="https://fj.jx3.ir/assets/v9/social-preview.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="FJRoom voice waveform floating in a glass orb">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="app.webmanifest?v=9.3">
+  <link rel="apple-touch-icon" href="assets/v9/voice93-192.png">
+  <link rel="icon" href="assets/v9/voice93.svg">
+  <link rel="modulepreload" href="assets/v9/start93.min.js?v=9.3" fetchpriority="high">
+  <link rel="stylesheet" href="assets/room93.min.css?v=9.3">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v9/start92.min.js?v=9.2"></script>
+  <script type="module" src="assets/v9/start93.min.js?v=9.3"></script>
 </head>
 <body>
   <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
   <header class="top">
-    <button class="brand" id="brand" dir="ltr"><span class="ball" aria-hidden="true"><span class="bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></span><span>FJ<span class="room-word">Room</span></span></button>
+    <button class="brand" id="brand" dir="ltr"><img class="voice-mark" src="assets/v9/voice93.svg" width="44" height="44" alt=""><span>FJ<span class="room-word">Room</span></span></button>
     <nav aria-label="ابزارها">
       <div class="anchor">
       <button id="settings" class="soft icon" aria-controls="sound" aria-expanded="false" aria-label="تنظیمات صدا" title="تنظیمات صدا"><i data-i="settings"></i></button>
@@ -31,8 +40,22 @@
   <main>
     <div id="home">
     <section id="lobby" class="glass enter" aria-labelledby="title">
+      <div class="story">
+      <div class="hero" aria-hidden="true">
+        <div class="orbit"><b></b><b></b></div><div class="orbit secondary"><b></b><b></b></div>
+        <div class="traces"><span><i data-i="music"></i></span><span><i data-i="code"></i></span><span><i data-i="board"></i></span></div>
+        <div class="ball"><div class="bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+      </div>
       <h1 id="title">دور هم، با یک لینک</h1>
       <p class="tagline">گفت‌وگو، طراحی و کدنویسی با هم</p>
+      <div class="launch">
+        <button id="discover"><i data-i="globe"></i>اتاق‌ها</button>
+        <button id="contacts"><i data-i="users-round"></i>دوستان</button>
+        <button id="theme"><i data-i="palette"></i>ظاهر</button>
+        <button id="pro"><i data-i="crown"></i>Pro</button>
+      </div>
+      </div>
+      <div class="console">
       <div id="pausedCall" hidden>
         <p id="callSummary"></p>
         <button class="primary" id="backToCall"><i data-i="headphones"></i>بازگشت به تماس</button>
@@ -75,14 +98,9 @@
         <p id="error" role="alert" hidden></p>
         <button class="primary" id="start" disabled><span>ساخت اتاق</span><i data-i="arrow-left"></i></button>
       </form>
-      <div class="launch">
-        <button id="discover"><i data-i="globe"></i>اتاق‌ها</button>
-        <button id="contacts"><i data-i="users-round"></i>دوستان</button>
-        <button id="theme"><i data-i="palette"></i>ظاهر</button>
-        <button id="pro"><i data-i="crown"></i>Pro</button>
-      </div>
       <small id="sharedNotice" hidden></small>
       <button class="notice" id="privacy"><i data-i="shield-check"></i>ارتباط مستقیم و رمزگذاری‌شده</button>
+      </div>
     </section>
     </div>
     <div id="profileShelf" hidden><section id="personal" hidden></section></div>

@@ -1,0 +1,33 @@
+# FJRoom on cPanel · نصب در سی‌پنل
+
+Use **FJRoom-v9.3.0-cPanel.zip** from [Releases](https://github.com/Daronely/FJRoom/releases/latest). The ZIP includes compiled assets, all migrations and a sample configuration. You need an HTTPS domain, a private directory and file access. Node.js, Composer, Redis and a persistent server process are unnecessary on the host.
+
+## Fresh installation
+
+1. Check the ZIP against `SHA256SUMS` with `sha256sum -c SHA256SUMS` in the download directory. On Windows use `Get-FileHash .\FJRoom-v9.3.0-cPanel.zip -Algorithm SHA256` and compare the value.
+2. In **File Manager** enable **Show Hidden Files**. Upload the ZIP to a private folder outside `public_html` and every other document root. Extract it once. You should see `FJRoom/public/.htaccess` and sibling `config/`, `src/`, `migrations/` and `var/` directories. Delete the uploaded ZIP after extraction.
+3. In **Domains** create a dedicated domain, uncheck **Share document root** and point it to the extracted **FJRoom/public** directory. Only this folder may be web-accessible. If cPanel restricts this path, ask the host to set a private parent and a public child before continuing. Enable AutoSSL and **Force HTTPS Redirect** after the certificate is ready.
+4. In **MultiPHP Manager** choose PHP 8.4. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl, a local filesystem with reliable locks and Apache-compatible `.htaccess` with mod_headers. Preserve cPanel-generated PHP settings. The PHP account needs write access to `var/`. Prefer owner-only permissions for private files and directories. Do not set permissions to 777.
+5. Copy `config/example.php` to `config/local.php`. Edit `origin` to match the exact HTTPS domain (for example `https://voice.example.org`) without a slash or path. Keep the database under `var/`. In `public/index.html` change the `og:image` hostname to your chosen domain. Guest calls work without email. For sign-in set `mail_from` to an approved sender and test the provider's PHP mail transport.
+6. Visit the site, create a private room and join from another browser. The first API request builds SQLite tables automatically. Test both directions of audio with microphones explicitly enabled. Try two networks. If peers cannot establish a path on some networks, configure an external TURN relay via the optional private `turn` setting. See [relay setup](https://github.com/Daronely/FJRoom/blob/main/docs/deployment.md#relay-setup).
+7. Management is off by default. For optional setup, use a private `config/admin.php` with a unique name and PHP `password_hash` digest as described in the [administration guide](https://github.com/Daronely/FJRoom/blob/main/docs/deployment.md#social-rooms-and-administration). Review the public creator, plans, links and order destination before promoting your instance. The shipped Pro flow drafts a manual Telegram order for the original project.
+
+## Upgrading an existing installation
+
+Back up your private configuration, provider rules, release directory and a consistent SQLite snapshot first. Extract the new ZIP separately. Never extract over a running site. Preserve `config/local.php`, `config/admin.php`, the original database, any customizations and provider-generated PHP handler blocks. Read the applicable [upgrade steps](https://github.com/Daronely/FJRoom/blob/main/docs/deployment.md) before switching.
+
+For 9.2 → 9.3, install the new JS, CSS, social image and three icons first. Merge the `public/.htaccess` media rule with the existing host directives. Check HTTPS response headers on both `/` and `/index.html` before publishing `app.webmanifest` and finally `index.html`. Keep the previous assets for open tabs. No schema changes are required from 9.2. To roll back, restore the backed-up public entry, manifest and rules. Preserve current user data.
+
+## راهنمای فارسی
+
+۱. از بخش Releases فایل مخصوص cPanel و فایل SHA256SUMS را بگیر. جمع بررسی را مقایسه کن. نمایش فایل‌های مخفی را در File Manager روشن کن و ZIP را **بیرون از public_html و ریشهٔ همهٔ سایت‌ها** استخراج کن.
+
+۲. برای دامنهٔ جداگانه، اشتراک ریشهٔ سایت را بردار و Document Root را فقط روی `FJRoom/public` بگذار. اگر هاست اجازه نمی‌دهد با پشتیبانی هماهنگ کن. کل پوشه را عمومی نکن. پس از صدور گواهی، HTTPS اجباری را فعال کن.
+
+۳. PHP 8.4 با PDO SQLite، mbstring و intl لازم است. مطمئن شو فایل‌های `.htaccess` استخراج شده‌اند و PHP به پوشهٔ خصوصی `var` دسترسی نوشتن دارد.
+
+۴. فایل `config/example.php` را با نام `config/local.php` کپی کن. مقدار `origin` باید نشانی دقیق سایت با HTTPS و بدون اسلش انتهایی باشد. دامنهٔ تصویر `og:image` را هم در `public/index.html` تغییر بده. برای ورود با ایمیل، فرستنده و سرویس ایمیل هاست را تنظیم کن. مدیریت در نصب اولیه غیرفعال است.
+
+۵. با دو مرورگر و میکروفون روشن یک اتاق آزمایشی بساز. پایگاه داده خودکار ساخته می‌شود. بعضی شبکه‌ها به سرویس TURN جداگانه نیاز دارند. قبل از استفادهٔ عمومی، لینک‌های سازنده و مقصد سفارش پرو را بررسی کن.
+
+۶. برای به‌روزرسانی، اول از فایل‌ها و پایگاه داده نسخهٔ پشتیبان خصوصی بگیر. بسته را در پوشه‌ای جدا استخراج کن. تنظیمات خصوصی، داده‌ها و بخش‌های ساخته‌شده توسط cPanel را حفظ کن. در ارتقا از ۹.۲ فایل‌های جدید و قوانین پخش رسانه را اول و صفحهٔ اصلی را آخر منتشر کن. روش بازگشت در بخش بالاست.

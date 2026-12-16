@@ -1,5 +1,7 @@
 # Shared hosting deployment
 
+For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.3](#version-93).
+
 1. Reserve an isolated HTTPS subdomain and a directory outside any existing public site. Set its document root to the release's `public/` folder. Keep `src/`, `config/`, `migrations/` and `var/` in the parent directory. Avoid placing the entire repository under a shared public root.
 2. Select a supported PHP 8.4 version for that subdomain. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl and a local filesystem with reliable locks. The release uses the default SQLite journal. Do not enable WAL on network storage.
 3. Upload only the runtime folders. Preserve provider-generated PHP handler and INI sections when adding the rules from `public/.htaccess`. Require HTTPS at the virtual host or enable Force HTTPS Redirect in cPanel. Ensure every HTTP application path redirects. Keep certificate validation enabled.
@@ -26,7 +28,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.2. The server only needs PHP and static files.
+The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.3. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -90,3 +92,18 @@ From version eight through 9.1, the changes are client-only. Keep the existing a
 2. Upload `public/assets/v9/start92.min.js` and `public/assets/room92.min.css`. Verify both with `?v=9.2` over HTTPS and compare the delivered bytes with the build. Preserve earlier assets for open tabs.
 3. Publish `public/index.html` last. In a private room, mute all microphones and test a built-in sound, a guest clip and host music with a listener who joins midway. Check a phone on a separate network. Older tabs still use file acceptance until refreshed.
 4. To roll back, restore the previous public entry. The updated backend accepts the earlier handshake. Keep the 9.2 assets available until active calls finish.
+
+## Version 9.3
+
+1. From 9.2, preserve the provider's PHP directives, private configuration, current entry, manifest and access rules. There is no schema, server code or admin change.
+2. Build and upload the versioned files `public/assets/v9/start93.min.js`, `public/assets/room93.min.css`, `public/assets/v9/voice93.svg`, the social preview at `public/assets/v9/social-preview.jpg` and the 192 and 512 px `voice93-*.png` icons. Check the HTTPS bytes before switching the entry.
+3. Merge the public `.htaccess` rule for `index.html`. Verify the effective media policy allows HTTPS video while connect-src stays same-origin. Keep the worker and preview restrictions intact. Publish the manifest and then the entry. Refresh all participants for the new screening protocol.
+4. Check a direct video URL with two consenting browsers, host pause and seeking, typed captions, responsive navigation and microphone output. Verify connectivity on separate networks with an approved TURN deployment. To roll back, restore the entry, manifest and prior access rules together.
+
+## Publishing a release
+
+1. Update `VERSION`, `INSTALL.md`, the READMEs, `history.md`, and `docs/releases/vX.Y.Z.md` in the same commit. Record changes, install and upgrade instructions, backup, rollback, test coverage and known limits in Persian and English. Check GitHub About, Website, topics, Discussions, forms, license and share artwork.
+2. Run the [test guide](testing.md), rebuild the client, review the generated diff and commit. Run `python3 scripts/package-release.py` and `python3 tests/package.py` on that clean commit. The builder archives committed runtime files and the example configuration only. The test starts a disposable PHP server from the extracted ZIP. Inspect `dist/SHA256SUMS` and the ZIP inventory.
+3. After authorized merge, confirm main CI passed on the intended commit. Tag the verified commit with `git tag -a "v$(cat VERSION)" -m "FJRoom $(cat VERSION)"` then `git push origin "v$(cat VERSION)"`. A version tag triggers the [release workflow](../.github/workflows/checks.yml). Only tag commits on main. A pull request cannot publish a release.
+4. Confirm that the tag workflow passed. Download the cPanel ZIP and SHA256SUMS from the public release and run `sha256sum -c SHA256SUMS`. If automated publication is unavailable, attach the tested files from the same commit and the social card to a draft for the same tag. Use the checked-in release notes verbatim. Verify the public download after publishing. Never replace a published tag with a different commit.
+5. Deployment to the live host is separate. Follow the appropriate version steps and preserve private settings. Check the effective headers after the provider reloads them. Verify site bytes, both languages and a two-browser call. Record any missing device or network coverage.

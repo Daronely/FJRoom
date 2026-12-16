@@ -9,7 +9,7 @@
  "background_color":"#121d26",
  "theme_color":"#121d26",
  "icons":[
-  {"src":"assets/v9/icon192.png","type":"image/png","sizes":"192x192"},
-  {"src":"assets/v9/icon512.png","type":"image/png","sizes":"512x512"}
+  {"src":"assets/v9/voice93-192.png","type":"image/png","sizes":"192x192"},
+  {"src":"assets/v9/voice93-512.png","type":"image/png","sizes":"512x512"}
  ]
 }

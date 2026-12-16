@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required','--auto-select-desktop-capture-source=Entire screen'])
     a=browser.new_page(locale='en-US',viewport={'width':1390,'height':860})
     b=browser.new_page(locale='fa-IR',viewport={'width':375,'height':812},is_mobile=True,has_touch=True)
+    b.add_init_script('navigator.mediaDevices.getDisplayMedia=undefined')
     errors=[]
     expect.set_options(timeout=26000)
     for page in [a,b]:
@@ -114,15 +115,20 @@ with sync_playwright() as pw:
     a.click('#songPlay')
     expect(b.locator('.record')).to_have_class('record')
     print('Focus, votes, music mute and play/pause OK')
-    for p in (a,b):p.click('#screenTool')
+    # A phone without capture support can still watch an incoming share.
+    expect(b.locator('#screenTool')).to_be_hidden()
+    a.click('#screenTool')
     a.select_option('#quality','480');a.click('#shareScreen')
     expect(a.locator('#studio video')).to_be_visible()
+    b.click('#screenTool')
+    expect(b.locator('#shareScreen')).to_have_count(0)
     expect(b.locator('#studio video')).to_be_visible()
     deadline=time.monotonic()+12
     while time.monotonic()<deadline and not b.locator('video').evaluate('v=>v.videoWidth'):b.wait_for_timeout(300)
     assert b.locator('video').evaluate('v=>v.videoWidth')>0
     a.click('#shareScreen')
     expect(b.locator('#studio video')).to_have_count(0)
+    expect(b.locator('#screenTool')).to_be_hidden()
     print('Remote display frames and stop OK')
     for p in (a,b):tool(p,'diagnostics');size(p);p.click('#closeStudio')
     b.click('.member-menu');b.click('#direct')

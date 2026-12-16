@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         p.reload()
         expect(p.locator('#wallpaper')).to_be_visible()
         expect(p.locator('html')).to_have_attribute('data-mode',mode)
-        assert p.evaluate("""()=>['#room','#lobby'].every(id=>{
+        assert p.evaluate("""()=>['#room','#lobby .console','#lobby .story'].every(id=>{
            const color=getComputedStyle(document.querySelector(id)).backgroundColor;
            const [r,g,b,a]=color.match(/[.0-9]+/g).map(Number);
            return r===g && g===b && a>0 && a<.7;

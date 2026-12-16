@@ -35,6 +35,15 @@ const unavailable = () =>
       'Could not play. Check the format or tap play again.',
     ),
   );
+// Only load remote media in a participant's own video element, after they choose to join.
+function movieLink(raw) {
+  if (typeof raw !== 'string' || raw.length > 2048) return;
+  try {
+    const url = new URL(raw);
+    if (url.protocol === 'https:' && !url.username && !url.password && url.href.length <= 2048) return url;
+  } catch {}
+}
+
 export class Watch {
   constructor(tools) {
     this.tools = tools;
@@ -43,36 +52,36 @@ export class Watch {
     v.playsInline = true;
     v.preload = 'metadata';
     v.volume = 0.6;
-    this.changed = () => {
-      if (this.tools.host && this.movie) this.sync();
-    };
-    v.onpause = v.onplay = v.onseeked = v.onended = this.changed;
+    v.onplaying =
+      v.onpause =
+      v.onseeked =
+      v.onratechange =
+      v.onwaiting =
+      v.onended =
+        () => {
+          if (tools.host && this.movie) this.sync();
+        };
     v.onloadedmetadata = () => this.align();
     v.onerror = () => {
-      if (this.url) unavailable();
+      if (!this.movie || !v.hasAttribute('src')) return;
+      this.failed = true;
+      this.follow = false;
+      if (tools.host) this.sync();
+      this.refresh();
     };
     this.tick = setInterval(() => {
       if (!this.movie) return;
-      if (Date.now() - this.began >= ttl || (this.item && !this.item.file)) {
-        this.reset();
-        this.refresh();
-        return;
-      }
       if (tools.host && !v.paused) this.sync();
-      else if (!tools.host && this.follow) this.align();
+      else if (!tools.host && this.follow && v.isConnected) this.align();
     }, 2000);
   }
   reset() {
-    const id = this.movie?.id;
-    this.movie = this.state = this.item = this.file = this.remote = null;
-    this.follow = false;
+    this.movie = this.state = this.remote = null;
+    this.follow = this.failed = false;
     this.video.pause();
     this.video.removeAttribute('src');
     this.video.load();
-    if (this.url) URL.revokeObjectURL(this.url);
-    this.url = null;
-    if (id)
-      for (const i of this.tools.drop.items.values()) if (i.out && i.track === id) this.tools.drop.remove(i);
+    this.video.remove();
   }
   close() {
     clearInterval(this.tick);
@@ -84,52 +93,39 @@ export class Watch {
       this.refresh();
     }
   }
-  load(f) {
-    if (this.url) URL.revokeObjectURL(this.url);
-    this.video.src = this.url = URL.createObjectURL(f);
-    this.video.controls = this.tools.host;
-  }
-  choose(f) {
-    if (!f.size || !/\.(mp4|webm|m4v|ogv)$/i.test(f.name)) return unavailable();
-    if (!this.tools.host) {
-      if (!this.movie || this.movie.size !== f.size)
-        return notify(t('اندازهٔ فایل با فیلم میزبان یکی نیست.', 'Select the same file as the host.'));
-      this.load(f);
-      this.follow = true;
-      this.refresh();
-      return;
-    }
-    this.reset();
-    this.began = Date.now();
-    this.file = f;
-    this.movie = {
-      id: 'v:' + crypto.randomUUID(),
-      name: f.name.slice(0, 110),
-      size: f.size,
-      local: f.size > this.tools.drop.limit(),
-    };
-    this.load(f);
-    for (const id of this.tools.room.peers.keys()) this.ready(id);
+  load() {
+    const v = this.video;
+    this.failed = false;
+    v.controls = this.tools.host;
+    v.src = this.movie.url;
+    this.follow = !this.tools.host;
     this.refresh();
+    // Keep the play call inside the user's tap for mobile autoplay policies.
+    if (this.tools.host || this.state?.playing) this.play();
+  }
+  play() {
+    const movie = this.movie;
+    this.video.play().catch((error) => {
+      if (this.movie !== movie || error.name === 'AbortError' || this.failed) return;
+      this.follow = false;
+      notify(t('برای پخش دوباره روی ویدیو یا «همراهی با میزبان» بزن.', 'Tap play or Follow host to resume.'));
+      this.refresh();
+    });
   }
   ready(id) {
-    if (!this.tools.host || !this.movie) return;
-    this.sync(id);
-    if (
-      !this.movie.local &&
-      ![...this.tools.drop.items.values()].some((i) => i.out && i.track === this.movie.id && i.peer === id)
-    )
-      this.tools.drop.send(this.file, id, this.movie.id);
+    if (this.movie) this.sync(id);
   }
   sync(id) {
     if (!this.tools.host) return;
+    const v = this.video;
     this.tools.broadcast(
       {
         kind: 'movie',
         movie: this.movie,
-        playing: !this.video.paused,
+        playing: !this.failed && !v.paused && !v.ended && !v.seeking && v.readyState >= 3,
         at: this.tools.now(),
-        pos: this.video.currentTime,
+        pos: v.currentTime,
+        rate: v.playbackRate,
       },
       id,
     );
@@ -142,28 +138,26 @@ export class Watch {
       this.refresh();
       return;
     }
+    const link = movieLink(q?.url);
     if (
-      !q ||
+      !link ||
       typeof q.id !== 'string' ||
       !movieId.test(q.id) ||
-      typeof q.name !== 'string' ||
-      q.name.length > 110 ||
-      !Number.isSafeInteger(q.size) ||
-      q.size < 1 ||
-      typeof q.local !== 'boolean' ||
       typeof m.playing !== 'boolean' ||
       !Number.isFinite(m.at) ||
       !Number.isFinite(m.pos) ||
       m.pos < 0 ||
-      m.pos > 86400
+      m.pos > 86400 ||
+      !Number.isFinite(m.rate) ||
+      m.rate <= 0 ||
+      m.rate > 16
     )
       return;
     const changed = this.movie?.id !== q.id || this.remote !== other.id;
     if (changed) {
       this.reset();
       this.remote = other.id;
-      this.movie = q;
-      this.began = Date.now();
+      this.movie = { id: q.id, url: link.href };
       notify(t('فیلم جدید در تماشای گروهی', 'New film in Watch together'));
     }
     this.state = m;
@@ -173,61 +167,85 @@ export class Watch {
   align() {
     const v = this.video,
       s = this.state;
-    if (!this.follow || !s || !this.url || v.readyState < 1) return;
-    const pos = s.pos + (s.playing ? Math.min(5, Math.max(0, (this.tools.now() - s.at) / 1000)) : 0);
-    if (Math.abs(v.currentTime - pos) > 0.55) v.currentTime = pos;
+    if (!this.follow || !s || !v.isConnected) return;
     if (!s.playing) v.pause();
-    else if (v.paused && !v.ended) {
-      const file = this.url;
-      v.play().catch(() => {
-        if (file === this.url && this.state?.playing) {
-          this.follow = false;
-          this.refresh();
-          unavailable();
-        }
-      });
+    if (v.readyState < 1) return;
+    const lag = Math.min(5, Math.max(0, (this.tools.now() - s.at) / 1000));
+    const pos = s.pos + (s.playing ? lag * s.rate : 0);
+    if (Math.abs(v.currentTime - pos) > (s.playing ? 0.55 : 0.08)) v.currentTime = pos;
+    if (v.playbackRate !== s.rate) {
+      try {
+        v.playbackRate = s.rate;
+      } catch {}
     }
+    if (s.playing && v.paused && !v.ended) this.play();
   }
   refresh() {
     if (this.tools.studio.view === 'watch' && this.tools.body) this.show(this.tools.body);
   }
   show(body) {
-    const { host, drop } = this.tools,
+    const { host } = this.tools,
       v = this.video,
       q = this.movie;
-    const button = picker(
-      'filmFile',
-      'video/mp4,video/webm,video/ogg',
-      host ? t('انتخاب فیلم', 'Choose movie') : t('انتخاب نسخهٔ خودم', 'Choose my copy'),
-      (f) => this.choose(f),
-    );
-    // Keep the video connected across incoming updates. Detaching it can pause playback.
     for (const n of [...body.children]) if (n !== v) n.remove();
-    if (!this.url) {
-      v.remove();
+    if (v.hasAttribute('src')) {
+      if (v.parentElement !== body) body.prepend(v);
+    } else
       body.append(
         art(
-          'screen',
-          q
-            ? q.name
-            : host
-              ? t('تماشا با دوستان', 'Watch together')
-              : t('منتظر انتخاب میزبان', 'Waiting for the host'),
+          'play-code',
+          host
+            ? t('یک فیلم، پخش هم‌زمان', 'One movie, in sync')
+            : q
+              ? t('دعوت به تماشا', 'Join the screening')
+              : t('منتظر لینک میزبان', 'Waiting for the host'),
         ),
       );
+    if (q) {
+      const origin = el('bdi', new URL(q.url).host, 'film-origin');
+      origin.dir = 'ltr';
+      body.append(origin);
     }
-    if (this.url) {
-      if (v.parentElement !== body) body.prepend(v);
-      body.append(el('strong', q.name));
-    }
-    if (host) {
+    if (this.failed)
       body.append(
-        button,
         hint(
-          'تا ' +
-            drop.limit() / 1048576 +
-            ' مگابایت انتقال مستقیم. برای فیلم بزرگ‌تر هر نفر همان فایل را باز می‌کند.',
-          'Direct up to ' + drop.limit() / 1048576 + ' MiB. For larger films, everyone opens their own copy.',
+          'لینک مستقیم یا فرمت ویدیو پشتیبانی نمی‌شود. لینک دیگری امتحان کن.',
+          'This link or video format could not be played. Try another direct link.',
+        ),
+      );
+    if (host) {
+      const form = el('form', undefined, 'movie-link');
+      const input = el('input', undefined, 'input');
+      input.type = 'url';
+      input.id = 'filmURL';
+      input.placeholder = 'https://example.com/movie.mp4';
+      input.dir = 'ltr';
+      input.autocomplete = 'off';
+      input.maxLength = 2048;
+      input.value = this.draft || '';
+      input.oninput = () => (this.draft = input.value);
+      input.setAttribute('aria-label', t('لینک مستقیم فیلم', 'Direct video URL'));
+      const start = action(t('پخش برای اتاق', 'Play for room'), 'play-code', null, 'primary');
+      start.id = 'startFilm';
+      start.type = 'submit';
+      form.noValidate = true;
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (!this.tools.host) return;
+        const url = movieLink(input.value.trim());
+        if (!url) return notify(t('یک لینک مستقیم HTTPS وارد کن.', 'Enter a direct HTTPS link.'));
+        this.reset();
+        this.draft = '';
+        this.movie = { id: 'v:' + crypto.randomUUID(), url: url.href };
+        this.load();
+        this.sync();
+      };
+      form.append(input, start);
+      body.append(
+        form,
+        hint(
+          'لینک مستقیم HTTPS فیلم مثل MP4 یا WebM برای اعضا فرستاده می‌شود. لینک صفحهٔ سایت یا لینک خصوصی نفرست.',
+          'Share a direct HTTPS video link such as MP4 or WebM. Everyone receives the URL. Avoid private links and web pages.',
         ),
       );
       if (q)
@@ -239,53 +257,24 @@ export class Watch {
           }),
         );
     } else if (q) {
-      const item = [...drop.items.values()].find(
-        (i) => !i.out && i.peer === this.remote && i.track === q.id && i.size === q.size,
-      );
-      if (!this.url && item?.state === 'offer') {
-        const accept = action(
-          t('دریافت مستقیم', 'Receive directly') + ' · ' + (q.size / 1048576).toFixed(1) + ' MiB',
-          'download',
-          () => {
-            drop.accept(item);
-            this.refresh();
-          },
-          'primary',
-        );
-        accept.id = 'receiveFilm';
-        body.append(accept);
-      } else if (!this.url && item?.file) {
+      if (!v.hasAttribute('src') || this.failed) {
         const join = action(
           t('همراهی با میزبان', 'Join playback'),
           'play-code',
-          () => {
-            this.item = item;
-            this.load(item.file);
-            this.follow = true;
-            this.refresh();
-          },
+          () => this.load(),
           'primary',
         );
         join.id = 'joinFilm';
-        body.append(join);
-      } else if (!this.url && ['pending', 'busy'].includes(item?.state)) {
         body.append(
-          action(t('لغو دریافت', 'Cancel transfer'), 'x', () => {
-            drop.cancel(item);
-            this.refresh();
-          }),
-        );
-      } else if (!this.url)
-        body.append(
-          button,
+          join,
           hint(
-            'همان فایل میزبان را انتخاب کن. فقط زمان پخش همگام می‌شود.',
-            'Select the same file as the host. Only playback timing is synchronized.',
+            'با ورود، دستگاهت از سایت بالا فیلم را می‌گیرد. پخش و توقف با میزبان است.',
+            'Joining loads video from the site above. The host controls playback.',
           ),
         );
-      if (this.url) {
-        const b = action(
-          this.follow ? t('توقف برای من', 'Pause for me') : t('همگام با میزبان', 'Follow host'),
+      } else {
+        const follow = action(
+          this.follow ? t('توقف برای من', 'Pause for me') : t('همراهی با میزبان', 'Follow host'),
           this.follow ? 'stop-code' : 'play-code',
           () => {
             this.follow = !this.follow;
@@ -294,9 +283,9 @@ export class Watch {
             this.refresh();
           },
         );
-        b.id = 'followFilm';
+        follow.id = 'followFilm';
         body.append(
-          b,
+          follow,
           action(
             v.muted ? t('وصل صدا', 'Unmute film') : t('قطع صدا', 'Mute film'),
             v.muted ? 'volume-x' : 'volume-2',
@@ -305,16 +294,14 @@ export class Watch {
               this.refresh();
             },
           ),
+          action(t('تمام‌صفحه', 'Fullscreen'), 'expand', () => {
+            if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+            else v.webkitEnterFullscreen?.();
+          }),
         );
+        this.align();
       }
     }
-    if (q)
-      body.append(
-        hint(
-          'فقط محتوای مجاز · تا یک ساعت یا پایان تماس.',
-          'Use authorized media only · one hour or until you leave.',
-        ),
-      );
   }
 }
 
@@ -511,7 +498,9 @@ export class Effects {
     slider.min = 0;
     slider.max = 100;
     slider.value = Math.round(this.volume * 100);
+    slider.style.setProperty('--level', slider.value + '%');
     slider.oninput = () => {
+      slider.style.setProperty('--level', slider.value + '%');
       this.volume = Number(slider.value) / 100;
       pct.textContent = slider.value + '%';
       if (this.gain) this.gain.gain.value = this.volume;

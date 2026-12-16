@@ -1,4 +1,5 @@
 <h1 align="center">FJRoom</h1>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>Скачать для cPanel</b></a> · <a href="./INSTALL.md">Установка</a> · <a href="./CONTRIBUTING.md">Участие</a> · <a href="https://github.com/Daronely/FJRoom/discussions">Обсуждения</a> · <a href="./LICENSE">MIT</a></p>
 
 <p align="center" dir="ltr">
   <a href="./README.md" dir="ltr">English</a> &nbsp; · &nbsp;
@@ -20,7 +21,7 @@
 
 ## Новое в FJRoom 9
 
-Выберите шаблон комнаты, поднимите руку и ведите совместные заметки с формулами и списками задач. Экспорт ZIP включает код, доску, результаты опросов и сообщения на устройстве, включая личные. Доступны синхронный просмотр видео, звуковые эффекты, статистика фокусировки, локальная история кода, запуск JavaScript и форматирование JSON. Распознавание речи зависит от браузера и языкового пакета. Облачная служба браузера требует отдельного согласия.
+Выберите шаблон комнаты, поднимите руку и ведите совместные заметки с формулами и списками задач. Экспорт ZIP включает код, доску, результаты опросов и сообщения на устройстве, включая личные. Доступны синхронный просмотр видео, звуковые эффекты, статистика фокусировки, локальная история кода, запуск JavaScript и форматирование JSON. Ведущий вставляет прямую HTTPS-ссылку на видео. После подключения зрителя воспроизведение, пауза и перемотка следуют за ведущим. Ссылку видят все участники. Субтитры можно отправлять вручную. Распознавание речи зависит от браузера и языкового пакета. Облачная служба браузера требует отдельного согласия.
 
 [![FJRoom 9](./docs/phase9-toolbox.webp)](./docs/roadmap.md)
 
@@ -88,3 +89,9 @@ php -S 127.0.0.1:3011 -t public
 <p>Автор проекта — <a href="https://github.com/Daronely" dir="ltr">Daronely.Dev</a>. Шрифты <a href="./public/assets/fonts/vazirmatn-LICENSE.txt">Vazirmatn</a> и <a href="./public/assets/fonts/manrope-LICENSE.txt">Manrope</a>, а также значки <a href="./public/assets/lucide-LICENSE.txt">Lucide</a> загружаются с сервера приложения. Их лицензии включены в репозиторий. Волны на фоне нарисованы с помощью математических формул.</p>
 
 [Plus Jakarta Sans](./public/assets/fonts/jakarta-LICENSE.txt) · [RNNoise](./public/assets/voice/rnnoise-LICENSE.txt) · [QR](./public/assets/qr-LICENSE.txt) · [RIPE NCC](https://ftp.ripe.net/pub/stats/ripencc/)
+
+## Присоединяйтесь
+
+Помогите проверить звонки на телефоне, улучшить переводы или предложить исправление. Исходный код FJRoom распространяется по лицензии MIT.
+
+[Участие](./CONTRIBUTING.md) · [Обсуждения](https://github.com/Daronely/FJRoom/discussions) · [MIT](./LICENSE) · [Third-party notices](./THIRD_PARTY.md) · [Security](./SECURITY.md)
