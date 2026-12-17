@@ -1,4 +1,5 @@
 const labels = {
+  'دانلود برای ویندوز': 'Download for Windows',
   'قالب اتاق': 'Room template',
   'انتخاب قالب': 'Choose template',
   واکنش: 'React',

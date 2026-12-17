@@ -18,7 +18,7 @@ def register(p,name):
     p.click('.account-form button[type=submit]')
     expect(p.locator('#otp')).to_be_visible()
     mail=next(m for m in (BytesParser(policy=policy.default).parsebytes(f.read_bytes()) for f in set(mailbox.glob('message.*'))-existing) if m['To']==address)
-    code=re.search(r'\b[0-9]{6}\b',mail.get_content()).group()
+    code=re.search(r'\b[0-9]{6}\b',mail.get_body(('plain',)).get_content()).group()
     p.fill('#otp',code)
     p.click('.account-form button[type=submit]')
     p.fill('#profileName',name)

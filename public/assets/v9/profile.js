@@ -90,8 +90,23 @@ function verify(email) {
   input.autocomplete = 'one-time-code';
   input.maxLength = 6;
   input.placeholder = '000000';
+  const digits = (value) => value.replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15));
   input.oninput = () => {
-    input.value = input.value.replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15)).replace(/\D/g, '');
+    input.value = digits(input.value).replace(/\D/g, '');
+  };
+  // Normalize the user's paste before maxLength truncates spaces or direction marks.
+  input.onpaste = (event) => {
+    const pasted = event.clipboardData?.getData('text/plain');
+    if (!pasted) return;
+    const codes = digits(pasted)
+      .replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '')
+      .match(/\d+(?:[ \u00a0\u202f-]\d+)*/g)
+      ?.map((value) => value.replace(/\D/g, ''))
+      .filter((value) => value.length === 6);
+    if (codes?.length !== 1) return;
+    event.preventDefault();
+    input.value = codes[0];
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   };
   const node = form(t('تأیید و ورود', 'Verify and sign in'), async (node) => {
     if (!/^[0-9]{6}$/.test(input.value)) throw new Error('otp');

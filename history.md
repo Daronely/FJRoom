@@ -2,6 +2,13 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.5.1 · Windows downloads and email codes
+
+- Added a bilingual lobby download dialog for Windows x64. The official service hosts verified copies of the 1.0.1 installer, portable ZIP and SHA256SUMS. Other deployments link to GitHub. No executable is bundled with the server.
+- Added HTML and plain-text sign-in mail with one selectable code per format, a localized subject and an aligned envelope for simple configured senders on sendmail hosts. Pasting supports Latin, Persian and Arabic digits. No background clipboard access or automatic submission. No database or signaling change.
+- Checked mail capture, login, replay protection, layouts, themes, scrolling, installation, gestures and two-browser audio with a local TURN relay. Downloaded all three assets at phone and desktop widths over HTTPS and compared the bytes. Gmail displayed the new card without a native copy action. Inbox placement and automatic suggestions depend on the recipient.
+- The [Windows smoke test](https://github.com/Daronely/FJRoom/actions/runs/50182349582) restored the minimized window on a second launch. On that Windows Server 2025 runner, median private committed memory across five lobby samples was 144.6 MiB for the app and 376.2 MiB for Edge. Call usage and other devices can differ.
+
 ## Desktop 1.0.1 · Windows x64
 
 - Reopening the client restores the existing window. Minimize requests a lower WebView2 memory target where supported and keeps the page running. Restore returns to the normal target. Resizing no longer repeats visibility calls.

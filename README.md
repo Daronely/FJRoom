@@ -25,11 +25,13 @@
   <sub>English · <a href="./docs/phase95-mobile-fa.webp">فارسی روی موبایل</a> · <a href="./docs/phase95-mobile-en.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 9.5.0
+## FJRoom 9.5.1
 
-The lobby icons follow their rings as the window resizes. In rooms, a gap separates the green light from the connection label in both languages, the clock aligns with the end of the row, and the volume sliders share a rounded track. On supported browsers the scene bends around the glass edges while labels stay sharp.
+Choose **Download for Windows** at the bottom of the [lobby](https://fj.jx3.ir/) for the [installer, portable ZIP and checksums](https://github.com/Daronely/FJRoom/releases/tag/desktop-1.0.1). The app uses WebView2 and the official service. Both builds are unsigned.
 
-[Read the release notes](./docs/releases/v9.5.0.md) · [See the phone layout](./docs/phase95-mobile-en.webp) · [Try the live site](https://fj.jx3.ir/)
+Sign-in emails now include a selectable six-digit code in a bilingual design with a plain-text alternative. Paste directly into the sign-in field, even if your mail app added spaces or direction marks. Your device controls automatic code suggestions.
+
+[Read the release notes](./docs/releases/v9.5.1.md) · [See the phone layout](./docs/phase95-mobile-en.webp) · [Try the live site](https://fj.jx3.ir/)
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
 

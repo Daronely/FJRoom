@@ -88,6 +88,56 @@ final class Accounts
         });
     }
 
+    // Send a single unbroken code in each alternative. Styling adds the spacing.
+    private static function signInMail(string $code, bool $english, string $boundary): string
+    {
+        $lang = $english ? 'en' : 'fa';
+        $dir = $english ? 'ltr' : 'rtl';
+        $title = $english ? 'Your sign-in code' : 'کد ورود شما';
+        $expires = $english ? 'Valid for 10 minutes' : 'تا ۱۰ دقیقه معتبر است';
+        $tip = $english
+            ? 'Enter this code in the FJRoom window where you requested it. Never share it with anyone.'
+            : 'کد را در همان پنجرهٔ FJRoom که درخواست ورود دادی وارد کن. آن را به کسی نده.';
+        $ignore = $english
+            ? 'Didn’t request a code? You can ignore this email.'
+            : 'اگر درخواست ورود ندادی، این پیام را نادیده بگیر.';
+        $plain = "FJRoom\r\n\r\n$title\r\n$code\r\n\r\n$expires\r\n$tip\r\n\r\n$ignore";
+        $wave = '';
+        foreach ([7,15,23,12,6] as $height) {
+            $wave .= '<span style="display:inline-block;vertical-align:middle;width:4px;margin:0 2px;'
+                .'border-radius:4px;background:#68e8d2;height:'.$height.'px"></span>';
+        }
+        $html = <<<HTML
+<!doctype html>
+<html lang="$lang" dir="$dir">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="background:#edf3f8;margin:0;padding:0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#edf3f8">
+<tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:456px;border:1px solid #d9e4ec;border-radius:24px">
+<tr><td dir="ltr" align="center" bgcolor="#102339" style="border-radius:23px 23px 0 0;padding:21px 0;color:#ffffff;font:700 22px Arial,sans-serif">
+<span style="vertical-align:middle;font-size:0">$wave</span>&nbsp;<span style="vertical-align:middle">FJRoom</span>
+</td></tr>
+<tr><td align="center" dir="$dir" style="padding:26px 20px 22px;font-family:Tahoma,Arial,sans-serif;color:#132d44">
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.5">$title</h1>
+<div style="padding:15px 0;background:#e4f9f4;border:1px solid #b6ece0;border-radius:16px;max-width:322px">
+<code dir="ltr" style="display:inline-block;white-space:nowrap;font:bold 34px/1.3 'Courier New',monospace;letter-spacing:6px;padding-left:6px;color:#07534c;user-select:all">$code</code>
+</div>
+<p style="margin:12px 0 18px;color:#09675d;font-size:13px;font-weight:bold">$expires</p>
+<p style="margin:0 auto;max-width:348px;font-size:15px;line-height:1.9">$tip</p>
+<p style="margin:20px 0 0;border-top:1px solid #e0e9ef;padding-top:16px;color:#53667b;font-size:13px;line-height:1.8">$ignore</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>
+HTML;
+        $body = '';
+        foreach (['plain'=>$plain,'html'=>$html] as $type=>$part) {
+            $body .= "--$boundary\r\nContent-Type: text/$type; charset=UTF-8\r\n"
+                ."Content-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode($part));
+        }
+        return $body."--$boundary--\r\n";
+    }
+
     private function send(array $data): array
     {
         $email = strtolower(trim(field($data,'email',254)));
@@ -106,18 +156,27 @@ final class Accounts
         $host = parse_url($this->cfg['origin'],PHP_URL_HOST);
         $sender = $this->cfg['mail_from'] ?? ($this->local ? 'no-reply@local.example' : 'no-reply@'.$host);
         $english = ($data['lang']??'fa')==='en';
-        $message = "FJRoom\r\n\r\n".$code."\r\n\r\n".($english
-            ? "Enter this code in the browser where you requested it. It expires in 10 minutes. Never share it. If you did not request a code, ignore this email."
-            : "این کد را در همان مرورگری وارد کن که با آن درخواست ورود دادی. کد تا ۱۰ دقیقه معتبر است. آن را به کسی نده. اگر درخواست ورود ندادی، این ایمیل را نادیده بگیر.");
+        $subject = $english ? 'FJRoom sign-in code' : '=?UTF-8?B?'.base64_encode('کد ورود به FJRoom').'?=';
         $sent = false;
         try {
             if (function_exists('mail') && filter_var($sender,FILTER_VALIDATE_EMAIL)) {
-                $sent = mail($email,'FJRoom sign-in code',chunk_split(base64_encode($message)),[
+                $boundary = 'fj_'.bin2hex(random_bytes(16));
+                $message = self::signInMail($code,$english,$boundary);
+                $headers = [
                     'From'=>'FJRoom <'.$sender.'>',
                     'MIME-Version'=>'1.0',
-                    'Content-Type'=>'text/plain; charset=UTF-8',
-                    'Content-Transfer-Encoding'=>'base64',
-                ]);
+                    'Content-Type'=>'multipart/alternative; boundary="'.$boundary.'"',
+                    'Auto-Submitted'=>'auto-generated',
+                ];
+                // Align the envelope with the configured mailbox on sendmail hosts.
+                // Never pass request data, quoted mailboxes or shell syntax as arguments.
+                $params = [];
+                if (isset($this->cfg['mail_from']) && PHP_OS_FAMILY !== 'Windows'
+                    && preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9._+-]*@([a-zA-Z0-9.-]+)\z/', $sender, $match)) {
+                    $headers['Message-ID'] = '<'.bin2hex(random_bytes(16)).'@'.$match[1].'>';
+                    $params[] = '-f'.$sender;
+                }
+                $sent = mail($email,$subject,$message,$headers,...$params);
             }
         } catch (Throwable) {
             $sent = false;

@@ -452,6 +452,57 @@ window.addEventListener('online', () => {
   if (!room) connect();
 });
 $('author').onclick = about;
+$('desktopDownload').onclick = () => {
+  const version = '1.0.1';
+  const releases = 'https://github.com/Daronely/FJRoom/releases/';
+  const official = location.origin === 'https://fj.jx3.ir';
+  const base = official
+    ? 'assets/v9/desktop-' + version + '-'
+    : releases + 'download/desktop-' + version + '/';
+  const box = el('div', undefined, 'desktop-downloads');
+  const platform = el('div', 'Windows 10 / 11 · x64 · v' + version, 'desktop-platform');
+  platform.dir = 'ltr';
+  const mark = el('img');
+  mark.src = 'assets/v9/voice93.svg';
+  mark.alt = '';
+  platform.prepend(mark);
+  const file = (name, label) => {
+    const link = el('a', label);
+    link.href = base + name;
+    link.download = name;
+    return link;
+  };
+  const setup = file('FJRoom-Setup-x64.exe', t('دانلود نصب‌کننده', 'Download installer'));
+  const portable = file('FJRoom-Portable-x64.zip', t('نسخهٔ پرتابل', 'Portable app'));
+  for (const [link, symbol, size] of [
+    [setup, 'download', 'EXE · 380 KiB'],
+    [portable, 'archive', 'ZIP · 274 KiB'],
+  ]) {
+    const meta = el('small', size);
+    meta.dir = 'ltr';
+    link.prepend(icon(symbol));
+    link.append(meta);
+    box.append(link);
+  }
+  const links = el('div', undefined, 'desktop-links');
+  const release = el('a', 'GitHub');
+  release.href = releases + 'tag/desktop-' + version;
+  release.target = '_blank';
+  release.rel = 'noopener noreferrer';
+  links.append(file('SHA256SUMS', 'SHA-256'), release);
+  box.prepend(platform);
+  box.append(
+    el(
+      'p',
+      t(
+        'این برنامه به fj.jx3.ir وصل می‌شود و به اینترنت و WebView2 نیاز دارد. فایل‌ها امضای دیجیتال ندارند و ممکن است ویندوز هشدار بدهد.',
+        'The app connects to fj.jx3.ir and requires internet access and WebView2. The files are unsigned, so Windows may show a warning.',
+      ),
+    ),
+    links,
+  );
+  modal(t('نسخهٔ ویندوز FJRoom', 'FJRoom for Windows'), box);
+};
 setupOutput();
 setupVisuals();
 setupSocial({

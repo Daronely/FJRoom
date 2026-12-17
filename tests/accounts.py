@@ -21,7 +21,29 @@ def login(p):
     expect(p.locator('#otp')).to_be_visible()
     items=set(mailbox.glob('message.*'))-existing
     mail=next(m for m in (BytesParser(policy=policy.default).parsebytes(f.read_bytes()) for f in items) if m['To']==address)
-    code=re.search(r'\b[0-9]{6}\b',mail.get_content()).group()
+    assert mail['Auto-Submitted']=='auto-generated'
+    assert mail.get_content_type()=='multipart/alternative' and not mail.defects
+    assert [part.get_content_type() for part in mail.iter_parts()]==['text/plain','text/html']
+    assert all(part.get_content_charset()=='utf-8' and not part.defects for part in mail.iter_parts())
+    plain=mail.get_body(('plain',)).get_content()
+    html=mail.get_body(('html',)).get_content()
+    lang=p.locator('html').get_attribute('lang')
+    assert f'lang="{lang}"' in html
+    assert mail['Subject']==('FJRoom sign-in code' if lang=='en' else 'کد ورود به FJRoom')
+    assert not re.search(r'<(script|img|a|form)\b',html,re.I)
+    assert 'FJRoom' in mail['Subject'] and not re.search(r'\b[0-9]{6}\b', mail['Subject'])
+    code,=re.findall(r'(?m)^[0-9]{6}\r?$',plain)
+    code=code.strip()
+    assert re.findall(r'<code dir="ltr"[^>]*>([0-9]{6})</code>',html)==[code]
+    assert html.count(code)==1 and plain.count(code)==1
+    expect(p.locator('#otp')).to_have_attribute('autocomplete','one-time-code')
+    for text in ('کد ورود\n\u200e۱۲۳ ۴۵۶\u200f','123456','١٢٣-٤٥٦'):
+        p.locator('#otp').evaluate("""(input,text)=>{
+          const data=new DataTransfer()
+          data.setData('text/plain',text)
+          input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true}))
+        }""",text)
+        expect(p.locator('#otp')).to_have_value('123456')
     p.fill('#otp','000000')
     p.click('.account-form button[type=submit]')
     expect(p.locator('.feedback')).to_be_visible()

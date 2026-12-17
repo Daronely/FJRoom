@@ -173,3 +173,7 @@ Run `php tests/audio_roles.php` for authorization, stale writes, a reconnect, a 
 `python3 tests/compact.py` samples 24 phases of each desktop orbit, undoes the parent rotation and checks the distance to the ellipse. It also checks horizontal travel, title and sphere clearance, reduced motion, narrow screens, status text spacing and clock alignment. The status measurement uses a temporary copy of the label. `tests/mixer.py` checks a live connection with two browsers.
 
 With motion enabled, resize the lobby across 880 px and rotate a phone. Try dark, light and custom wallpaper. Verify that only the scenery bends at panel edges where the filter is supported. Check the solid fallback with increased contrast. Scroll the profile, Pro, chat and audio settings to both ends. Check keyboard focus, the pinned close action and the last control. Test the slider endpoints and a file transfer. Emulation does not cover real mobile GPUs or Safari.
+
+## Windows links and email in 9.5.1
+
+Run `tests/compact.py` on loopback to verify both labels, GitHub links and modal width. On the official origin save each file from the dialog into an empty folder and run `sha256sum -c SHA256SUMS`. Compare the sums file with the desktop release. On a private loopback install, use the capture transport above and run `tests/accounts.py`. Check the two MIME parts, subject, selectable digits, invalid and reused codes and user-initiated paste. Use a fictitious code for screenshots. Automatic copy actions are mail-client features.

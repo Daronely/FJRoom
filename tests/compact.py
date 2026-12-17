@@ -28,6 +28,20 @@ with sync_playwright() as pw:
       (innerWidth<=880 ? menu.bottom<=form.top : (menu.right<=form.left || form.right<=menu.left))
   }'''), (w,l)
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  button=p.locator('#desktopDownload')
+  expect(button).to_have_text('Download for Windows' if l=='en' else 'دانلود برای ویندوز')
+  button.click()
+  downloads=p.locator('.desktop-downloads')
+  expect(downloads).to_be_visible()
+  prefix='https://github.com/Daronely/FJRoom/releases/'
+  for filename in ('FJRoom-Setup-x64.exe','FJRoom-Portable-x64.zip','SHA256SUMS'):
+   anchor=downloads.locator(f'a[download="{filename}"]')
+   expect(anchor).to_have_attribute('href',prefix+'download/desktop-1.0.1/'+filename)
+  expect(downloads.locator('a[target="_blank"]')).to_have_attribute('href',prefix+'tag/desktop-1.0.1')
+  assert p.locator('#content').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(w,l)
+  p.screenshot(path=out/('download'+str(w)+'.png'),animations='disabled')
+  p.click('#close')
+  p.evaluate('scrollTo(0,0)')
  # Check animated centers against the painted ellipse, in the ring's own coordinates.
  # A separate orbit with a different angle or size cannot pass this test.
  for motion in ('no-preference', 'reduce'):
