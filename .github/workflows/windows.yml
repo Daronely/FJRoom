@@ -1,0 +1,57 @@
+name: Windows desktop smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify the Windows release files
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          foreach ($line in Get-Content SHA256SUMS) {
+            $hash, $asset = $line -split '\s+'
+            Invoke-WebRequest "https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.0/$asset" -OutFile $asset
+            if ((Get-FileHash $asset).Hash -ne $hash) { throw 'Asset hash mismatch' }
+          }
+          Expand-Archive FJRoom-Portable-x64.zip portable
+          npm install --no-save --ignore-scripts playwright-core@1.56.0
+      - name: Install per user
+        working-directory: desktop
+        run: |
+          $installer = Start-Process .\FJRoom-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw 'Install failed' }
+          foreach ($file in 'FJRoom.exe','WebView2Loader.dll') {
+            if ((Get-FileHash "portable\$file").Hash -ne (Get-FileHash "$env:LOCALAPPDATA\Programs\FJRoom\$file").Hash) { throw 'Install mismatch' }
+          }
+      - name: Launch and verify the live WebView2 lobby
+        working-directory: desktop
+        run: |
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9227'
+          $app = Start-Process "$env:LOCALAPPDATA\Programs\FJRoom\FJRoom.exe" -PassThru
+          try {
+            node smoke.cjs
+            if ($LASTEXITCODE) { throw 'WebView2 check failed' }
+            $app.Refresh()
+            if ($app.MainWindowTitle -ne 'FJRoom') { throw 'Unexpected title' }
+            $all = Get-CimInstance Win32_Process
+            $ids = @($app.Id)
+            for ($i=0;$i -lt 4;$i++) {
+              $ids += @($all | Where-Object { $_.ParentProcessId -in $ids -and $_.ProcessId -notin $ids } | ForEach-Object ProcessId)
+            }
+            $total = (Get-Process -Id $ids -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum
+            $note = 'Lobby working set in MiB. Host {0:N1}, process tree {1:N1} including shared pages.' -f ($app.WorkingSet64/1MB),($total/1MB)
+            Write-Output "::notice::$note"
+          } finally {
+            if (!$app.HasExited) { $app.Kill($true) }
+          }
+      - name: Remove the installed application
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\FJRoom\Uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 3
+          if (Test-Path "$env:LOCALAPPDATA\Programs\FJRoom\FJRoom.exe") { throw 'Uninstall failed' }

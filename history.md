@@ -2,6 +2,11 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Desktop 1.0.0 · Windows x64
+
+- The [Windows app](desktop/README.md) opens the live HTTPS service in a Rust Win32 host using the installed WebView2 runtime. It stores a separate profile and leaves device permissions to the runtime. The website and database remain at 9.5.0.
+- Added a per-user installer, portable build, navigation tests, checksums and a Windows smoke workflow. Cross-compiled for Windows GNU x64 and verified the GUI subsystem, embedded icon, DLL dependencies and archive. Hardware capture and performance still need real-device testing.
+
 ## 9.5.0 · Glass, motion and spacing
 
 - [Release notes and cPanel upgrade](docs/releases/v9.5.0.md). The desktop icons now share the exact ellipse painted by their parent. The lights travel along the second ring. Static points survive a resize with reduced motion.

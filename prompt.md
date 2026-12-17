@@ -16,6 +16,10 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 2. The public repository is [Daronely/FJRoom](https://github.com/Daronely/FJRoom). The pilot is [fj.jx3.ir](https://fj.jx3.ir/). The owner requested publication to main for phases five through nine. Treat later deployment and merge requests according to their current instructions. Preserve independent changes, including the Persian, Russian and Chinese guides.
 3. Work on a disposable local deployment before changing a live site. Keep credentials, mail, real profile data, database copies, invitation URLs, logs and private host configuration out of Git and public screenshots. Obtain credentials through an authorized private mechanism if needed. This document contains none.
 
+## Windows distribution
+
+The Rust client in `desktop/` uses separate `desktop-X.Y.Z` tags and Windows assets. Preserve the latest web release link for cPanel. For client-only releases update desktop version metadata, desktop notes, checksums, the Windows smoke workflow, history and guides. No PHP deployment or web VERSION bump is needed for an unchanged site.
+
 ## Runtime map
 
 | Concern | Files and behavior |
