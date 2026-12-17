@@ -1,5 +1,5 @@
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.0/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.0/FJRoom-Portable-x64.zip">ZIP</a></p>
+<p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 
 در [نسخهٔ ۹.۵](./docs/releases/v9.5.0.md) آیکون‌ها روی مدار کره حرکت می‌کنند. لبهٔ پنل‌ها در مرورگرهای سازگار نور پس‌زمینه را می‌شکند. فاصلهٔ نشان اتصال، زمان اتاق و ابزارها در هر دو زبان اصلاح شده و نوارهای صدا هم‌اندازه و گرد شده‌اند.
 

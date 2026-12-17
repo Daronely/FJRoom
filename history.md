@@ -2,6 +2,12 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Desktop 1.0.1 · Windows x64
+
+- Reopening the client restores the existing window. Minimize requests a lower WebView2 memory target where supported and keeps the page running. Restore returns to the normal target. Resizing no longer repeats visibility calls.
+- Used one result channel per initialization stage and optimized the release for size. The executable fell from 391,168 to 354,816 bytes. Memory reclaimed during a call depends on the runtime and device.
+- Built the portable ZIP and installer, checked the link policy and extended the Windows runner to minimize and restore by relaunching. No server migration. See [download and upgrade notes](desktop/release.md).
+
 ## Desktop 1.0.0 · Windows x64
 
 - The [Windows app](desktop/README.md) opens the live HTTPS service in a Rust Win32 host using the installed WebView2 runtime. It stores a separate profile and leaves device permissions to the runtime. The website and database remain at 9.5.0.

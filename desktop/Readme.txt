@@ -1,4 +1,4 @@
-FJRoom Desktop 1.0.0 | Windows 10 / 11 x64
+FJRoom Desktop 1.0.1 | Windows 10 / 11 x64
 https://fj.jx3.ir/
 
 Install using Setup or extract the entire portable ZIP before starting FJRoom.exe.
@@ -6,6 +6,8 @@ Keep WebView2Loader.dll beside the application. No administrator rights required
 Requires an internet connection and Microsoft Edge WebView2 Evergreen Runtime.
 https://developer.microsoft.com/microsoft-edge/webview2/
 
+Reopen FJRoom to restore your existing window. Minimized windows request lower
+memory use from WebView2 without suspending active calls. Quit before updating.
 The app opens the live service. Give microphone access only when you want to speak.
 Windows privacy settings must allow microphone access for desktop applications.
 Screen capture, codecs and speech recognition depend on WebView2 and OS support.

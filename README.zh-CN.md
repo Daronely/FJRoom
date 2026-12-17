@@ -1,5 +1,5 @@
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="./desktop/README.md"><strong>Windows 10 / 11 桌面应用 · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.0/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.0/FJRoom-Portable-x64.zip">ZIP</a></p>
+<p align="center"><a href="./desktop/README.md"><strong>Windows 10 / 11 桌面应用 · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 
 [9.5 版](./docs/releases/v9.5.0.md) 的图标会沿圆环移动，调整窗口大小时也能保持对齐。支持的浏览器会在面板边缘显示背景折射效果。新版还调整了连接指示灯、计时器和工具栏的间距，并统一了音量滑块的圆角样式。
 

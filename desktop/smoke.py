@@ -7,6 +7,7 @@ from statistics import median
 from pathlib import Path
 
 import psutil
+import win32gui
 from pywinauto import Desktop
 
 exe = Path(os.environ["LOCALAPPDATA"]) / "Programs/FJRoom/FJRoom.exe"
@@ -47,6 +48,17 @@ def measure(command, label):
             samples.append(total / 2**20)
             time.sleep(1)
         print(f"::notice::{label} private committed MiB, median of five samples {median(samples):.1f}. Host {host.memory_info().private/2**20:.1f}.")
+        if label == "FJRoom":
+            window = views[0].handle
+            views[0].minimize()
+            time.sleep(2)
+            if not win32gui.IsIconic(window):
+                raise RuntimeError("Minimization failed")
+            subprocess.run(command, check=True, timeout=12)
+            time.sleep(2)
+            if app.poll() is not None or win32gui.IsIconic(window):
+                raise RuntimeError("Relaunch did not restore the original window")
+            print("::notice::The original desktop window was restored on relaunch.")
         views[0].close()
         app.wait(timeout=15)
     except Exception as error:

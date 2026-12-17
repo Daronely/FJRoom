@@ -1,8 +1,11 @@
 use super::{external, trusted, HOME};
-use std::{cell::RefCell, sync::mpsc};
+use std::{
+    cell::{Cell, RefCell},
+    sync::mpsc,
+};
 use webview2_com::{Microsoft::Web::WebView2::Win32::*, *};
 use windows::{
-    core::{w, BOOL, HSTRING, PCWSTR, PWSTR},
+    core::{w, Interface, BOOL, HSTRING, PCWSTR, PWSTR},
     Win32::{
         Foundation::*,
         System::{Com::*, LibraryLoader::GetModuleHandleW},
@@ -11,6 +14,7 @@ use windows::{
 };
 
 thread_local! {
+    static VISIBLE: Cell<bool> = const { Cell::new(true) };
     static VIEW: RefCell<Option<ICoreWebView2Controller>> = const { RefCell::new(None) };
 }
 
@@ -32,7 +36,22 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                         if visible {
                             let _ = resize(hwnd, &c);
                         }
-                        let _ = c.SetIsVisible(visible);
+                        // WM_SIZE fires for every step of a drag. Notify WebView2 only
+                        // on minimize/restore. Never suspend a live voice connection.
+                        if VISIBLE.with(|state| state.replace(visible)) != visible {
+                            let _ = c.SetIsVisible(visible);
+                            if let Ok(view) = c
+                                .CoreWebView2()
+                                .and_then(|web| web.cast::<ICoreWebView2_19>())
+                            {
+                                let level = if visible {
+                                    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+                                } else {
+                                    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+                                };
+                                let _ = view.SetMemoryUsageTargetLevel(level);
+                            }
+                        }
                     }
                     WM_MOVE => {
                         let _ = c.NotifyParentWindowPositionChanged();
@@ -88,32 +107,25 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
             .join("Profile")
             .as_path(),
     );
+    // Use one result channel per COM operation; the UI thread continues pumping messages.
     let (tx, rx) = mpsc::channel();
-    CreateCoreWebView2EnvironmentCompletedHandler::wait_for_async_operation(
-        Box::new(move |cb| {
-            CreateCoreWebView2EnvironmentWithOptions(PCWSTR::null(), &folder, None, &cb)
-                .map_err(Into::into)
-        }),
-        Box::new(move |result, env| {
-            tx.send(result.and_then(|_| env.ok_or_else(|| E_POINTER.into())))
-                .ok();
+    let ready =
+        CreateCoreWebView2EnvironmentCompletedHandler::create(Box::new(move |result, env| {
+            let _ = tx.send(result.and_then(|_| env.ok_or_else(|| E_POINTER.into())));
             Ok(())
-        }),
-    )?;
-    let env = rx.recv().map_err(|_| E_FAIL)??;
+        }));
+    CreateCoreWebView2EnvironmentWithOptions(PCWSTR::null(), &folder, None, &ready)?;
+    let env = wait_with_pump(rx)??;
+
     let (tx, rx) = mpsc::channel();
-    CreateCoreWebView2ControllerCompletedHandler::wait_for_async_operation(
-        Box::new(move |cb| {
-            env.CreateCoreWebView2Controller(hwnd, &cb)
-                .map_err(Into::into)
-        }),
-        Box::new(move |result, controller| {
-            tx.send(result.and_then(|_| controller.ok_or_else(|| E_POINTER.into())))
-                .ok();
+    let ready = CreateCoreWebView2ControllerCompletedHandler::create(Box::new(
+        move |result, controller| {
+            let _ = tx.send(result.and_then(|_| controller.ok_or_else(|| E_POINTER.into())));
             Ok(())
-        }),
-    )?;
-    let c = rx.recv().map_err(|_| E_FAIL)??;
+        },
+    ));
+    env.CreateCoreWebView2Controller(hwnd, &ready)?;
+    let c = wait_with_pump(rx)??;
     let web = c.CoreWebView2()?;
     let settings = web.Settings()?;
     settings.SetAreHostObjectsAllowed(false)?;
@@ -175,6 +187,14 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
 unsafe fn window() -> webview2_com::Result<()> {
     let instance = HINSTANCE(GetModuleHandleW(None)?.0);
     let class = w!("FJRoomWindow");
+    // Share the existing room on relaunch instead of allocating another renderer.
+    if let Ok(existing) = FindWindowW(class, w!("FJRoom")) {
+        if IsIconic(existing).as_bool() {
+            let _ = ShowWindowAsync(existing, SW_RESTORE);
+        }
+        let _ = SetForegroundWindow(existing);
+        return Ok(());
+    }
     let wc = WNDCLASSW {
         hInstance: instance,
         lpszClassName: class,
