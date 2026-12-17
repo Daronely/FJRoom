@@ -5,7 +5,7 @@ This is the public change record for the [pilot](https://fj.jx3.ir/). It describ
 ## Desktop 1.0.0 · Windows x64
 
 - The [Windows app](desktop/README.md) opens the live HTTPS service in a Rust Win32 host using the installed WebView2 runtime. It stores a separate profile and leaves device permissions to the runtime. The website and database remain at 9.5.0.
-- Added a per-user installer, portable build, navigation tests, checksums and a Windows smoke workflow. Cross-compiled for Windows GNU x64 and verified the GUI subsystem, embedded icon, DLL dependencies and archive. Hardware capture and performance still need real-device testing.
+- Added a per-user installer, portable build, navigation tests, checksums and a Windows smoke workflow. Cross-compiled for Windows GNU x64 and verified the GUI subsystem, embedded icon, DLL dependencies and archive. A Windows Server 2025 runner verified the installer and portable binaries match, opened the live lobby, found the room creation button and removed the app. Hardware capture and performance still need real-device testing.
 
 ## 9.5.0 · Glass, motion and spacing
 
