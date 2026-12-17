@@ -29,12 +29,38 @@ jobs:
           foreach ($file in 'FJRoom.exe','WebView2Loader.dll') {
             if ((Get-FileHash "portable\$file").Hash -ne (Get-FileHash "$env:LOCALAPPDATA\Programs\FJRoom\$file").Hash) { throw 'Install mismatch' }
           }
+      - name: Ensure the system WebView2 runtime is present
+        run: |
+          $edge = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
+          if (!(Test-Path "$edge\*\msedgewebview2.exe")) {
+            Write-Output "::notice::WebView2 missing on the clean runner. Installing Microsoft Evergreen."
+            $setup = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup
+            $signature = Get-AuthenticodeSignature $setup
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation,*') { throw 'WebView2 installer verification failed' }
+            $result = Start-Process $setup -ArgumentList '/silent','/install' -Wait -PassThru
+            Write-Output "::notice::Runtime installer exit $($result.ExitCode)"
+          }
       - name: Launch and verify the live WebView2 lobby
         working-directory: desktop
         run: |
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9227'
           $app = Start-Process "$env:LOCALAPPDATA\Programs\FJRoom\FJRoom.exe" -PassThru
           try {
+            Start-Sleep 6
+            $app.Refresh()
+            if ($app.HasExited) {
+              Write-Output "::error::Host exited $($app.ExitCode)"
+              exit 1
+            }
+            $children = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($app.Id)"
+            Write-Output "::notice::Window $($app.MainWindowTitle), child $($children.Name)"
+            if (!$children) {
+              Add-Type -AssemblyName UIAutomationClient
+              $w = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+              $controls = $w.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
+              foreach ($c in $controls) { Write-Output "::notice::Dialog $($c.Current.Name -replace '[\r\n]',' ')" }
+            }
             node smoke.cjs
             if ($LASTEXITCODE) { throw 'WebView2 check failed' }
             $app.Refresh()
