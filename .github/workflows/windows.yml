@@ -42,9 +42,9 @@ jobs:
             Write-Output "::notice::Runtime installer exit $($result.ExitCode)"
           }
       - name: Launch and verify the live WebView2 lobby
+        shell: powershell
         working-directory: desktop
         run: |
-
           $app = Start-Process "$env:LOCALAPPDATA\Programs\FJRoom\FJRoom.exe" -PassThru
           try {
             Add-Type -AssemblyName UIAutomationClient
@@ -55,7 +55,7 @@ jobs:
               $app.Refresh()
               if ($app.HasExited) { throw "Host exited $($app.ExitCode)" }
               $proc = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue)
-              if (!$app.MainWindowHandle) {
+              if ($app.MainWindowHandle -eq [IntPtr]::Zero) {
                 if ($i -in 1,9) { Write-Output "::notice::Waiting for main window, WebView2 process count $($proc.Count)" }
                 continue
               }
@@ -75,8 +75,11 @@ jobs:
             $total = (Get-Process -Id $ids -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum
             $note = 'Lobby working set in MiB. Host {0:N1}, process tree {1:N1} including shared pages.' -f ($app.WorkingSet64/1MB),($total/1MB)
             Write-Output "::notice::$note"
+          } catch {
+            Write-Output "::error::Windows smoke check failed $($_.Exception.Message)"
+            exit 1
           } finally {
-            if (!$app.HasExited) { $app.Kill($true) }
+            if (!$app.HasExited) { $app.Kill() }
           }
       - name: Remove the installed application
         run: |
