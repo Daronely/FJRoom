@@ -20,7 +20,7 @@ jobs:
             if ((Get-FileHash $asset).Hash -ne $hash) { throw 'Asset hash mismatch' }
           }
           Expand-Archive FJRoom-Portable-x64.zip portable
-          npm install --no-save --ignore-scripts playwright-core@1.56.0
+
       - name: Install per user
         working-directory: desktop
         run: |
@@ -44,26 +44,28 @@ jobs:
       - name: Launch and verify the live WebView2 lobby
         working-directory: desktop
         run: |
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9227'
+
           $app = Start-Process "$env:LOCALAPPDATA\Programs\FJRoom\FJRoom.exe" -PassThru
           try {
-            Start-Sleep 6
-            $app.Refresh()
-            if ($app.HasExited) {
-              Write-Output "::error::Host exited $($app.ExitCode)"
-              exit 1
-            }
-            $children = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($app.Id)"
-            Write-Output "::notice::Window $($app.MainWindowTitle), child $($children.Name)"
-            if (!$children) {
-              Add-Type -AssemblyName UIAutomationClient
+            Add-Type -AssemblyName UIAutomationClient
+            Add-Type -AssemblyName UIAutomationTypes
+            $ok = $false
+            for ($i=0;$i -lt 12;$i++) {
+              Start-Sleep 4
+              $app.Refresh()
+              if ($app.HasExited) { throw "Host exited $($app.ExitCode)" }
+              $proc = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue)
+              if (!$app.MainWindowHandle) {
+                if ($i -in 1,9) { Write-Output "::notice::Waiting for main window, WebView2 process count $($proc.Count)" }
+                continue
+              }
               $w = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
-              $controls = $w.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
-              foreach ($c in $controls) { Write-Output "::notice::Dialog $($c.Current.Name -replace '[\r\n]',' ')" }
+              $controls = $w.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+              $names = @($controls | ForEach-Object { $_.Current.Name } | Where-Object { $_ })
+              if ($i -in 0,2,7,11) { Write-Output "::notice::Window $($app.MainWindowTitle) $($controls.Count) controls. $(($names | Select-Object -First 10) -join ' ')" }
+              if ($names -contains 'Create room' -or $names -contains 'ساخت اتاق') { $ok = $true; break }
             }
-            node smoke.cjs
-            if ($LASTEXITCODE) { throw 'WebView2 check failed' }
-            $app.Refresh()
+            if (!$ok) { Write-Output "::error::Lobby missing. $($app.MainWindowTitle) $($controls.Count) controls. $(($names | Select-Object -First 14) -join ' ')"; exit 1 }
             if ($app.MainWindowTitle -ne 'FJRoom') { throw 'Unexpected title' }
             $all = Get-CimInstance Win32_Process
             $ids = @($app.Id)
