@@ -167,3 +167,9 @@ From a clean committed tree run `python3 scripts/package-release.py` followed by
 ## Audio roles and saved effects
 
 Run `php tests/audio_roles.php` for authorization, stale writes, a reconnect, a second DJ and transfer. Run `python3 tests/mixer.py` with the loopback server and browser fixtures above. It checks actual output from the sender and receiver, host mute and consent, per-device levels, delegated play, skip, switching DJ, revocation, local persistence of a named custom sound, duplicate shortcuts and the typing guard. Run `python3 tests/room_audio.py` for three peers and late joins. Check the animated logo and orbital paths with motion enabled, then test the static fallback with reduced motion. Use synthetic audio and disposable browser profiles.
+
+## Orbit, glass and spacing in 9.5
+
+`python3 tests/compact.py` samples 24 phases of each desktop orbit, undoes the parent rotation and checks the distance to the ellipse. It also checks horizontal travel, title and sphere clearance, reduced motion, narrow screens, status text spacing and clock alignment. The status measurement uses a temporary copy of the label. `tests/mixer.py` checks a live connection with two browsers.
+
+With motion enabled, resize the lobby across 880 px and rotate a phone. Try dark, light and custom wallpaper. Verify that only the scenery bends at panel edges where the filter is supported. Check the solid fallback with increased contrast. Scroll the profile, Pro, chat and audio settings to both ends. Check keyboard focus, the pinned close action and the last control. Test the slider endpoints and a file transfer. Emulation does not cover real mobile GPUs or Safari.

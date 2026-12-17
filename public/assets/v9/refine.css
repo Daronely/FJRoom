@@ -3,6 +3,11 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 #modal.glass[open] {
+  /* The generic glass surface is positioned relative to the document.
+     Pin the dialog to the viewport even when opened from the footer. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
   display: flex;
   flex-direction: column;
   max-height: calc(100svh - 30px);

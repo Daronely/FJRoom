@@ -1,6 +1,6 @@
 <h1 align="center">FJRoom</h1>
 
-В 9.4.1 включение музыки восстанавливает прежнюю громкость. Горячие клавиши принимают персидские и арабские цифры.
+В [версии 9.5](./docs/releases/v9.5.0.md) значки движутся точно по орбите даже при изменении размера окна. Фон преломляется по краям панелей в совместимых браузерах. Исправлены отступы у индикатора связи и таймера, у регуляторов звука теперь единый вид.
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>Скачать для cPanel</b></a> · <a href="./INSTALL.md">Установка</a> · <a href="./CONTRIBUTING.md">Участие</a> · <a href="https://github.com/Daronely/FJRoom/discussions">Обсуждения</a> · <a href="./LICENSE">MIT</a></p>
 
@@ -18,7 +18,7 @@
 <p align="center"><img width="100%" src="./docs/group.png" alt="Тестовый разговор четырёх участников с виртуальными микрофонами"/></p>
 <details>
 <summary>Светлая и тёмная темы</summary>
-<img width="49%" src="./docs/phase9-home1440.webp" alt="Graphite"/> <img width="49%" src="./docs/phase9-home1280.webp" alt="Pearl"/>
+<img width="49%" src="./docs/phase95-desktop.webp" alt="Graphite"/> <img width="49%" src="./docs/phase95-desktop-fa.webp" alt="Pearl"/>
 </details>
 <p align="center"><a href="./docs/editor.webp"><img width="100%" src="./docs/editor.webp" alt="FJRoom · Общий код"/></a></p>
 

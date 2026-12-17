@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" preserveAspectRatio="none">
+  <!-- Red and green encode the horizontal and vertical offsets at the glass rim. -->
+  <defs>
+    <linearGradient id="x">
+      <stop stop-color="#ff8000"/>
+      <stop offset=".011" stop-color="#ad8000"/>
+      <stop offset=".035" stop-color="#728000"/>
+      <stop offset=".06" stop-color="#808000"/>
+      <stop offset=".94" stop-color="#808000"/>
+      <stop offset=".965" stop-color="#8e8000"/>
+      <stop offset=".989" stop-color="#538000"/>
+      <stop offset="1" stop-color="#008000"/>
+    </linearGradient>
+    <linearGradient id="y" x2="0" y2="1">
+      <stop stop-color="#80ff00"/>
+      <stop offset=".011" stop-color="#80ad00"/>
+      <stop offset=".035" stop-color="#807200"/>
+      <stop offset=".06" stop-color="#808000" stop-opacity="0"/>
+      <stop offset=".94" stop-color="#808000" stop-opacity="0"/>
+      <stop offset=".965" stop-color="#808e00"/>
+      <stop offset=".989" stop-color="#805300"/>
+      <stop offset="1" stop-color="#800000"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#x)"/>
+  <rect width="512" height="512" fill="url(#y)"/>
+</svg>

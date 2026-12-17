@@ -2,6 +2,14 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.5.0 · Glass, motion and spacing
+
+- [Release notes and cPanel upgrade](docs/releases/v9.5.0.md). The desktop icons now share the exact ellipse painted by their parent. The lights travel along the second ring. Static points survive a resize with reduced motion.
+- Added a local SVG displacement map for backdrop edges, lighter reflections and contrast fallbacks. No extra script, permission, PHP change or database migration from 9.4.x.
+- Fixed the green connection indicator in both languages, aligned the room clock and grouped actions, standardized round audio tracks and refined admin, tool and chat spacing. Fixed dialogs opening outside the viewport from a scrolled page. Only the inner content scrolls.
+- Added checks for travel, geometry over 24 phases, title clearance, reduced motion, a scrolled footer, text spacing and package contents. Checked mobile and desktop layouts, themes, accounts, audio and reconnection in Chromium. Mobile viewports are emulated. GPU effects, native mobile scrolling and carrier behavior still need device coverage.
+- Reviewed the public description, homepage, topics, MIT license, contribution and reporting links, Discussions and custom GitHub social preview. The product identity is unchanged.
+
 ## 9.4.1 · Music and shortcuts
 
 - Fixed rapid track changes after a remote pause with per-controller rate limits.

@@ -1,0 +1,321 @@
+/* The surface reflects the scene at its rim. Keep text, controls and scroll
+   containers out of the backdrop filter so their edges stay sharp. */
+:root {
+  --online: #65f4c7;
+  --float: rgb(10 14 23 / 0.48);
+  --glint: linear-gradient(
+    132deg,
+    #ffffffd9,
+    #ffffff08 19%,
+    #ffffff52 31%,
+    transparent 48%,
+    #ffffff12 69%,
+    #ffffff99 90%,
+    #ffffff14
+  );
+  --depth:
+    inset 0 1px 1px #ffffff73, inset 0 -1px 1px #e8fbff33, inset 2px 3px 7px #ffffff0e,
+    inset -2px -4px 10px #0014321f, 0 15px 36px var(--branch), 0 3px 7px #0012250f;
+  --polish:
+    radial-gradient(ellipse 75% 36% at 2% -15%, #ffffff47, transparent 83%),
+    radial-gradient(ellipse 52% 23% at 95% 109%, #e7faff2b, transparent),
+    linear-gradient(125deg, #ffffff0b, transparent 36%, #ffffff04 72%, #ffffff0b);
+}
+html[data-mode='light'] {
+  --online: #007257;
+  --float: rgb(251 253 255 / 0.61);
+  --glint: linear-gradient(135deg, white, #ffffff2b 26%, #ffffffc9 50%, #ffffff19 74%, white);
+}
+body:not(:has(#wallpaper:not([hidden]))) {
+  --panel: rgb(5 10 21 / 0.15);
+}
+html[data-mode='light'] body:not(:has(#wallpaper:not([hidden]))) {
+  --panel: rgb(255 255 255 / 0.24);
+}
+#home #lobby .console,
+#home #lobby .launch button {
+  position: relative;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #home #lobby .console,
+  #room.glass,
+  #studio.glass,
+  html #modal.glass[open],
+  html body #sound.glass {
+    --diffuse: 5px;
+    --surface: var(--panel);
+    background: var(--polish), var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--depth);
+    -webkit-backdrop-filter: blur(var(--diffuse)) saturate(148%);
+    backdrop-filter: blur(var(--diffuse)) saturate(148%);
+  }
+  /* Displace the scenery at the rim only. Floating panels need more blur
+     over other text and use the simpler filter above. */
+  @supports (backdrop-filter: blur(1px) url('#lens')) {
+    #home #lobby .console,
+    #room.glass,
+    #studio.glass {
+      backdrop-filter: blur(var(--diffuse)) saturate(148%) url('#lens');
+    }
+  }
+  html #modal.glass[open],
+  html body #sound.glass {
+    --diffuse: 15px;
+    --surface: var(--float);
+  }
+  #home #lobby .launch button {
+    background:
+      radial-gradient(
+        ellipse at 50% -12%,
+        color-mix(in srgb, var(--accent) 19%, transparent),
+        transparent 75%
+      ),
+      var(--polish), var(--panel);
+    -webkit-backdrop-filter: blur(4px) saturate(148%);
+    backdrop-filter: blur(4px) saturate(148%);
+    box-shadow: var(--depth);
+  }
+  #room .dock {
+    background: var(--polish), var(--well);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+#room.glass::before,
+#studio.glass::before,
+#sound.glass::before {
+  content: none;
+}
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  #home #lobby .console::after,
+  #home #lobby .launch button::after,
+  #room.glass::after,
+  #studio.glass::after,
+  #sound.glass::after,
+  #modal.glass::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--glint);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #home #lobby .launch button:hover {
+    box-shadow:
+      inset 0 2px 3px #fff9,
+      inset 0 -3px 12px color-mix(in srgb, var(--accent) 23%, transparent),
+      0 16px 30px var(--branch);
+    transform: translateY(-4px) scale(1.035);
+  }
+  #home #lobby .launch button:active {
+    transform: scale(0.96);
+  }
+  #home #lobby .launch button svg,
+  #studio .tool-card span,
+  #room .dock svg {
+    transition: transform 0.38s var(--spring);
+  }
+  #home #lobby .launch button:hover svg,
+  #studio .tool-card:hover span,
+  #room .dock button:hover svg {
+    transform: translateY(-1px) scale(1.1);
+  }
+}
+/* Shared rhythm for the title, actions and grid. List mode has its own right dock. */
+#room {
+  --row: clamp(10px, 1.1vw, 14px);
+  --space: clamp(8px, 1vw, 12px);
+}
+#room .room-head {
+  gap: var(--row);
+}
+#room .tools {
+  gap: var(--space);
+  flex-shrink: 0;
+}
+#room .room-head #status {
+  margin: 4px 0 0;
+  line-height: 1.5;
+  font-size: clamp(12px, 1.1vw, 14px);
+}
+#room .room-meta {
+  margin-top: var(--row);
+  padding-top: var(--row);
+  gap: var(--space);
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+#room .room-meta > span {
+  gap: 6px;
+}
+#room .studio-tools,
+#room .viewrow {
+  gap: var(--space);
+  margin-top: var(--row);
+}
+#room #viewMode {
+  height: 42px;
+}
+#room .viewrow #speaker {
+  width: 42px;
+}
+#room:not(.listed) .seats {
+  margin-block: var(--row) 0;
+}
+#room:not(.listed) .dock {
+  margin-top: calc(var(--row) + 4px);
+}
+#room.listed .stage {
+  margin-top: var(--row);
+}
+#room #connectionNote,
+#room .caption-strip {
+  margin-block: var(--row);
+}
+#room #messages {
+  padding-block: 10px;
+}
+#room #messages .system {
+  line-height: 1.6;
+  padding: 7px 10px;
+}
+#room .stage::before {
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 50%,
+    color-mix(in srgb, var(--mint) 7%, transparent),
+    transparent 96%
+  );
+}
+#room #send {
+  margin-top: var(--row);
+}
+#studio .tool-grid {
+  gap: clamp(9px, 1vw, 13px);
+}
+@media (max-width: 600px) {
+  #studio .tool-card:not(:last-child:nth-child(odd)) {
+    justify-content: flex-start;
+    gap: 5px;
+  }
+}
+#studio .tool-card strong {
+  line-height: 1.4;
+}
+#studio .tool-card small {
+  line-height: 1.5;
+}
+#lobby .options .track {
+  margin: 0;
+  flex: none;
+}
+#sound .option-row {
+  gap: 12px;
+}
+#sound .option-row .track {
+  margin: 0;
+  flex: none;
+}
+@media (max-width: 365px) {
+  #room {
+    --space: 6px;
+  }
+  #room .room-meta > span {
+    gap: 4px;
+  }
+  #room .room-meta {
+    font-size: 11px;
+  }
+}
+#meter::-webkit-meter-bar,
+#meter::-webkit-meter-optimum-value {
+  border-radius: 999px;
+}
+#studio .transfer progress {
+  appearance: none;
+  background: var(--line);
+  border: none;
+  border-radius: 999px;
+  display: block;
+  overflow: hidden;
+}
+#studio .transfer progress::-webkit-progress-bar {
+  background: transparent;
+}
+#studio .transfer progress::-webkit-progress-value {
+  background: var(--mint);
+  border-radius: inherit;
+}
+#studio .transfer progress::-moz-progress-bar {
+  background: var(--mint);
+  border-radius: inherit;
+}
+/* A scroll hint only at edges with more content; the dialog header never pans. */
+#modal #content,
+#sound .sound-body,
+#sound .sound-scroll,
+#room #messages,
+#studio .live-lines,
+#studio .note-tabs {
+  scroll-padding: 14px;
+  overscroll-behavior: contain;
+}
+@supports (animation-timeline: scroll(self block)) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    #modal #content,
+    #sound .sound-body,
+    #sound .sound-scroll,
+    #room #messages {
+      mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
+      mask-size: 100% calc(100% + 24px);
+      mask-position: center;
+      animation: scroll-edges linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+}
+@keyframes scroll-edges {
+  from {
+    mask-size: 100% calc(100% + 12px);
+    mask-position: bottom;
+  }
+  6%,
+  94% {
+    mask-size: 100% 100%;
+    mask-position: center;
+  }
+  to {
+    mask-size: 100% calc(100% + 12px);
+    mask-position: top;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  #home #lobby .console,
+  #home #lobby .launch button,
+  #studio.glass,
+  #room.glass,
+  html #modal.glass[open],
+  html body #sound.glass,
+  #room .dock {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--plain);
+    border: 1px solid currentColor;
+    box-shadow: none;
+    --glint: none;
+  }
+}
+.optics {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}

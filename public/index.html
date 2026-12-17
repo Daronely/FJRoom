@@ -19,11 +19,17 @@
   <link rel="apple-touch-icon" href="assets/v9/voice93-192.png">
   <link rel="icon" href="assets/v9/voice93.svg">
   <link rel="modulepreload" href="assets/v9/start941.min.js?v=9.4.1" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room94.min.css?v=9.4">
+  <link rel="stylesheet" href="assets/room95.min.css?v=9.5">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="assets/v9/start941.min.js?v=9.4.1"></script>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" class="optics">
+    <filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage href="assets/v9/lens95.svg" preserveAspectRatio="none" result="rim"/>
+      <feDisplacementMap in="SourceGraphic" in2="rim" xChannelSelector="R" yChannelSelector="G" scale="24"/>
+    </filter>
+  </svg>
   <canvas class="ocean" id="scenery" aria-hidden="true"></canvas><canvas id="wallpaper" hidden aria-hidden="true"></canvas>
   <header class="top">
     <button class="brand" id="brand" dir="ltr"><i class="voice-mark" aria-hidden="true"><img src="assets/v9/voice94.svg" width="44" height="44" alt=""><i class="brand-wave"><b></b><b></b><b></b><b></b><b></b></i></i><span>FJ<span class="room-word">Room</span></span></button>
@@ -42,8 +48,8 @@
     <section id="lobby" class="glass enter" aria-labelledby="title">
       <div class="story">
       <div class="hero" aria-hidden="true">
-        <div class="orbit"><b></b><b></b></div><div class="orbit secondary"><b></b><b></b></div>
-        <div class="traces"><span><i data-i="music"></i></span><span><i data-i="code"></i></span><span><i data-i="board"></i></span></div>
+        <div class="orbit secondary"><b></b><b></b></div>
+        <div class="orbit traces"><span><i data-i="music"></i></span><span><i data-i="code"></i></span><span><i data-i="board"></i></span></div>
         <div class="ball"><div class="bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
       </div>
       <h1 id="title">دور هم، با یک لینک</h1>

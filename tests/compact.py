@@ -28,7 +28,84 @@ with sync_playwright() as pw:
       (innerWidth<=880 ? menu.bottom<=form.top : (menu.right<=form.left || form.right<=menu.left))
   }'''), (w,l)
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ # Check animated centers against the painted ellipse, in the ring's own coordinates.
+ # A separate orbit with a different angle or size cannot pass this test.
+ for motion in ('no-preference', 'reduce'):
+  p.emulate_media(reduced_motion=motion)
+  for w,h,l in sizes+[(881,640,'fa'), (1440,900,'en'), (1920,1080,'fa')]:
+   setup(w,h,l)
+   result=p.evaluate("""()=>{
+    const points=[...document.querySelectorAll('.orbit > *')].filter(e=>e.offsetWidth)
+    const moving=points.flatMap(e=>e.getAnimations().filter(a=>a.animationName==='ring-path'))
+    const rect=e=>e.getBoundingClientRect()
+    let worst=0, clearance=Infinity
+    const travel=new Map(points.map(point=>[point,[]]))
+    for(const a of moving)a.pause()
+    const steps=moving.length?24:1
+    for(let i=0;i<steps;i++){
+      for(const a of moving)a.currentTime=a.effect.getTiming().duration*i/steps
+      for(const point of points){
+        const rail=point.parentElement, box=rect(rail), dot=rect(point)
+        const css=getComputedStyle(rail), rx=parseFloat(css.width)/2, ry=parseFloat(css.height)/2
+        const local=new DOMMatrix(css.transform).inverse().transformPoint({
+          x:dot.x+dot.width/2-box.x-box.width/2, y:dot.y+dot.height/2-box.y-box.height/2
+        })
+        const error=Math.abs(Math.hypot(local.x/rx,local.y/ry)-1)*Math.max(rx,ry)
+        worst=Math.max(worst,error)
+        travel.get(point).push(local.x/rx)
+        if(point.matches('span')){
+          const ball=rect(document.querySelector('.ball'))
+          clearance=Math.min(clearance,rect(document.querySelector('#title')).top-dot.bottom,
+            Math.hypot(local.x,local.y)-point.offsetWidth/2-ball.width/2)
+        }
+      }
+    }
+    for(const a of moving)a.play()
+    const span=Math.min(...[...travel.values()].map(xs=>Math.max(...xs)-Math.min(...xs)))
+    return {worst, clearance, span, count:points.length, moving:moving.length}
+   }""")
+   assert result['count']==(5 if w>880 else 2),(w,l,result)
+   assert result['moving']==(5 if motion=='no-preference' and w>880 else 0),(w,l,result)
+   if result['moving']:assert result['span']>1.95,(w,l,result)
+   assert result['worst']<1.5 and result['clearance']>=0,(w,l,motion,result)
+ print('Orbit travel, centers and title clearance OK')
+ # The author action is below the fold on a short screen.
+ for w,h,l in [(1280,550,'en'),(320,510,'fa')]:
+  setup(w,h,l)
+  p.evaluate('scrollTo(0,document.documentElement.scrollHeight)')
+  p.click('#author')
+  frame=p.locator('#modal')
+  expect(frame).to_be_visible()
+  for bottom in (False,True):
+   if bottom:p.locator('#content').evaluate('e=>e.scrollTop=e.scrollHeight')
+   box=frame.bounding_box()
+   assert box['y']>=8 and box['y']+box['height']<=h-8,(w,l,box)
+   expect(p.locator('#close')).to_be_in_viewport(ratio=1)
+  p.click('#close')
+ print('Viewport anchoring after scrolling to footer OK')
  p.fill('#name','Sam');p.click('#start')
+ # Measure text and pseudo-element separately, without changing connection state.
+ for w,h,l in sizes:
+  setup(w,h,l)
+  gaps=p.evaluate("""()=>{
+    const status=document.querySelector('#status'), copy=status.cloneNode()
+    copy.classList.add('connected')
+    copy.textContent=document.dir==='rtl'?'متصل':'Connected'
+    status.replaceWith(copy)
+    const rtl=getComputedStyle(copy).direction==='rtl', range=document.createRange()
+    range.selectNodeContents(copy)
+    const dot=parseFloat(getComputedStyle(copy, '::before').width)
+    const text=range.getBoundingClientRect(), box=copy.getBoundingClientRect()
+    const gap=(rtl?box.right-text.right:text.left-box.left)-dot
+    copy.replaceWith(status)
+    const rect=s=>document.querySelector(s).getBoundingClientRect()
+    const meta=rect('.room-meta'), timer=rect('.room-meta>span:last-child')
+    return [gap,rtl?timer.left-meta.left:meta.right-timer.right,
+            rect('.viewrow').top-rect('.studio-tools').bottom,
+            rect('#seats').top-rect('.viewrow').bottom]
+  }""")
+  assert 7<=gaps[0]<=9 and abs(gaps[1])<=1 and min(gaps[2:])>=9,(w,l,gaps)
+ print('Bilingual status, clock and row spacing OK')
  p.click('#moreTools');p.click('#effects')
  for w,h,l in sizes:
   setup(w,h,l)

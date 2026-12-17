@@ -20,15 +20,15 @@
 <p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="./README.fa.md">فارسی</a> &nbsp;·&nbsp; <a href="./README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="./docs/phase94-animated.webp"><img src="./docs/phase94-animated.webp" width="100%" alt="FJRoom 9 desktop lobby with room templates and a muted microphone" /></a><br />
-  <sub>English · <a href="./docs/phase9-home390.webp">فارسی روی موبایل</a> · <a href="./docs/phase9-home360.webp">Light theme on a phone</a></sub>
+  <a href="./docs/phase95-desktop.webp"><img src="./docs/phase95-desktop.webp" width="100%" alt="FJRoom 9 desktop lobby with room templates and a muted microphone" /></a><br />
+  <sub>English · <a href="./docs/phase95-mobile-fa.webp">فارسی روی موبایل</a> · <a href="./docs/phase95-mobile-en.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 9.4.1
+## FJRoom 9.5.0
 
-Unmuting at zero restores the previous listening level. Soundboard shortcuts accept Persian and Arabic digits.
+The lobby icons follow their rings as the window resizes. In rooms, a gap separates the green light from the connection label in both languages, the clock aligns with the end of the row, and the volume sliders share a rounded track. On supported browsers the scene bends around the glass edges while labels stay sharp.
 
-[Read the release notes](./docs/releases/v9.4.1.md) · [See the phone layout](./docs/phase9-home360.webp) · [Try the live site](https://fj.jx3.ir/)
+[Read the release notes](./docs/releases/v9.5.0.md) · [See the phone layout](./docs/phase95-mobile-en.webp) · [Try the live site](https://fj.jx3.ir/)
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
 
@@ -143,8 +143,8 @@ Under **More → Room games**, roll a die or flip a coin. Connected participants
 
 <table>
   <tr>
-    <td width="50%"><a href="./docs/phase94-animated.webp"><img src="./docs/phase94-animated.webp" alt="English dark lobby" /></a></td>
-    <td width="50%"><a href="./docs/phase9-home1280.webp"><img src="./docs/phase9-home1280.webp" alt="Persian light lobby" /></a></td>
+    <td width="50%"><a href="./docs/phase95-desktop.webp"><img src="./docs/phase95-desktop.webp" alt="English dark lobby" /></a></td>
+    <td width="50%"><a href="./docs/phase95-desktop-fa.webp"><img src="./docs/phase95-desktop-fa.webp" alt="Persian light lobby" /></a></td>
   </tr>
   <tr><td align="center"><b>English</b> · Dark</td><td align="center"><b>فارسی</b> · Light</td></tr>
 </table>
@@ -152,9 +152,9 @@ Under **More → Room games**, roll a die or flip a coin. Connected participants
 Open **Theme** to choose one of four palettes in either mode or use a photo from your device. The main panels let the backdrop show through. The photo stays in this browser. An optional Pro profile cover is shared with participants.
 
 <p align="center">
-  <img src="./docs/phase9-home390.webp" width="28%" alt="Persian mobile lobby" /> &nbsp;
+  <img src="./docs/phase95-mobile-fa.webp" width="28%" alt="Persian mobile lobby" /> &nbsp;
   <img src="./docs/list.png" width="28%" alt="Six seats in list view with the controls on the right" /> &nbsp;
-  <img src="./docs/phase9-home360.webp" width="28%" alt="English mobile lobby" />
+  <img src="./docs/phase95-mobile-en.webp" width="28%" alt="English mobile lobby" />
 </p>
 
 The [mobile profile](./docs/profile-scroll.png) keeps its title and close button in place while you scroll through the account actions.

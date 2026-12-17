@@ -1,6 +1,6 @@
 <h1 align="center">FJRoom</h1>
 
-9.4.1 恢复音乐静音前的音量，快捷键支持波斯语和阿拉伯语数字。
+[9.5 版](./docs/releases/v9.5.0.md) 的图标会沿圆环移动，调整窗口大小时也能保持对齐。支持的浏览器会在面板边缘显示背景折射效果。新版还调整了连接指示灯、计时器和工具栏的间距，并统一了音量滑块的圆角样式。
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>下载 cPanel 安装包</b></a> · <a href="./INSTALL.md">安装指南</a> · <a href="./CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Daronely/FJRoom/discussions">讨论区</a> · <a href="./LICENSE">MIT</a></p>
 
@@ -18,7 +18,7 @@
 <p align="center"><img width="100%" src="./docs/group.png" alt="四个浏览器使用模拟麦克风进行通话测试"/></p>
 <details>
 <summary>浅色与深色外观</summary>
-<img width="49%" src="./docs/phase9-home1440.webp" alt="Graphite"/> <img width="49%" src="./docs/phase9-home1280.webp" alt="Pearl"/>
+<img width="49%" src="./docs/phase95-desktop.webp" alt="Graphite"/> <img width="49%" src="./docs/phase95-desktop-fa.webp" alt="Pearl"/>
 </details>
 <p align="center"><a href="./docs/editor.webp"><img width="100%" src="./docs/editor.webp" alt="FJRoom · 共享代码"/></a></p>
 

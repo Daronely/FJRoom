@@ -20,13 +20,13 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 | Concern | Files and behavior |
 |---|---|
-| Entry | `public/index.html` loads `assets/v9/start941.min.js` and `assets/room94.min.css`. Edit the named source modules first. |
+| Entry | `public/index.html` loads `assets/v9/start941.min.js` and `assets/room95.min.css`. Edit the named source modules first. |
 | Main state | `app.js` handles entry, invitations, the home menu and active-call return. `room.js` handles presence, roster changes, expiry, signaling and cleanup. `peer.js` owns one RTCPeerConnection and data channel per remote member. |
 | Audio | `audio.js` owns playback, mute gates and preferences. `voice.js` constructs the audio pipeline. `sound.js` owns live settings and private preview. `recorder.js` is an AudioWorklet. `output.js` presents a phone-only playback level switch. Keep the model and worklets under the same origin. |
-| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc, v9/orbit, v9/mixer. Admin loads separate styles. |
+| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc, v9/orbit, v9/mixer, v9/liquid. Admin loads separate styles. |
 | Accounts | `profile.js` and `usage.js` display plan, history and data estimates. `src/Accounts.php` manages email codes, sessions and cumulative totals. `src/Community.php` enforces friendship and discovery. `src/Manager.php` backs `public/admin/`. |
 | Collaboration | `studio.js` implements shared code, tab actions and games in the room. `collab.js` exports Yjs as a lazy local bundle. Messages use the existing data channel. |
-| Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel7.js` edits the catalog and creator. |
+| Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel8.js` edits the catalog and creator. |
 | HTTP | `api.js` is the client. `public/api.php` handles bootstrap, exact origin, CSRF, rate limits and dispatch. `src/Rooms.php` owns admission and membership. `src/Storage.php` runs numbered migrations under a SQLite transaction. Current user_version is 9. `src/Region.php` reads `src/region.txt`. |
 
 ## Product invariants
@@ -38,7 +38,7 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 - Telegram pre-fills an order for @daronelydev with duration, price, optional discount and FJRoom ID. Users send it themselves. There is no automatic payment. The administrator manually grants 30, 90, 180 or 360 days or lifetime access at `/admin/`. Private configuration contains the manager name and a password hash. Never hardcode a password.
 - A local microphone test detaches outgoing audio, pauses incoming playback, records at most 15 seconds locally and restores the prior state after replay. Gain and filters preview immediately. Save persists them and dismissal rolls them back. Check key release, blur, chat typing, device disconnection and zero gain.
 - Phone playback switches directly between 15% and 100%. Keep this button hidden on desktop. The operating system owns the physical route. Avoid sending a test clip to peers or storing audio on the server.
-- Keep glass neutral on personal photos. Preserve four palettes, light and dark, hidden but usable scrolling, a right-side list dock, reduced motion, contrast fallbacks and 320-pixel layouts. The app uses browser CSS approximations of glass. Keep settings attached to the gear. Touch dragging must retain click and keyboard alternatives.
+- Keep glass neutral on personal photos. Preserve four palettes, light and dark, hidden but usable scrolling, a right-side list dock, reduced motion, contrast fallbacks and 320-pixel layouts. Glass uses CSS plus an optional same-origin SVG displacement map on the backdrop only. Keep each icon inside its painted orbit. Run `tests/compact.py` for motion, resize, the connection light and RTL/LTR spacing. Keep settings attached to the gear. Touch dragging must retain click and keyboard alternatives.
 - Primary Persian browser language or an Iranian allocation suggests Persian. English is the default and explicit language selection wins. Refresh the local allocation data using the documented generator. Never send visitor IPs to a third-party localization service.
 - Usage is a client estimate for signed-in sessions. Avoid double-counting RTP and transport bytes, retries and reconnects. Never use these figures for billing.
 

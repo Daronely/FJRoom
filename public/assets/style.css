@@ -1029,17 +1029,19 @@ dialog::backdrop {
   border-color: #4cffd7c9;
 }
 #status.connected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: #6eedce;
 }
 #status.connected:before {
   content: '';
-  width: 6px;
-  height: 6px;
-  display: inline-block;
-  background: currentColor;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--online, currentColor);
   border-radius: 50%;
-  margin-left: 7px;
-  vertical-align: middle;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--online, currentColor) 55%, transparent);
 }
 #messages .system {
   padding: 4px;
@@ -1134,7 +1136,10 @@ dialog::backdrop {
 .room-meta > span:last-child {
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
+}
+#remaining {
   direction: ltr;
+  unicode-bidi: isolate;
 }
 .room-meta .warning,
 #lockState {
@@ -1376,10 +1381,6 @@ dialog::backdrop {
     width: 46px;
     height: 46px;
   }
-}
-.room-meta > span:last-child {
-  margin-inline-start: 0;
-  margin-right: auto;
 }
 #room .seat .member-menu:focus-visible {
   outline-offset: -5px;

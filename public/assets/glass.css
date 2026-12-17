@@ -734,9 +734,6 @@ button.danger.minor {
   html[lang='en'] #room .room-head h1 {
     font-size: 17px;
   }
-  html[lang='en'] #room .room-head #status {
-    font-size: 10px;
-  }
   html[lang='en'] .tools {
     gap: 5px;
   }

@@ -1,6 +1,6 @@
 <h1 align="center">FJRoom</h1>
 
-در ۹.۴.۱ رفع سکوت موزیک، بلندی قبلی صدا را برمی‌گرداند و میانبرها رقم فارسی و عربی می‌پذیرند.
+در [نسخهٔ ۹.۵](./docs/releases/v9.5.0.md) آیکون‌ها روی مدار کره حرکت می‌کنند. لبهٔ پنل‌ها در مرورگرهای سازگار نور پس‌زمینه را می‌شکند. فاصلهٔ نشان اتصال، زمان اتاق و ابزارها در هر دو زبان اصلاح شده و نوارهای صدا هم‌اندازه و گرد شده‌اند.
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>دریافت نسخهٔ سی‌پنل</b></a> · <a href="./INSTALL.md">راهنمای نصب</a> · <a href="./CONTRIBUTING.md">مشارکت</a> · <a href="https://github.com/Daronely/FJRoom/discussions">گفت‌وگوها</a> · <a href="./LICENSE">MIT</a></p>
 
@@ -15,10 +15,10 @@
 <p align="center">۲ تا ۴ نفر رایگان · ۵ و ۶ نفر با Pro · جلسهٔ ۱ تا ۴ ساعته</p>
 <p align="center"><a href="https://fj.jx3.ir/"><b>ورود به FJRoom</b></a> · <a href="./history.md">تاریخچهٔ تغییرات</a></p>
 <p align="center" dir="rtl"><a href="./docs/deployment.md">استقرار</a> &nbsp; · &nbsp; <a href="./docs/architecture.md">معماری و حریم خصوصی</a> &nbsp; · &nbsp; <a href="./docs/testing.md">آزمون‌ها</a></p>
-<p align="center"><img width="100%" src="./docs/phase9-home1280.webp" alt="صفحهٔ ساخت اتاق در حالت روشن"/></p>
+<p align="center"><img width="100%" src="./docs/phase95-desktop-fa.webp" alt="صفحهٔ ساخت اتاق در حالت روشن"/></p>
 <details>
 <summary>ظاهر روشن و تیره</summary>
-<img width="49%" src="./docs/phase9-home390.webp" alt="Graphite"/> <img width="49%" src="./docs/phase9-home360.webp" alt="Pearl"/>
+<img width="49%" src="./docs/phase95-mobile-fa.webp" alt="Graphite"/> <img width="49%" src="./docs/phase95-mobile-en.webp" alt="Pearl"/>
 </details>
 <p align="center"><a href="./docs/editor.webp"><img width="100%" src="./docs/editor.webp" alt="FJRoom · کد مشترک"/></a></p>
 

@@ -1,6 +1,6 @@
 # Shared hosting deployment
 
-For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.4](#version-94).
+For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.5](#version-95).
 
 1. Reserve an isolated HTTPS subdomain and a directory outside any existing public site. Set its document root to the release's `public/` folder. Keep `src/`, `config/`, `migrations/` and `var/` in the parent directory. Avoid placing the entire repository under a shared public root.
 2. Select a supported PHP 8.4 version for that subdomain. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl and a local filesystem with reliable locks. The release uses the default SQLite journal. Do not enable WAL on network storage.
@@ -28,7 +28,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.4. The server only needs PHP and static files.
+The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.5. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -106,6 +106,12 @@ From version eight through 9.1, the changes are client-only. Keep the existing a
 2. Upload `migrations/009.sql`, then `src/Storage.php`. Check the HTTPS API bootstrap. The transaction adds three defaulted membership columns and one unique partial index. Check success before replacing `src/Rooms.php`. Check API bootstrap again. Keep the existing `public/api.php` and access rules.
 3. Publish `public/index.html` last. Refresh everyone’s tab for permissions and DJ support. Check both sides of a private room for microphone and soundboard restrictions, playback access, independent volume, persisted favorites and shortcut safety.
 4. For rollback restore the 9.3 entry and server code, Rooms before Storage. Retain the additive schema, live database and current private configuration. The membership inserts name columns explicitly.
+
+## Version 9.5
+
+1. Back up both HTML entries and the admin stylesheet. Keep private settings, the database, hosting rules and old assets. Extract the ZIP separately. From 9.3, complete the 9.4 server upgrade first. From 9.4.0, also stage `public/assets/v9/start941.min.js`. Version 9.4.1 already has this script.
+2. Stage `public/assets/v9/lens95.svg` and `public/assets/room95.min.css`. Upload `public/admin/panel8.css` and `public/admin/index.html`, then switch `public/index.html` last. No PHP or database change from 9.4.x. The CSS source files are bundled at build time.
+3. Verify the two asset responses, the admin login layout, a private room in both directions and the audio panel on a short screen. To roll back to 9.4.1 restore the previous HTML entries and admin CSS. Retain the new assets for open tabs.
 
 ## Publishing a release
 

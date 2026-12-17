@@ -448,43 +448,8 @@ html[lang='en'] .segments.dragging:before,
   box-shadow: none;
 }
 #sound #gain {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  outline-offset: 3px;
   display: block;
-  height: 32px;
-  padding: 0;
-  background: linear-gradient(90deg, #60f1d8, #70c8ff var(--level), #ccedff1c var(--level)) center/100% 8px
-    no-repeat;
-  border-radius: 10px;
-  touch-action: pan-y;
-}
-#gain::-webkit-slider-thumb {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 30px;
-  height: 23px;
-  border-radius: 20px;
-  border: 1px solid #c9faffaf;
-  background:
-    radial-gradient(ellipse at 44% 0, #fff9, transparent 60%), linear-gradient(150deg, #d4fcffdd, #88dfffbe);
-  box-shadow:
-    inset 0 1px 3px white,
-    inset 0 -2px 5px #244aac66,
-    0 2px 9px #0309217d;
-  transition: transform 0.35s var(--spring);
-}
-#gain::-moz-range-thumb {
-  width: 30px;
-  height: 23px;
-  border-radius: 20px;
-  background: #b4edff;
-  border: 1px solid white;
-  box-shadow: 0 2px 8px #020a23;
-}
-#gain:active::-webkit-slider-thumb {
-  transform: scale(1.15, 1.18);
+  outline-offset: 3px;
 }
 a.primary {
   color: #06192e;

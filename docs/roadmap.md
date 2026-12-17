@@ -25,6 +25,7 @@ Phase 8 combined voice, chat, a shared board, direct files, screen sharing, grou
 - **FJNotes** shares Markdown, checklists and inline math through Yjs. **FJSession** exports a local ZIP before exit or briefly after a remote closure.
 - **FJCaption** takes opt-in input from each speaker. The device needs browser recognition and the corresponding language pack for local transcription. Remote recognition requires an independent opt-in. Coverage for Persian varies.
 - **9.4** adds independent voice, music and microphone controls, member permissions, a delegated music source, personal soundboard favorites and keyboard shortcuts.
+- **9.5** ties each orbit to the visible ellipse, adds refraction around panel edges and checks spacing in Persian and English at phone and desktop widths.
 - **FJWatch** synchronizes playback from a direct HTTPS video link after the viewer joins. **FJSoundboard** provides four pads, a custom clip, separate volume and a listener mute.
 - JavaScript Runner uses QuickJS in a locked-down worker. JSON Formatter previews validated JSON. Code History and Diff Viewer support local manual snapshots and shared restoration. Study Statistics count focused time on this device for a rolling seven days.
 
