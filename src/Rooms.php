@@ -35,7 +35,8 @@ final class Rooms
     private static function clientVersion(bool $v8, array $input): int
     {
         if (!$v8) return 0;
-        return ($input['roomAudio'] ?? false) === true ? 9 : 8;
+        if (($input['roomAudio'] ?? false) !== true) return 8;
+        return ($input['audioRoles'] ?? false) === true ? 10 : 9;
     }
 
     public function enter(array $input, bool $create, string|false $user=false): array
@@ -252,19 +253,21 @@ final class Rooms
     private function snapshot(array $me): array
     {
         $now = time();
-        $peers = $this->db->run( "SELECT m.id,m.name,m.owner,m.epoch,m.originator AS lead,m.client,a.version||'-'||(a.pro_until>?) AS profile
+        $peers = $this->db->run( "SELECT m.id,m.name,m.owner,m.epoch,m.originator AS lead,m.client,m.micLocked,m.fxLocked,m.musicRole,a.version||'-'||(a.pro_until>?) AS profile
              FROM members m LEFT JOIN accounts a ON a.id=m.account WHERE room_id=? AND m.id!=? AND lease>?",
             [$now,$me['room_id'],$me['id'],$now])->fetchAll();
         $signals = $this->db->run('SELECT seq,sender,payload FROM signals WHERE recipient=? AND expires>? AND payload IS NOT NULL ORDER BY seq LIMIT 32',
             [$me['id'],$now])->fetchAll();
-        return ['owner'=>(bool)$me['owner'],'lead'=>(bool)$me['originator'],'serverTime'=>$now,'peers'=>$peers,'selfProfile'=>$me['account']?$this->profileKey($me['id']):null,'signals'=>$signals,'epoch'=>$me['epoch'],'ttl'=>min($me['lease'],$me['expires'])-$now,
+        return ['micLocked'=>$me['micLocked'],'fxLocked'=>$me['fxLocked'],'musicRole'=>$me['musicRole'],
+            'owner'=>(bool)$me['owner'],'lead'=>(bool)$me['originator'],'serverTime'=>$now,'peers'=>$peers,'selfProfile'=>$me['account']?$this->profileKey($me['id']):null,'signals'=>$signals,'epoch'=>$me['epoch'],'ttl'=>min($me['lease'],$me['expires'])-$now,
             'remaining'=>$me['expires']-$now,'inviteDigest'=>$me['owner'] ? $me['invite_digest'] : null]+$this->policy($me['room_id']);
     }
 
     private function policy(string $room): array
     {
-        $found = $this->db->run('SELECT p.capacity+p.extra AS capacity,p.locked,p.revision,p.deputy,r.title,r.visibility,r.permanent,r.password_hash IS NOT NULL AS protected
-            FROM room_policy p JOIN rooms r ON r.id=p.room_id WHERE room_id=?',[$room])->fetch();
+        $found = $this->db->run('SELECT p.capacity+p.extra AS capacity,p.locked,p.revision,p.deputy,
+            (SELECT id FROM members WHERE room_id=p.room_id AND musicRole=2 AND client>=10 AND lease>?) AS dj,r.title,r.visibility,r.permanent,r.password_hash IS NOT NULL AS protected
+            FROM room_policy p JOIN rooms r ON r.id=p.room_id WHERE room_id=?',[time(),$room])->fetch();
         return $found ?: ['capacity'=>2,'locked'=>0,'revision'=>1];
     }
 
@@ -277,7 +280,19 @@ final class Rooms
         if (($data['revision']??0)!==$policy['revision']) throw new Failure(409,'changed');
         $locked = $policy['locked'];
         $reply = [];
-        if ($op==='trust' || $op==='handoff') {
+        if ($op==='audio') {
+            $target=field($data,'target',32);
+            $role=$data['musicRole']??null;
+            if (!is_int($role) || $role<0 || $role>2 || !is_bool($data['micLocked']??null) || !is_bool($data['fxLocked']??null))
+                throw new Failure(422,'invalid');
+            if (!$this->db->run('SELECT 1 FROM members WHERE id=? AND room_id=? AND owner=0 AND client>=10 AND lease>?',
+                [$target,$room,time()])->fetchColumn()) throw new Failure(409,'gone');
+            if ($role===2) {
+                $this->db->run('UPDATE members SET musicRole=0 WHERE room_id=? AND musicRole=2',[$room]);
+            }
+            $this->db->run('UPDATE members SET micLocked=?,fxLocked=?,musicRole=? WHERE id=? AND room_id=?',
+                [(int)$data['micLocked'], (int)$data['fxLocked'], $role, $target, $room]);
+        } elseif ($op==='trust' || $op==='handoff') {
             $target=field($data,'target',32,true);
             if ($op==='handoff') {
                 if (!$this->db->promote($room,$target)) throw new Failure(409,'gone');

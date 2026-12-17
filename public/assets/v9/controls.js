@@ -74,8 +74,13 @@ export class Controls {
     if ((data.revision ?? 1) < (this.info.revision ?? 1)) return;
     if (data.revision > this.info.revision && !data.code && $('inviteCode')) $('modal').close();
     const old = this.info.owner;
+    const { dj, musicRole, micLocked, fxLocked } = this.info;
     for (const key of [
       'owner',
+      'dj',
+      'musicRole',
+      'micLocked',
+      'fxLocked',
       'deputy',
       'lead',
       'selfProfile',
@@ -104,6 +109,39 @@ export class Controls {
       this.room.studio?.tools.hostChanged();
       if (this.info.owner) notify(t('میزبان اتاق شدی.', 'You are now hosting.'));
     }
+    const tools = this.room.studio?.tools;
+    if (tools) {
+      audio.lockMic(!!this.info.micLocked, this.room.localChanged);
+      if (!!micLocked !== !!this.info.micLocked)
+        notify(
+          this.info.micLocked
+            ? t('میزبان میکروفونت را بست.', 'Muted by host.')
+            : t(
+                'مجاز به صحبت هستی. خودت میکروفون را روشن کن.',
+                'You can speak again. Enable your mic when ready.',
+              ),
+        );
+      if (!!fxLocked !== !!this.info.fxLocked) {
+        if (this.info.fxLocked) tools.effects.stop();
+        tools.effects.refresh();
+        notify(
+          this.info.fxLocked
+            ? t('ارسال افکت بسته شد.', 'Soundboard sharing disabled.')
+            : t('ارسال افکت آزاد شد.', 'Soundboard sharing enabled.'),
+        );
+      }
+      if ((dj || null) !== (this.info.dj || null)) tools.party.changeSource();
+      if ((musicRole || 0) !== (this.info.musicRole || 0)) {
+        tools.party.refresh();
+        notify(
+          [
+            t('کنترل موسیقی پایان یافت.', 'Music control ended.'),
+            t('می‌توانی پخش آهنگ را کنترل کنی.', 'You can now control playback.'),
+            t('پخش موسیقی اتاق با توست.', 'You are now the DJ.'),
+          ][this.info.musicRole],
+        );
+      }
+    }
     $('lockState').hidden = !this.info.locked;
     this.tick();
     this.room.layout();
@@ -119,7 +157,7 @@ export class Controls {
       this.room.save();
     }
   }
-  async apply(operation, target, title) {
+  async apply(operation, target, title, rights) {
     if (this.pending || this.room.done) return;
     this.pending = true;
     const card = $('content');
@@ -128,17 +166,29 @@ export class Controls {
       const reply = await post('moderate', {
         ...this.room.details(),
         operation,
+        ...rights,
         target,
         title,
         revision: this.info.revision || 1,
       });
       if (this.room.done) return;
       if (operation === 'remove') this.room.removePeer(target, true);
+      if (operation === 'audio') {
+        const entry = this.room.peers.get(target);
+        if (entry) {
+          Object.assign(entry.other, rights);
+          audio.remoteMic(target, entry.on && !rights.micLocked);
+          if (rights.fxLocked) this.room.studio.tools.effects.stop(target);
+          entry.translate();
+        }
+        this.room.studio.tools.broadcast({ kind: 'accessChanged' });
+      }
       this.update(reply);
       this.room.save();
       $('modal').close();
       notify(
         {
+          audio: t('دسترسی صدا ذخیره شد.', 'Audio permissions saved.'),
           trust: t('جانشین به‌روز شد.', 'Successor updated.'),
           handoff: t('میزبانی منتقل شد.', 'Hosting transferred.'),
           rename: t('نام اتاق به‌روز شد.', 'Room renamed.'),
@@ -295,6 +345,135 @@ export class Controls {
       row,
     );
   }
+  mix() {
+    const level = el('input');
+    level.id = 'myGain';
+    level.type = 'range';
+    level.min = 0;
+    level.max = 200;
+    level.step = 5;
+    level.dir = 'ltr';
+    level.value = audio.preferences.gain;
+    const caption = el('label', t('صدای میکروفون من', 'My microphone gain'));
+    caption.htmlFor = level.id;
+    const pct = el('output');
+    const line = el('div', undefined, 'room-head');
+    line.append(caption, pct);
+    const update = () => {
+      pct.textContent = digits(+level.value) + t('٪', '%');
+      level.style.setProperty('--level', level.value / 2 + '%');
+    };
+    update();
+    level.oninput = () => {
+      const wasSilent = audio.preferences.gain === 0;
+      audio.liveGain(+level.value);
+      if (wasSilent !== (+level.value === 0)) this.room.localChanged();
+      audio.savePreferences(audio.preferences);
+      update();
+    };
+    const reset = action(t('بازنشانی میکروفون به ۱۰۰٪', 'Reset microphone to 100%'), 'mic', () => {
+      level.value = 100;
+      level.oninput();
+    });
+    const voice = el('label', undefined, 'mix-level');
+    const input = el('input'),
+      pctVoice = el('output');
+    input.type = 'range';
+    input.id = 'mixVoices';
+    input.min = 0;
+    input.max = 100;
+    input.value = Math.round(audio.voices() * 100);
+    input.dir = 'ltr';
+    const paint = () => {
+      pctVoice.textContent = input.value + '%';
+      input.style.setProperty('--level', pctVoice.textContent);
+    };
+    input.oninput = () => {
+      audio.voices(+input.value / 100);
+      paint();
+    };
+    paint();
+    voice.append(el('span', t('صدای اعضا برای من', 'Incoming voices')), input, pctVoice);
+    modal(
+      t('ترکیب صدای من', 'My audio mix'),
+      line,
+      level,
+      el('small', t('صدایی که دیگران از تو می‌شنوند.', 'How loud you sound to the room.'), 'caption'),
+      voice,
+      this.room.studio.tools.party.slider('mixMusic'),
+      reset,
+    );
+  }
+  permissions(other) {
+    const box = el('div', undefined, 'audio-rights');
+    const toggle = (id, allowed, on, off, symbol) => {
+      const b = action('', null, () => {
+        allowed = !allowed;
+        paint();
+      });
+      b.id = id;
+      const paint = () => {
+        b.setAttribute('aria-pressed', String(allowed));
+        b.replaceChildren(icon(symbol), el('span', allowed ? on : off), el('i'));
+      };
+      paint();
+      box.append(b);
+      return () => !allowed;
+    };
+    const mic = toggle(
+      'allowMic',
+      !other.micLocked,
+      t('اجازهٔ صحبت', 'Allow microphone'),
+      t('میکروفون بسته', 'Microphone muted'),
+      'mic',
+    );
+    const fx = toggle(
+      'allowEffects',
+      !other.fxLocked,
+      t('اجازهٔ ساندبورد', 'Allow soundboard'),
+      t('ساندبورد بسته', 'Soundboard disabled'),
+      'sliders-vertical',
+    );
+    const label = el('label', t('دسترسی موسیقی', 'Music permissions'));
+    label.htmlFor = 'musicRole';
+    const role = el('select');
+    role.id = 'musicRole';
+    [
+      t('فقط شنونده', 'Listen only'),
+      t('کنترل پخش و تغییر آهنگ', 'Control playback and skip'),
+      t('پخش از دستگاه خود عضو', 'DJ · add and play music'),
+    ].forEach((name, i) => role.add(new Option(name, i)));
+    role.value = other.musicRole || 0;
+    const hint = el('small', undefined, 'caption');
+    role.onchange = () => {
+      hint.textContent =
+        +role.value === 2
+          ? t(
+              'یک نفر می‌تواند آهنگ بگذارد. تغییر پخش‌کننده، موسیقی فعلی را متوقف می‌کند.',
+              'One DJ at a time. Switching DJ stops the current music.',
+            )
+          : t('رفع محدودیت، میکروفون را روشن نمی‌کند.', 'Allowing speech leaves their mic off.');
+    };
+    role.onchange();
+    box.append(
+      label,
+      role,
+      hint,
+      tool(
+        'saveAudio',
+        t('ذخیرهٔ دسترسی‌ها', 'Save permissions'),
+        'check',
+        () =>
+          this.apply('audio', other.id, undefined, {
+            micLocked: mic(),
+            fxLocked: fx(),
+            musicRole: +role.value,
+          }),
+        'primary',
+      ),
+    );
+    modal(other.name, box);
+  }
   member(other) {
     const label = el('label', t('بلندی صدا', 'Volume'));
     label.htmlFor = 'volume';
@@ -315,6 +494,36 @@ export class Controls {
     const line = el('div', undefined, 'room-head');
     line.append(label, output);
     const parts = [line, range];
+    if (this.info.owner && other.client >= 10) {
+      parts.push(
+        tool(
+          'muteMember',
+          other.micLocked
+            ? t('اجازهٔ صحبت دوباره', 'Allow to unmute')
+            : t('قطع میکروفون برای همه', 'Mute for everyone'),
+          other.micLocked ? 'mic' : 'mic-off',
+          () =>
+            this.apply('audio', other.id, undefined, {
+              micLocked: !other.micLocked,
+              fxLocked: !!other.fxLocked,
+              musicRole: other.musicRole || 0,
+            }),
+        ),
+        tool('audioRights', t('دسترسی موسیقی و صدا', 'Music and audio permissions'), 'music', () =>
+          this.permissions(other),
+        ),
+      );
+    } else if (this.info.owner)
+      parts.push(
+        el(
+          'small',
+          t(
+            'برای مدیریت صدا، عضو باید نسخهٔ جدید را باز کند.',
+            'Ask the guest to refresh for audio controls.',
+          ),
+          'caption',
+        ),
+      );
     const chat = this.room.chat,
       blocked = chat.blocks.has(other.id);
     range.disabled = blocked;

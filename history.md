@@ -2,6 +2,13 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.4 · Room mixer and soundboard favorites
+
+- [Release v9.4.0](docs/releases/v9.4.0.md) adds personal mic gain, incoming voice and music controls. The source monitor is independent of the outgoing feed.
+- Migration 009 adds per-member voice, soundboard and playback permissions. Hosts can mute a guest for everyone, allow unmuting, authorize multiple playback controllers or assign a single DJ. Permission changes never switch on another person's microphone.
+- Added a browser-local soundboard library with names, six colors, three styles and optional shortcut keys. Animated the header waveform and desktop orbital lights with reduced-motion support.
+- Tested fresh migrations, authorization, stale updates, host handoff, playback and DJ revocation, muted output, saved clips after reload, shortcut collisions and chat typing. Synthetic audio and emulated phones do not establish physical-device or carrier behavior.
+
 ## 9.3 · Orbit and synchronized screenings
 
 - [Release v9.3.0](docs/releases/v9.3.0.md) adds a tested cPanel ZIP, SHA-256 checklist, bilingual installation guide, tag-based publishing and desktop and phone checks in CI.

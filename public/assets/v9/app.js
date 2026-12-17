@@ -378,6 +378,7 @@ $('entry').onsubmit = async (event) => {
     name: $('name').value.trim(),
     protocol: 2,
     client: 8,
+    audioRoles: true,
     roomAudio: audio.supportsRoomAudio,
     ...options,
     listing: joining && selected ? selected.id : '',

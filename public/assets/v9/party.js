@@ -7,13 +7,18 @@ export class Party {
     this.tools = tools;
     this.audio = new Audio();
     this.listening = true;
+    this.volume = 1;
+    try {
+      const value = Number(localStorage.getItem('fj-music-volume') ?? 1);
+      if (Number.isFinite(value) && value >= 0 && value <= 1) this.volume = value;
+    } catch {}
     this.queue = [];
     this.index = 0;
     this.audio.onended = () => {
-      if (this.tools.host) this.next();
+      if (this.ownsQueue) this.next();
     };
     this.clock = setInterval(() => {
-      if (this.tools.host && this.queue.length) {
+      if (this.ownsQueue && this.queue.length) {
         const index = this.queue.findIndex((i) => Date.now() - i.at >= ttl);
         if (index >= 0) this.remove(index);
         if (!this.audio.paused) this.sync();
@@ -27,6 +32,82 @@ export class Party {
       }
       if (this.position?.isConnected) this.position.textContent = this.time();
     }, 1000);
+  }
+  get ownsQueue() {
+    const { dj, member, owner } = this.tools.room.info;
+    return dj ? dj === member : !!owner;
+  }
+  isSource(other) {
+    const dj = this.tools.room.info.dj;
+    return dj ? other.id === dj : !!other.owner;
+  }
+  changeSource() {
+    this.reset();
+    audio.playbackState();
+    this.refresh();
+    if (this.ownsQueue) this.sync();
+    else this.tools.broadcast({ kind: 'toolRequest' });
+  }
+  level(other) {
+    return this.isSource(other) && this.remote === other.id && this.playing ? this.volume : 0;
+  }
+  slider(id = 'musicVolume') {
+    const label = el('label', undefined, 'fx-volume mix-level');
+    const input = el('input'),
+      amount = el('output');
+    input.type = 'range';
+    input.min = 0;
+    input.max = 100;
+    input.value = Math.round(this.volume * 100);
+    input.id = id;
+    input.dir = 'ltr';
+    const render = (control, pct) => {
+      control.value = Math.round(this.volume * 100);
+      control.style.setProperty('--level', control.value + '%');
+      pct.textContent = control.value + '%';
+    };
+    input.oninput = () => {
+      audio.unlock();
+      this.volume = +input.value / 100;
+      try {
+        localStorage.setItem('fj-music-volume', String(this.volume));
+      } catch {}
+      if (this.monitor)
+        this.monitor.gain.setTargetAtTime(this.volume, this.monitor.context.currentTime, 0.015);
+      else if (!this.source) this.audio.volume = this.volume;
+      for (const c of document.querySelectorAll('#mixMusic,#musicVolume')) render(c, c.nextElementSibling);
+      audio.playbackState();
+    };
+    render(input, amount);
+    label.append(el('span', t('موسیقی برای من', 'My music volume')), input, amount);
+    return label;
+  }
+  control(command, index) {
+    const track = this.queue[index];
+    if (!track) return;
+    if (!this.ownsQueue) {
+      if (this.remote && (this.tools.host || this.tools.room.info.musicRole === 1))
+        this.tools.broadcast({ kind: 'musicControl', command, track: track.id }, this.remote);
+      return;
+    }
+    if (command === 'pause') {
+      if (index !== this.index) return;
+      this.pause();
+      this.sync();
+      this.refresh();
+    } else if (command === 'play') {
+      this.index = index;
+      this.load(track, track.file);
+      this.play();
+    }
+  }
+  request(other, m) {
+    if (!this.ownsQueue || !(other.owner || other.musicRole === 1) || !['play', 'pause'].includes(m.command))
+      return;
+    const index = this.queue.findIndex((i) => i.id === m.track);
+    if (index < 0 || Date.now() - (this.lastControl || 0) < 225) return;
+    this.lastControl = Date.now();
+    this.control(m.command, index);
   }
   get live() {
     return !!this.tools.room.peers.get(this.remote)?.peer.music;
@@ -67,6 +148,7 @@ export class Party {
     clearInterval(this.clock);
     this.reset();
     this.source?.disconnect();
+    this.monitor?.disconnect();
     this.output?.stream.getTracks().forEach((track) => track.stop());
   }
   detach(id) {
@@ -89,7 +171,7 @@ export class Party {
     if (!prev) this.tools.drop.send(tr.file, id, tr.id);
   }
   sync(id) {
-    if (!this.tools.host) return;
+    if (!this.ownsQueue) return;
     this.tools.broadcast(
       {
         kind: 'music',
@@ -103,6 +185,7 @@ export class Party {
     );
   }
   receive(other, m) {
+    if (this.ownsQueue || !this.isSource(other)) return;
     if (
       typeof m.playing !== 'boolean' ||
       !Array.isArray(m.tracks) ||
@@ -155,16 +238,21 @@ export class Party {
       const ctx = audio.unlock();
       if (ctx && !this.source) {
         this.source = ctx.createMediaElementSource(this.audio);
-        this.source.connect(audio.monitor());
+        // Apply the listener's volume only after the outgoing room feed branches off.
+        this.audio.volume = 1;
+        this.monitor = ctx.createGain();
+        this.monitor.gain.value = this.volume;
+        this.source.connect(this.monitor).connect(audio.monitor());
       }
-      if (this.tools.host && audio.supportsRoomAudio && !this.output) {
+      if (this.ownsQueue && audio.supportsRoomAudio && !this.output) {
         this.output = ctx.createMediaStreamDestination();
         this.source.connect(this.output);
       }
-      if (this.tools.host && this.output) {
+      if (this.ownsQueue && this.output) {
         this.broadcasting = true;
         this.tools.publish('music', this.output.stream.getAudioTracks()[0]);
       }
+      if (!this.source) this.audio.volume = this.volume;
       await this.audio.play();
       if (this.url !== url) return;
     } catch (error) {
@@ -173,7 +261,7 @@ export class Party {
       this.following = false;
       notify(t('فایل صوتی را بررسی کن و دوباره پخش را بزن.', 'Check the audio file and tap play again.'));
     }
-    if (this.tools.host) this.sync();
+    if (this.ownsQueue) this.sync();
     this.refresh();
   }
   align() {
@@ -211,10 +299,25 @@ export class Party {
   }
   show(body) {
     body.replaceChildren();
-    const host = this.tools.host;
+    const host = this.ownsQueue;
     const art = el('div', undefined, 'record');
     art.classList.toggle('spinning', !!this.playing);
-    body.append(art);
+    const sleeve = el('div', undefined, 'sleeve');
+    const label = el('div', undefined, 'album-title');
+    const dj = this.tools.room.peers.get(this.tools.room.info.dj)?.other.name;
+    label.append(
+      el(
+        'small',
+        host
+          ? t('پخش از دستگاه من', 'Playing from my device')
+          : dj
+            ? 'DJ · ' + dj
+            : t('پخش میزبان', 'Host queue'),
+      ),
+      el('strong', this.track?.name || t('موسیقی اتاق', 'Room music')),
+    );
+    sleeve.append(art, label);
+    body.append(sleeve, this.slider());
     if (host) {
       const input = el('input');
       input.type = 'file';
@@ -238,33 +341,27 @@ export class Party {
     }
     const tr = this.track;
     if (tr) {
-      body.append(el('strong', tr.name));
       this.position = el('bdi', this.time());
-      body.append(this.position);
+      label.append(this.position);
       const controls = el('div', undefined, 'inline');
       body.append(controls);
-      if (host) {
-        const paused = this.audio.paused;
+      const canControl = host || this.tools.host || this.tools.room.info.musicRole === 1;
+      if (canControl) {
+        const paused = host ? this.audio.paused : !this.state?.playing;
         const play = action(
           paused ? t('پخش', 'Play') : t('مکث', 'Pause'),
           paused ? 'play-code' : 'stop-code',
-          () => {
-            if (paused) {
-              this.load(tr, tr.file);
-              this.play();
-            } else {
-              this.pause();
-              this.sync();
-              this.refresh();
-            }
-          },
+          () => this.control(paused ? 'play' : 'pause', this.index),
           'primary',
         );
         play.id = 'songPlay';
         controls.append(play);
         if (this.index + 1 < this.queue.length)
-          controls.append(action(t('بعدی', 'Next'), 'arrow-right', () => this.next()));
-      } else if (this.live) {
+          controls.append(
+            action(t('بعدی', 'Next'), 'arrow-right', () => this.control('play', this.index + 1)),
+          );
+      }
+      if (!host && this.live) {
         const listen = action(
           this.listening ? t('قطع موسیقی برای من', 'Mute music') : t('شنیدن موسیقی', 'Unmute music'),
           this.listening ? 'volume-2' : 'volume-x',
@@ -277,8 +374,8 @@ export class Party {
         );
         listen.id = 'songMute';
         listen.setAttribute('aria-pressed', String(!this.listening));
-        controls.append(listen);
-      } else {
+        body.append(listen);
+      } else if (!host) {
         const item = this.offered();
         if (item?.state === 'offer')
           controls.append(
@@ -313,7 +410,11 @@ export class Party {
       }
       this.queue.forEach((q, i) => {
         const line = el('div', undefined, 'inline song');
-        line.append(el('span', i + 1 + ' · ' + q.name));
+        const title = i + 1 + ' · ' + q.name;
+        const selector = canControl
+          ? action(title, 'play-code', () => this.control('play', i), 'queue-play')
+          : el('span', title);
+        line.append(selector);
         if (i === this.index) line.classList.add('active');
         if (host) {
           const b = action('', 'x', () => this.remove(i), 'icon');
@@ -333,10 +434,7 @@ export class Party {
             )
           : this.track && !this.live
             ? t('برای شنیدن، آهنگ را بپذیر.', 'Accept the track to listen.')
-            : t(
-                'میزبان برای همه پخش می‌کند. می‌توانی صدا را برای خودت قطع کنی.',
-                'The host plays music for everyone. You can mute it here.',
-              ),
+            : t('بلندی صدا فقط برای تو تغییر می‌کند.', 'Music volume only changes for you.'),
         'caption',
       ),
     );

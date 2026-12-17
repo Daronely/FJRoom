@@ -1,6 +1,6 @@
 # Shared hosting deployment
 
-For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.3](#version-93).
+For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.4](#version-94).
 
 1. Reserve an isolated HTTPS subdomain and a directory outside any existing public site. Set its document root to the release's `public/` folder. Keep `src/`, `config/`, `migrations/` and `var/` in the parent directory. Avoid placing the entire repository under a shared public root.
 2. Select a supported PHP 8.4 version for that subdomain. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl and a local filesystem with reliable locks. The release uses the default SQLite journal. Do not enable WAL on network storage.
@@ -28,7 +28,7 @@ Preserve the provider's PHP settings while applying the current Content Security
 
 ## Social rooms and administration
 
-The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.3. The server only needs PHP and static files.
+The repository includes the packaged client. For current builds follow the upgrade steps below through version 9.4. The server only needs PHP and static files.
 
 Back up the private database and application. Upload the version-four assets and retain earlier modules for any open tabs. Place `004.sql` with the previous migrations. Release the five updated PHP files in `src/` together, then publish the API. Check a successful bootstrap before switching the HTML. Version four adds room columns, so a rollback must use explicit room insertion columns or a coordinated database rollback. Avoid switching back to positional inserts against the new schema.
 
@@ -99,6 +99,13 @@ From version eight through 9.1, the changes are client-only. Keep the existing a
 2. Build and upload the versioned files `public/assets/v9/start93.min.js`, `public/assets/room93.min.css`, `public/assets/v9/voice93.svg`, the social preview at `public/assets/v9/social-preview.jpg` and the 192 and 512 px `voice93-*.png` icons. Check the HTTPS bytes before switching the entry.
 3. Merge the public `.htaccess` rule for `index.html`. Verify the effective media policy allows HTTPS video while connect-src stays same-origin. Keep the worker and preview restrictions intact. Publish the manifest and then the entry. Refresh all participants for the new screening protocol.
 4. Check a direct video URL with two consenting browsers, host pause and seeking, typed captions, responsive navigation and microphone output. Verify connectivity on separate networks with an approved TURN deployment. To roll back, restore the entry, manifest and prior access rules together.
+
+## Version 9.4
+
+1. Take private backups of the 9.3 runtime, configuration and database. Keep existing provider rules, settings, older scripts and the previous app icons. Stage the versioned `voice94.svg`, `start94.min.js` and `room94.min.css` with the previous files still available.
+2. Upload `migrations/009.sql`, then `src/Storage.php`. Check the HTTPS API bootstrap. The transaction adds three defaulted membership columns and one unique partial index. Check success before replacing `src/Rooms.php`. Check API bootstrap again. Keep the existing `public/api.php` and access rules.
+3. Publish `public/index.html` last. Refresh everyone’s tab for permissions and DJ support. Check both sides of a private room for microphone and soundboard restrictions, playback access, independent volume, persisted favorites and shortcut safety.
+4. For rollback restore the 9.3 entry and server code, Rooms before Storage. Retain the additive schema, live database and current private configuration. The membership inserts name columns explicitly.
 
 ## Publishing a release
 

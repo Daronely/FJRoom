@@ -133,8 +133,8 @@ export class Tools {
     if (this.host) {
       this.syncFocus(id);
       this.syncPoll(id);
-      this.party.ready(id);
     }
+    if (this.party.ownsQueue) this.party.ready(id);
     if (this.focused.has(this.room.info.member)) this.broadcast({ kind: 'working', on: true }, id);
     this.broadcast({ kind: 'toolRequest' }, id);
   }
@@ -155,13 +155,15 @@ export class Tools {
     if (!e) return;
     if (['hand', 'burst', 'caption'].includes(m.kind)) return this.captions.receive(other, m, e);
     if (m.kind === 'movie') return this.watch.receive(other, m);
-    if (m.kind === 'effect' && typeof m.sound === 'string' && m.sound.length <= 40)
+    if (m.kind === 'accessChanged' && other.owner) return this.room.soon();
+    if (m.kind === 'musicControl') return this.party.request(other, m);
+    if (m.kind === 'effect' && !other.fxLocked && typeof m.sound === 'string' && m.sound.length <= 40)
       return this.effects.play(m.sound, other.id);
     if (m.kind === 'file') return this.drop.receive(other, m);
+    if (m.kind === 'toolRequest' && this.party.ownsQueue) this.party.sync(other.id);
     if (m.kind === 'toolRequest' && this.host) {
       this.syncFocus(other.id);
       this.syncPoll(other.id);
-      this.party.sync(other.id);
     }
     if (m.kind === 'cast') {
       e.casting = m.on === true;
@@ -171,7 +173,7 @@ export class Tools {
       }
       this.refreshScreen();
     }
-    if (m.kind === 'music' && other.owner) this.party.receive(other, m);
+    if (m.kind === 'music') this.party.receive(other, m);
     if (m.kind === 'working') {
       if (m.on === true) this.focused.add(other.id);
       else this.focused.delete(other.id);

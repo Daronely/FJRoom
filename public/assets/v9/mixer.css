@@ -1,0 +1,443 @@
+/* A five-bar mark drawn over the same glass speech bubble as the app icon. */
+#brand .voice-mark {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  flex: none;
+}
+#brand .voice-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.brand-wave {
+  position: absolute;
+  inset: 17% 19% 26%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-wave b {
+  width: 13%;
+  border-radius: 1em;
+  background: #103144;
+  height: 32%;
+  transform-origin: center;
+}
+.brand-wave b:nth-child(2) {
+  height: 65%;
+  animation-delay: -0.55s;
+}
+.brand-wave b:nth-child(3) {
+  height: 97%;
+  animation-delay: -0.82s;
+}
+.brand-wave b:nth-child(4) {
+  height: 56%;
+  animation-delay: -0.22s;
+}
+.brand-wave b:nth-child(5) {
+  height: 29%;
+  animation-delay: -0.4s;
+}
+@keyframes sound-pulse {
+  0%,
+  100% {
+    scale: 1 0.72;
+  }
+  32% {
+    scale: 1 1.12;
+  }
+  56% {
+    scale: 1 0.5;
+  }
+  78% {
+    scale: 1 0.96;
+  }
+}
+@keyframes ring-path {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes orbit-tilt {
+  0% {
+    rotate: -6deg;
+  }
+  100% {
+    rotate: 12deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-wave b {
+    animation: sound-pulse 1.72s ease-in-out infinite;
+  }
+  #brand:hover .brand-wave b {
+    animation-duration: 0.8s;
+  }
+}
+@media (min-width: 881px) and (prefers-reduced-motion: no-preference) {
+  #home #lobby .orbit {
+    animation: orbit-tilt 8s ease-in-out infinite alternate;
+  }
+  #home #lobby .orbit.secondary {
+    animation-direction: alternate-reverse;
+    animation-duration: 11s;
+  }
+  @supports (offset-path: ellipse(50% 50% at 50% 50%)) {
+    #lobby .orbit b,
+    #lobby .traces span {
+      inset: auto;
+      top: 0;
+      left: 0;
+      offset-path: ellipse(50% 50% at 50% 50%);
+      offset-rotate: 0deg;
+      animation: ring-path 7s linear infinite;
+    }
+    #lobby .orbit b + b {
+      animation-delay: -3.5s;
+    }
+    #lobby .orbit.secondary b {
+      animation-duration: 10s;
+      animation-direction: reverse;
+    }
+    #lobby .orbit.secondary b + b {
+      animation-delay: -5s;
+    }
+    #lobby .traces {
+      height: 72%;
+      width: 89%;
+      transform: rotate(-12deg);
+    }
+    #lobby .traces span {
+      animation-duration: 24s;
+      transform: rotate(12deg);
+      animation-delay: -12s;
+    }
+    #lobby .traces span:nth-child(2) {
+      animation-delay: -20s;
+    }
+    #lobby .traces span:nth-child(3) {
+      animation-delay: -4s;
+    }
+  }
+}
+/* Keep the self mixer distinct from the profile target in grid and list views. */
+#room .seat .self-mix {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 3;
+  background: var(--bubble);
+  color: var(--mint);
+  border: 1px solid var(--line);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+#room .self-mix svg {
+  width: 18px;
+  height: 18px;
+}
+#room.listed .seat .self-mix {
+  top: 50%;
+  left: auto;
+  right: auto;
+  inset-inline-end: 5px;
+  transform: translateY(-50%);
+}
+#room #toggle:disabled {
+  color: var(--negative);
+  opacity: 0.77;
+}
+#modal .mix-level {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px;
+  background: var(--well);
+  border-radius: 19px;
+  padding: 12px 15px;
+}
+#modal .mix-level input {
+  grid-area: 2/1/3/3;
+  min-width: 0;
+  width: 100%;
+}
+#modal #myGain {
+  width: 100%;
+  min-width: 0;
+}
+#modal .mix-level output {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  color: var(--mint);
+}
+#modal .audio-rights,
+#modal .pad-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  text-align: start;
+  min-width: 0;
+}
+#modal :is(.audio-rights, .pad-editor) button {
+  min-height: 44px;
+}
+#modal .audio-rights button[aria-pressed] {
+  justify-content: flex-start;
+  gap: 10px;
+}
+#modal .audio-rights button[aria-pressed] i {
+  margin-inline-start: auto;
+  border-radius: 100px;
+  background: var(--line);
+  padding: 4px;
+  width: 40px;
+  flex: none;
+  direction: ltr;
+}
+#modal .audio-rights button i:before {
+  display: block;
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  border-radius: 50%;
+  transition: transform 0.28s var(--spring);
+}
+#modal .audio-rights button[aria-pressed='true'] i {
+  background: var(--mint);
+}
+#modal .audio-rights button[aria-pressed='true'] i:before {
+  transform: translateX(16px);
+  background: var(--panel);
+}
+#modal :is(.audio-rights, .pad-editor) :is(select, input) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  color: var(--ink);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--well);
+  height: 46px;
+  padding: 0 13px;
+  font: inherit;
+  font-size: 16px;
+}
+#modal :is(.audio-rights, .pad-editor) option {
+  background: var(--panel);
+  color: var(--ink);
+}
+#modal :is(.audio-rights, .pad-editor) label {
+  font-size: 14px;
+  font-weight: 700;
+}
+#modal :is(.audio-rights, .pad-editor) .caption {
+  line-height: 1.6;
+  font-size: 13px;
+}
+#studio .sleeve {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+  text-align: start;
+  border-radius: 24px;
+  box-shadow: var(--edge);
+  background:
+    radial-gradient(ellipse at 0 85%, color-mix(in srgb, var(--mint) 22%, transparent), transparent 87%),
+    var(--bubble);
+}
+#studio .sleeve .record {
+  margin: 0;
+  width: clamp(66px, 9vw, 94px);
+  flex: none;
+  border: 2px solid #adf5ff45;
+}
+#studio .album-title {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+#studio .album-title strong,
+#studio .song {
+  overflow-wrap: anywhere;
+}
+#studio .album-title small {
+  color: var(--mint);
+}
+#studio .album-title bdi {
+  font-size: 14px;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+#studio .song {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  justify-content: space-between;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+}
+#studio .song .queue-play {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  min-width: 0;
+  flex: 1;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#studio .song button svg {
+  flex: none;
+}
+#studio .pad-list {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+#studio .pad-list strong {
+  font-size: 14px;
+  text-align: start;
+}
+#studio .saved-pad {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  background:
+    linear-gradient(106deg, color-mix(in srgb, var(--tint) 27%, transparent), transparent), var(--bubble);
+  box-shadow: var(--edge);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+}
+#studio .saved-pad[data-skin='glow'] {
+  background:
+    radial-gradient(ellipse at 20% 120%, color-mix(in srgb, var(--tint) 44%, transparent), transparent 78%),
+    var(--well);
+  border-color: var(--tint);
+  box-shadow: inset 0 0 16px color-mix(in srgb, var(--tint) 27%, transparent);
+}
+#studio .saved-pad[data-skin='stripe'] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tint) 19%, transparent) 0 6px,
+      transparent 7px 14px
+    ),
+    var(--well);
+}
+#studio .saved-pad .play-pad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  text-align: start;
+  color: var(--ink);
+  border: 0;
+  background: none;
+  flex: 1;
+  min-width: 0;
+}
+#studio .play-pad span {
+  display: grid;
+  min-width: 0;
+}
+#studio .play-pad bdi {
+  overflow-wrap: anywhere;
+}
+#studio .play-pad svg {
+  background: var(--tint);
+  padding: 8px;
+  border-radius: 50%;
+  color: #132338;
+  width: 33px;
+  height: 33px;
+  flex: none;
+}
+#studio .play-pad kbd {
+  direction: ltr;
+  font:
+    500 12px/1.65 Jakarta,
+    sans-serif;
+  color: var(--quiet);
+  justify-self: start;
+}
+#studio .play-pad:active svg {
+  scale: 0.88;
+}
+#studio .saved-pad .icon {
+  flex: none;
+}
+#modal .pad-colors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  gap: 4px;
+}
+#modal .pad-colors .pad-color {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: min(100%, 39px);
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  color: #162339;
+  background: var(--tint);
+  padding: 0;
+}
+#modal .pad-color[aria-pressed='false'] svg {
+  opacity: 0;
+}
+#modal .pad-colors .pad-color[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--line);
+}
+#modal .pad-color svg {
+  width: 17px;
+}
+@media (max-width: 520px) {
+  #studio .mix-level {
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    text-align: start;
+  }
+  #studio .mix-level input {
+    grid-area: 2/1/3/3;
+  }
+  #studio .sleeve {
+    gap: 11px;
+    padding: 12px;
+  }
+  #room:not(.listed) .seats.group .self-mix,
+  #room.chatting .self-mix {
+    width: 30px;
+    height: 30px;
+    top: 2px;
+    left: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal .audio-rights button i:before {
+    transition: none;
+  }
+}

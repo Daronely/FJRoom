@@ -32,6 +32,7 @@ export class Peer {
             );
           return;
         }
+        if (this.other.micLocked) audio.remoteMic(this.other.id, false);
         audio.attachRemote(this.other.id, stream);
         events.audio(stream);
       }

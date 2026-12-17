@@ -20,14 +20,14 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 | Concern | Files and behavior |
 |---|---|
-| Entry | `public/index.html` loads `assets/v9/start93.min.js` and `assets/room93.min.css`. Edit the named source modules first. |
+| Entry | `public/index.html` loads `assets/v9/start94.min.js` and `assets/room94.min.css`. Edit the named source modules first. |
 | Main state | `app.js` handles entry, invitations, the home menu and active-call return. `room.js` handles presence, roster changes, expiry, signaling and cleanup. `peer.js` owns one RTCPeerConnection and data channel per remote member. |
 | Audio | `audio.js` owns playback, mute gates and preferences. `voice.js` constructs the audio pipeline. `sound.js` owns live settings and private preview. `recorder.js` is an AudioWorklet. `output.js` presents a phone-only playback level switch. Keep the model and worklets under the same origin. |
-| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc, v9/orbit. Admin loads separate styles. |
+| UI | `language.js`, `ui.js`, `visuals.js`, `controls.js`, `scenery.js` and `social.js` control translation, gestures, participants, theme and room discovery. CSS order is style, glass, social, veil, studio, v9/refine, v9/work, v9/arc, v9/orbit, v9/mixer. Admin loads separate styles. |
 | Accounts | `profile.js` and `usage.js` display plan, history and data estimates. `src/Accounts.php` manages email codes, sessions and cumulative totals. `src/Community.php` enforces friendship and discovery. `src/Manager.php` backs `public/admin/`. |
 | Collaboration | `studio.js` implements shared code, tab actions and games in the room. `collab.js` exports Yjs as a lazy local bundle. Messages use the existing data channel. |
 | Pro and creator | `store.js` renders IDs, the creator, the offer and Telegram drafts. `src/Site.php` owns price conversion, discounts and public settings. `configure.js` sends live host edits to Rooms. `public/admin/panel7.js` edits the catalog and creator. |
-| HTTP | `api.js` is the client. `public/api.php` handles bootstrap, exact origin, CSRF, rate limits and dispatch. `src/Rooms.php` owns admission and membership. `src/Storage.php` runs numbered migrations under a SQLite transaction. Current user_version is 8. `src/Region.php` reads `src/region.txt`. |
+| HTTP | `api.js` is the client. `public/api.php` handles bootstrap, exact origin, CSRF, rate limits and dispatch. `src/Rooms.php` owns admission and membership. `src/Storage.php` runs numbered migrations under a SQLite transaction. Current user_version is 9. `src/Region.php` reads `src/region.txt`. |
 
 ## Product invariants
 
@@ -58,12 +58,15 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 ## Phase nine
 
+- Version 9.4 adds client capability `audioRoles` alongside `roomAudio`, migration 009 and three membership fields. See [the upgrade order](docs/deployment.md#version-94). Trust server snapshots for permissions. Keep the host, music source and playback controllers distinct. Releasing a mute must never enable capture. Run tests/audio_roles.php, tests/mixer.py and tests/room_audio.py.
+- Edit `pads.js` for the local IndexedDB library and keyboard controls. Preserve typing, push-to-talk, separate playback levels and six-second soundboard limits. Respect reduced motion for the waveform and desktop orbits.
+
 - Release 9.2 keeps client 8 admission and adds an optional `roomAudio` flag at entry and resume. Rooms.php advertises capable members as client 9. Deploy Rooms.php before switching the public entry. No schema or admin change is required.
 - Read [the roadmap](docs/roadmap.md). Phase 9 shipped the prioritized group tools. Next milestones cover connectivity and actual device checks, social features, the expanded editor, recurring groups and games.
 - `studio.js` owns the shared Yjs document. The historical view ID `notes` means code. `journal` is FJNotes. `markdown.js` is built separately and loads on preview. Scheduling, identity and permissions belong outside Yjs.
 - `session.js` exports current documents, board PNG, text and JSON chat and aggregate poll history. Private chat is included. Keep the disclosure by the button and discard the remote-end archive on timeout, new call or explicit dismissal. Never log ZIP contents.
 - `live.js` gates speech on an enabled mic. Never fall back to off-device recognition automatically. Caption sharing and the browser service have independent consent. Test audio isolation, PTT release and normal mute. Typed captions remain available without a microphone. A test adapter cannot establish Persian recognition quality.
-- `media.js` uses Drop tagged transfers and ephemeral media objects. Only the verified host supplies the direct HTTPS movie URL and playback state. Load the video on guest consent. Keep the media CSP scoped to the public entry. Test with media.py and recovery.py. Effects start audible through the room audio context. Keep the microphone on the first audio transceiver, host music on the second and custom clips on the third. Preserve listener controls, deafen, private mic tests, legacy file acceptance, size limits and one-hour cleanup. Check real output with `tests/room_audio.py`.
+- `media.js` uses Drop tagged transfers and ephemeral media objects. Only the verified host supplies the direct HTTPS movie URL and playback state. Load the video on guest consent. Keep the media CSP scoped to the public entry. Test with media.py and recovery.py. Effects start audible through the room audio context. Keep the microphone on the first audio transceiver, host or DJ music on the second and custom clips on the third. Preserve listener controls, deafen, private mic tests, legacy file acceptance, size limits and one-hour cleanup. Check real output with `tests/room_audio.py`.
 - `revisions.js` handles membership-local code snapshots. Shared restore checks whether text changed since the diff opened. `study.js` stores only day totals on this browser. `js-worker.js` runs QuickJS in a fresh restricted worker. Keep scripts out of HTML previews.
 - Rebuild with npm, check both reading directions including 320px English and run the [version nine checks](docs/testing.md#version-nine). Verify release assets over HTTPS before changing the public entry. The last test accounts and calls were synthetic.
 

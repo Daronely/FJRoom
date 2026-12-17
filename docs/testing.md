@@ -163,3 +163,7 @@ python3 tests/install.py
 ## cPanel package
 
 From a clean committed tree run `python3 scripts/package-release.py` followed by `python3 tests/package.py`. The second command checks the checksum, archive layout, worker files and hidden access rules. It extracts an isolated copy, creates a test origin, serves only the public directory and verifies API bootstrap and a fresh SQLite database. Apache headers and PHP extensions on a specific host require a separate HTTPS check. See [publishing](deployment.md#publishing-a-release).
+
+## Audio roles and saved effects
+
+Run `php tests/audio_roles.php` for authorization, stale writes, a reconnect, a second DJ and transfer. Run `python3 tests/mixer.py` with the loopback server and browser fixtures above. It checks actual output from the sender and receiver, host mute and consent, per-device levels, delegated play, skip, switching DJ, revocation, local persistence of a named custom sound, duplicate shortcuts and the typing guard. Run `python3 tests/room_audio.py` for three peers and late joins. Check the animated logo and orbital paths with motion enabled, then test the static fallback with reduced motion. Use synthetic audio and disposable browser profiles.

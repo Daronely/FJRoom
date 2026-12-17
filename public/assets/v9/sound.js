@@ -404,7 +404,7 @@ function release() {
 }
 function press() {
   const room = current();
-  if (!room || room.done || audio.isDeaf() || !audio.preferences.ptt || holding) return;
+  if (!room || room.done || audio.micLocked() || audio.isDeaf() || !audio.preferences.ptt || holding) return;
   holding = true;
   audio.unlock();
   audio.talk(true, room.localChanged);
@@ -416,7 +416,7 @@ export function renderTalk() {
   if (!show) return;
   const enabled = !!audio.track()?.enabled;
   talk.setAttribute('aria-pressed', String(enabled));
-  talk.disabled = audio.isDeaf();
+  talk.disabled = audio.micLocked() || audio.isDeaf();
   talk.replaceChildren(
     icon(enabled ? 'mic' : 'keyboard'),
     enabled ? t('در حال صحبت', 'Talking') : t('برای صحبت نگه دار · V', 'Hold to talk · V'),

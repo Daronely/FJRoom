@@ -17,11 +17,11 @@ final class Storage
         ]);
         $this->db->exec('PRAGMA busy_timeout=1800');
         $this->db->exec('PRAGMA foreign_keys=ON');
-        if ((int)$this->run('PRAGMA user_version')->fetchColumn() < 8) {
+        if ((int)$this->run('PRAGMA user_version')->fetchColumn() < 9) {
             $this->transaction(function () {
                 // Another worker may have finished the migration while this one waited.
                 $version = (int)$this->run('PRAGMA user_version')->fetchColumn();
-                for ($number = $version + 1; $number <= 8; ++$number) {
+                for ($number = $version + 1; $number <= 9; ++$number) {
                     $path = dirname(__DIR__) . sprintf('/migrations/%03d.sql', $number);
                     $this->db->exec(file_get_contents($path));
                 }
@@ -68,8 +68,9 @@ final class Storage
     {
         if (!$target || !$this->run('SELECT 1 FROM members WHERE id=? AND room_id=? AND owner=0 AND client>=8 AND lease>?',
             [$target,$room,time()])->fetchColumn()) return false;
+        $this->run('UPDATE members SET musicRole=0 WHERE room_id=? AND musicRole>0',[$room]);
         $this->run('UPDATE members SET owner=0 WHERE room_id=? AND owner=1',[$room]);
-        $this->run('UPDATE members SET owner=1 WHERE room_id=? AND id=?',[$room,$target]);
+        $this->run('UPDATE members SET owner=1, micLocked=0, fxLocked=0, musicRole=0 WHERE room_id=? AND id=?',[$room,$target]);
         $this->run("UPDATE room_policy SET revision=revision+1,deputy='' WHERE room_id=?",[$room]);
         $this->run('UPDATE rooms SET active_at=? WHERE id=?',[time(),$room]);
         return true;

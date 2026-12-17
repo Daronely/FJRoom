@@ -60,6 +60,9 @@ export class Room {
       () => this.controls.invite(),
       'seat empty',
     );
+    this.mix = action('', 'sliders-vertical', () => this.controls.mix(), 'self-mix icon');
+    this.mix.id = 'myMix';
+    this.self.append(this.mix);
     this.controls = new Controls(this);
     this.studio = new Studio(this);
     $('retry').onclick = () => this.reconnect();
@@ -169,7 +172,11 @@ export class Room {
   }
   async start(resume) {
     if (resume) {
-      const result = await post('resume', { ...this.details(), roomAudio: audio.supportsRoomAudio });
+      const result = await post('resume', {
+        ...this.details(),
+        audioRoles: true,
+        roomAudio: audio.supportsRoomAudio,
+      });
       if (this.done) return;
       this.info.epoch = result.epoch;
       this.controls.update(result);
@@ -210,13 +217,21 @@ export class Room {
       : t('روشن کردن میکروفون', 'Enable microphone');
     const armed = audio.preferences.ptt && audio.wantsMic() && !deaf;
     if (armed) $('toggle').title = t('خاموش کردن ورودی صدا', 'Disable mic input');
+    this.mix.title = t('صدای من و موسیقی', 'My voice and music');
+    this.mix.setAttribute('aria-label', this.mix.title);
+    if (audio.micLocked()) $('toggle').title = t('میکروفون را میزبان بسته است', 'Muted by host');
+    $('toggle').disabled = audio.micLocked();
     $('toggle').setAttribute('aria-label', $('toggle').title);
     $('toggle').replaceChildren(icon(mic ? 'mic' : armed ? 'keyboard' : 'mic-off'));
     this.self
       .querySelector('small')
       .replaceChildren(
         icon(mic ? 'mic' : 'mic-off'),
-        this.info.owner ? t('شما · میزبان', 'You · Host') : t('شما', 'You'),
+        audio.micLocked()
+          ? t('بسته توسط میزبان', 'Muted by host')
+          : this.info.owner
+            ? t('شما · میزبان', 'You · Host')
+            : t('شما', 'You'),
       );
     this.stopSelf?.();
     this.stopSelf = audio.meter(audio.localStream(), this.self);
@@ -318,7 +333,16 @@ export class Room {
       const member = existing.get(id);
       if (member && member.epoch === entry.other.epoch) {
         const changed = entry.other.owner !== member.owner;
+        const changedAudio =
+          member.micLocked !== entry.other.micLocked ||
+          member.fxLocked !== entry.other.fxLocked ||
+          member.musicRole !== entry.other.musicRole;
         Object.assign(entry.other, member);
+        if (changedAudio) {
+          audio.remoteMic(id, entry.on && !member.micLocked);
+          if (member.fxLocked) this.studio.tools.effects.stop(id);
+          entry.translate();
+        }
         if (changed) {
           entry.translate();
           this.studio.tools.hostChanged();
@@ -356,8 +380,14 @@ export class Room {
       entry.state = value;
       if (value === 'connected')
         sub.replaceChildren(
-          icon(entry.on ? 'mic' : 'mic-off'),
-          other.owner ? t('میزبان', 'Host') : t('مهمان', 'Guest'),
+          icon(entry.on && !other.micLocked ? 'mic' : 'mic-off'),
+          other.micLocked
+            ? t('بسته توسط میزبان', 'Muted by host')
+            : other.musicRole === 2
+              ? t('پخش موسیقی', 'DJ')
+              : other.owner
+                ? t('میزبان', 'Host')
+                : t('مهمان', 'Guest'),
         );
       else
         sub.textContent =
@@ -394,7 +424,8 @@ export class Room {
       file: (ch) => (active() && !entry.blocked ? tools.drop.channel(other, ch) : ch.close()),
       blocked: () => entry.blocked,
       level: (kind) => {
-        if (kind === 'music') return other.owner && tools.party.playing ? 1 : 0;
+        if (kind === 'music') return tools.party.level(other);
+        if (other.fxLocked) return 0;
         return tools.effects.mute ? 0 : tools.effects.volume;
       },
       screen: () => (entry.blocked ? null : tools.track),
@@ -438,7 +469,7 @@ export class Room {
       },
       mic: (value) => {
         if (!active()) return;
-        audio.remoteMic(other.id, value);
+        audio.remoteMic(other.id, value && !other.micLocked);
         entry.on = value;
         state('connected');
       },
@@ -470,9 +501,14 @@ export class Room {
     try {
       if (this.resuming) {
         this.resuming = false;
-        const resumed = await post('resume', { ...this.details(), roomAudio: audio.supportsRoomAudio });
+        const resumed = await post('resume', {
+          ...this.details(),
+          audioRoles: true,
+          roomAudio: audio.supportsRoomAudio,
+        });
         if (this.done) return;
         this.info.epoch = resumed.epoch;
+        this.controls.update(resumed);
         this.save();
         this.guard(resumed.ttl);
         for (const id of this.peers.keys()) this.removePeer(id);
@@ -558,6 +594,7 @@ export class Room {
     if (this.done) return;
     if (!send) this.studio.tools.sessionZip.ended();
     this.done = true;
+    $('toggle').disabled = false;
     window.dispatchEvent(new Event('roomclosing'));
     if (send)
       post('leave', { ...this.details(), endAll }).catch(() =>

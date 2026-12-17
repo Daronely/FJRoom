@@ -20,15 +20,28 @@
 <p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="./README.fa.md">فارسی</a> &nbsp;·&nbsp; <a href="./README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="./docs/phase9-home1440.webp"><img src="./docs/phase9-home1440.webp" width="100%" alt="FJRoom 9 desktop lobby with room templates and a muted microphone" /></a><br />
+  <a href="./docs/phase94-animated.webp"><img src="./docs/phase94-animated.webp" width="100%" alt="FJRoom 9 desktop lobby with room templates and a muted microphone" /></a><br />
   <sub>English · <a href="./docs/phase9-home390.webp">فارسی روی موبایل</a> · <a href="./docs/phase9-home360.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 9.3
+## FJRoom 9.4
 
-[Read the release notes](./docs/releases/v9.3.0.md) · [See the phone layout](./docs/phase9-home360.webp) · [Try the live site](https://fj.jx3.ir/)
+[Read the release notes](./docs/releases/v9.4.0.md) · [See the phone layout](./docs/phase9-home360.webp) · [Try the live site](https://fj.jx3.ir/)
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
+
+### Make the room sound right
+
+| Action | Where to find it |
+| --- | --- |
+| [Mix your audio](./docs/phase94-my-mix.webp) | Select the sliders on your own seat. Adjust your outgoing microphone from 0 to 200%, incoming voices and music independently. Your settings stay on this browser. |
+| [Manage a member](./docs/phase94-permissions.webp) | Hosts can open a guest’s ••• menu to mute their microphone for the room or allow them to enable it again. The guest chooses when to speak. Soundboard sharing has its own switch. |
+| [Share the queue](./docs/phase94-queue.webp) | Grant playback controls to multiple guests or choose one DJ who supplies tracks from their device. Switching DJ stops the previous queue. The host keeps playback control. |
+| [Save a favorite](./docs/phase94-pad-edit.webp) | Open the soundboard and add an audio file or pick a built-in sound. Save a name, one of six colors, a style and an optional shortcut like `Ctrl+Alt+1`. Keys work while the room is open and leave text fields alone. |
+
+<p align="center"><img width="31%" src="./docs/phase94-my-mix.webp" alt="Independent microphone, voices and music levels" /> <img width="31%" src="./docs/phase94-saved.webp" alt="Two saved pads with shortcuts" /> <img width="31%" src="./docs/phase94-queue.webp" alt="Remote playback control and local volume" /></p>
+
+Saved clips are stored in this browser's IndexedDB until removed or cleared. Other users of the same browser profile may access them. The soundboard plays up to six seconds of each custom clip. Adjust your device volume before testing.
 
 ### Try a design review
 
@@ -43,7 +56,7 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 | More → Shared notes | Edit Markdown together. Use `- [ ]` for a task and `$x^2$` for inline math. Preview supports clickable tasks. Download a Markdown copy at any time. |
 | More → [Live captions](./docs/phase9-en-390-captions.webp) | Choose English or Persian, turn on your mic and start. Install the language pack if offered. Each speaker chooses whether to share their final text. You can also type a caption and send it to the room without using a microphone. The panel keeps the latest 35 lines in memory. |
 | More → [Watch together](./docs/phase9-en-390-watch.webp) | Paste a direct HTTPS video link (e.g. MP4 or WebM). All members receive the URL, so avoid private links. Guests check the domain and tap **Join playback** once. Playback, pause, speed and seeking follow the host. The source must allow embedding and work in each browser. Video web pages are unsupported. |
-| More → [Soundboard](./docs/phase9-en-390-effects.webp) | Tap a pad or play the first six seconds of a custom clip up to 1 MiB. Everyone hears effects by default. Change the volume or mute others’ effects here. |
+| More → [Soundboard](./docs/phase94-saved.webp) | Tap a pad or play the first six seconds of a custom clip up to 1 MiB. Everyone hears effects by default. Change the volume or mute others’ effects here. |
 | More → Export session | Get the code tabs, Markdown, board PNG, poll counts and locally available chat. The exit dialog also offers the ZIP. |
 
 **Caption privacy.** Local recognition needs a supported browser and an installed language pack. An unavailable pack keeps recognition off. The separate browser-service option may send audio to its provider. Sharing text is a second choice. Muting stops recognition. Translation is on the [roadmap](./docs/roadmap.md).
@@ -70,7 +83,7 @@ Start with the **Meeting** template. Ask a teammate to sketch the layout on [the
 | **Screen** | Choose 480p, 720p or 1080p, then pick a screen, window or tab in your browser. The microphone stays independent. Screen bitrate adapts to each connection. On devices without screen capture, Screen appears only while a participant is sharing. |
 | **More → Focus** | The host sets a goal and selects 15, 25, 45 or 60 minutes. The room shares a countdown and a five-minute break. Select **I’m focusing** to count time while the timer runs. A seven-day chart stays on this device and can be cleared. |
 | **More → Poll** | The host asks a question with two to four choices. Each member can change their vote. Votes are visible to room members. |
-| **More → Listen along** | The host can queue up to five tracks they have permission to share. The room hears the live music even with microphones off. Choose **Mute music** to silence it just for you. |
+| **More → Listen along** | The host or designated DJ can queue up to five tracks they have permission to share. The room hears the live music even with microphones off. Choose **Mute music** to silence it just for you. |
 | **More → Call health** | Inspect microphone state, audio settings, round-trip time, jitter and received audio packet loss. A dash means the browser has no sample yet. |
 | **Chat or participant ⋯** | Reply, react or send a message to one person. Block a participant locally or submit a report for manager review. |
 | **Invite → Invite online friends** | Signed-in hosts can invite accepted friends who are active in the lobby. Look under Friends for incoming invites. They expire after five minutes. |
@@ -128,7 +141,7 @@ Under **More → Room games**, roll a die or flip a coin. Connected participants
 
 <table>
   <tr>
-    <td width="50%"><a href="./docs/phase9-home1440.webp"><img src="./docs/phase9-home1440.webp" alt="English dark lobby" /></a></td>
+    <td width="50%"><a href="./docs/phase94-animated.webp"><img src="./docs/phase94-animated.webp" alt="English dark lobby" /></a></td>
     <td width="50%"><a href="./docs/phase9-home1280.webp"><img src="./docs/phase9-home1280.webp" alt="Persian light lobby" /></a></td>
   </tr>
   <tr><td align="center"><b>English</b> · Dark</td><td align="center"><b>فارسی</b> · Light</td></tr>

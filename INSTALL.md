@@ -1,10 +1,10 @@
 # FJRoom on cPanel · نصب در سی‌پنل
 
-Use **FJRoom-v9.3.0-cPanel.zip** from [Releases](https://github.com/Daronely/FJRoom/releases/latest). The ZIP includes compiled assets, all migrations and a sample configuration. You need an HTTPS domain, a private directory and file access. Node.js, Composer, Redis and a persistent server process are unnecessary on the host.
+Use **FJRoom-v9.4.0-cPanel.zip** from [Releases](https://github.com/Daronely/FJRoom/releases/latest). The ZIP includes compiled assets, all migrations and a sample configuration. You need an HTTPS domain, a private directory and file access. Node.js, Composer, Redis and a persistent server process are unnecessary on the host.
 
 ## Fresh installation
 
-1. Check the ZIP against `SHA256SUMS` with `sha256sum -c SHA256SUMS` in the download directory. On Windows use `Get-FileHash .\FJRoom-v9.3.0-cPanel.zip -Algorithm SHA256` and compare the value.
+1. Check the ZIP against `SHA256SUMS` with `sha256sum -c SHA256SUMS` in the download directory. On Windows use `Get-FileHash .\FJRoom-v9.4.0-cPanel.zip -Algorithm SHA256` and compare the value.
 2. In **File Manager** enable **Show Hidden Files**. Upload the ZIP to a private folder outside `public_html` and every other document root. Extract it once. You should see `FJRoom/public/.htaccess` and sibling `config/`, `src/`, `migrations/` and `var/` directories. Delete the uploaded ZIP after extraction.
 3. In **Domains** create a dedicated domain, uncheck **Share document root** and point it to the extracted **FJRoom/public** directory. Only this folder may be web-accessible. If cPanel restricts this path, ask the host to set a private parent and a public child before continuing. Enable AutoSSL and **Force HTTPS Redirect** after the certificate is ready.
 4. In **MultiPHP Manager** choose PHP 8.4. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl, a local filesystem with reliable locks and Apache-compatible `.htaccess` with mod_headers. Preserve cPanel-generated PHP settings. The PHP account needs write access to `var/`. Prefer owner-only permissions for private files and directories. Do not set permissions to 777.
@@ -16,7 +16,7 @@ Use **FJRoom-v9.3.0-cPanel.zip** from [Releases](https://github.com/Daronely/FJR
 
 Back up your private configuration, provider rules, release directory and a consistent SQLite snapshot first. Extract the new ZIP separately. Never extract over a running site. Preserve `config/local.php`, `config/admin.php`, the original database, any customizations and provider-generated PHP handler blocks. Read the applicable [upgrade steps](https://github.com/Daronely/FJRoom/blob/main/docs/deployment.md) before switching.
 
-For 9.2 → 9.3, install the new JS, CSS, social image and three icons first. Merge the `public/.htaccess` media rule with the existing host directives. Check HTTPS response headers on both `/` and `/index.html` before publishing `app.webmanifest` and finally `index.html`. Keep the previous assets for open tabs. No schema changes are required from 9.2. To roll back, restore the backed-up public entry, manifest and rules. Preserve current user data.
+For 9.3 → 9.4, stage `public/assets/v9/start94.min.js`, `public/assets/room94.min.css` and `public/assets/v9/voice94.svg`. Install `migrations/009.sql` first, then `src/Storage.php`. Check the API bootstrap to apply the three membership fields and the DJ index, then install `src/Rooms.php`. Publish `public/index.html` last. Refresh every browser. To roll back, restore the previous entry, Rooms.php and Storage.php. Keep the new additive columns, data and older client assets in place. Earlier releases should follow the intermediate upgrades in the deployment guide.
 
 ## راهنمای فارسی
 
@@ -30,4 +30,4 @@ For 9.2 → 9.3, install the new JS, CSS, social image and three icons first. Me
 
 ۵. با دو مرورگر و میکروفون روشن یک اتاق آزمایشی بساز. پایگاه داده خودکار ساخته می‌شود. بعضی شبکه‌ها به سرویس TURN جداگانه نیاز دارند. قبل از استفادهٔ عمومی، لینک‌های سازنده و مقصد سفارش پرو را بررسی کن.
 
-۶. برای به‌روزرسانی، اول از فایل‌ها و پایگاه داده نسخهٔ پشتیبان خصوصی بگیر. بسته را در پوشه‌ای جدا استخراج کن. تنظیمات خصوصی، داده‌ها و بخش‌های ساخته‌شده توسط cPanel را حفظ کن. در ارتقا از ۹.۲ فایل‌های جدید و قوانین پخش رسانه را اول و صفحهٔ اصلی را آخر منتشر کن. روش بازگشت در بخش بالاست.
+۶. برای به‌روزرسانی، اول از فایل‌ها و پایگاه داده نسخهٔ پشتیبان خصوصی بگیر. بسته را در پوشه‌ای جدا استخراج کن. تنظیمات خصوصی، داده‌ها و بخش‌های ساخته‌شده توسط cPanel را حفظ کن. برای ارتقا از ۹.۳ ابتدا فایل‌های رابط را آماده کن، سپس `migrations/009.sql` و بعد `src/Storage.php` را بارگذاری کن. پس از بررسی `api.php` و اعمال تغییرات پایگاه داده، `src/Rooms.php` و در آخر `public/index.html` را جایگزین کن. همهٔ اعضا صفحه را تازه کنند. برای بازگشت، صفحه و دو فایل PHP قبلی را برگردان و داده‌ها و ستون‌های جدید را نگه دار.

@@ -2,7 +2,15 @@ import { t } from './language.js?v=9';
 import { $, notify } from './ui.js?v=9';
 
 import { capture, makeContext } from './voice.js?v=9';
-let testing = false;
+let testing = false,
+  locked = false;
+export const micLocked = () => locked;
+export function lockMic(value, changed) {
+  if (locked === value) return;
+  locked = value;
+  if (value) mic(false, changed);
+  else changed();
+}
 let pipeline,
   held = false;
 let stream,
@@ -34,6 +42,21 @@ export function setQuiet(value) {
   } catch {}
   playbackState();
 }
+let voiceLevel = 1;
+try {
+  const stored = Number(localStorage.getItem('fj-voices-volume') ?? 1);
+  if (Number.isFinite(stored) && stored >= 0 && stored <= 1) voiceLevel = stored;
+} catch {}
+export function voices(level) {
+  if (level !== undefined) {
+    voiceLevel = Math.max(0, Math.min(1, level));
+    try {
+      localStorage.setItem('fj-voices-volume', String(voiceLevel));
+    } catch {}
+    playbackState();
+  }
+  return voiceLevel;
+}
 const mutedPeers = new Set();
 export const silenced = () => testing || deaf;
 // Only local monitoring goes through this bus. Outgoing streams never contain mic or remote audio.
@@ -50,7 +73,7 @@ export function playbackState() {
   if (roomOutput) roomOutput.gain.value = master;
   for (const [id, { output, level }] of outputs) {
     const route = routes.get(id);
-    const scale = master * (level ? level() : mutedPeers.has(id) ? 0 : volume(id));
+    const scale = master * (level ? level() : mutedPeers.has(id) ? 0 : voiceLevel * volume(id));
     const off = scale === 0;
     if (route) {
       output.muted = true;
@@ -98,7 +121,7 @@ export function savePreferences(draft) {
   } catch {}
 }
 function gate() {
-  const on = preferences.gain > 0 && !testing && !deaf && (!preferences.ptt || held);
+  const on = !locked && preferences.gain > 0 && !testing && !deaf && (!preferences.ptt || held);
   if (pipeline) pipeline.sourceTrack.enabled = on;
   if (track()) track().enabled = on;
   if (!on) document.dispatchEvent(new Event('audiogate'));
@@ -207,6 +230,7 @@ export function localStream() {
   return stream;
 }
 export async function mic(on, changed, refresh = false) {
+  if (on && locked) return notify(t('میزبان میکروفونت را بسته است.', 'The host muted your microphone.'));
   const request = ++serial;
   desired = on;
   if (!on) {
@@ -275,7 +299,8 @@ export function deafen(changed) {
 export function stop() {
   window.dispatchEvent(new Event('releasevoice'));
   mic(false, () => {});
-  deaf = false;
+  locked = deaf = false;
+  mutedPeers.clear();
   for (const id of outputs.keys()) attachRemote(id, null);
   levels.clear();
   context?.close().catch(() => {});

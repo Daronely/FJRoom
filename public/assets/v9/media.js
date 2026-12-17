@@ -1,3 +1,4 @@
+import { Pads } from './pads.js?v=9';
 import { el, action, icon, notify } from './ui.js?v=9';
 import { t } from './language.js?v=9';
 import * as audio from './audio.js?v=9';
@@ -330,6 +331,7 @@ export class Effects {
   constructor(tools) {
     this.tools = tools;
     this.volume = 0.4;
+    this.pads = new Pads(this);
     this.mute = false;
     this.active = new Map();
     this.last = new Map();
@@ -379,15 +381,21 @@ export class Effects {
   close() {
     clearInterval(this.timer);
     this.stopAll();
+    this.pads.close();
     this.gain?.disconnect();
     this.output?.stream.getTracks().forEach((track) => track.stop());
     document.removeEventListener('micchange', this.silence);
   }
-  async play(id, from) {
+  async play(id, from, favorite) {
     const remote = !!from;
+    if (!remote && this.tools.room.info.fxLocked)
+      return notify(t('میزبان ارسال افکت را بسته است.', 'The host disabled soundboard sharing.'));
+    if (remote && this.tools.room.peers.get(from)?.other.fxLocked) return;
     if (audio.silenced() || (remote && this.mute)) return;
     const built = Object.hasOwn(sounds, id);
-    const item = remote ? this.items().find((i) => i.peer === from && i.track === id && i.file) : this.custom;
+    const item = remote
+      ? this.items().find((i) => i.peer === from && i.track === id && i.file)
+      : favorite || this.custom;
     if (!built && remote && this.tools.room.peers.get(from)?.peer.clip) {
       // The clip itself is already on the dedicated audio track, never play a second copy.
       if (fxId.test(id) && this.status?.isConnected)
@@ -395,7 +403,7 @@ export class Effects {
           this.tools.room.peers.get(from).other.name + t(' · افکت شخصی', ' · Custom effect');
       return;
     }
-    if (!built && (!item || Date.now() - item.at >= ttl)) return;
+    if (!built && (!item?.file || (!favorite && Date.now() - item.at >= ttl))) return;
     const now = Date.now();
     if (now - (this.last.get(from) || 0) < 650) return;
     this.last.set(from, now);
@@ -420,6 +428,11 @@ export class Effects {
           nodes.push(tone);
         }
       } else {
+        if (favorite)
+          for (const [peerId, entry] of this.tools.room.peers) {
+            if (!entry.peer.clip && entry.ready && !entry.blocked)
+              this.ready(peerId, { ...item, track: id, at: Date.now() });
+          }
         const data = await ctx.decodeAudioData(await item.file.arrayBuffer());
         if (this.active.get(from) !== nodes || audio.silenced() || (remote && this.mute)) return;
         const source = ctx.createBufferSource();
@@ -444,7 +457,7 @@ export class Effects {
         this.status.textContent =
           (remote ? this.tools.room.peers.get(from)?.other.name : t('شما', 'You')) +
           ' · ' +
-          (built ? this.names()[id] : item.file.name || item.name);
+          (favorite?.name || (built ? this.names()[id] : item.file.name || item.name));
     } catch {
       if (this.active.get(from) === nodes) this.stop(from);
       if (!remote) unavailable();
@@ -458,12 +471,12 @@ export class Effects {
       bass: t('بیس', 'Bass'),
     };
   }
-  ready(id) {
+  ready(id, i = this.custom) {
+    if (this.tools.room.info.fxLocked) return;
     if (this.tools.room.peers.get(id)?.peer.clip) {
       if (this.broadcasting) this.tools.publish('clip', this.output.stream.getAudioTracks()[0], id);
       return;
     }
-    const i = this.custom;
     if (
       i &&
       Date.now() - i.at < ttl &&
@@ -482,6 +495,12 @@ export class Effects {
     body.replaceChildren();
     this.status = hint('افکت را برای پخش در اتاق بزن.', 'Tap a pad to play for listeners.');
     this.status.id = 'fxStatus';
+    if (this.tools.room.info.fxLocked)
+      this.status.textContent = t(
+        'ارسال افکت توسط میزبان بسته شده است.',
+        'The host disabled soundboard sharing.',
+      );
+    this.pads.render(body);
     for (const [id, name] of Object.entries(this.names())) {
       const pad = action(name, null, () => this.play(id));
       pad.id = 'fx-' + id;
@@ -523,8 +542,13 @@ export class Effects {
     );
     mute.id = 'fxMute';
     mute.setAttribute('aria-pressed', String(this.mute));
+    const assign = action(t('محبوب‌ها و میانبرها', 'Favorites & shortcuts'), 'heart', () =>
+      this.pads.editor(),
+    );
+    assign.id = 'favoriteSound';
     body.append(
       grid,
+      assign,
       this.status,
       label,
       mute,
@@ -545,7 +569,15 @@ export class Effects {
     if (this.custom && Date.now() - this.custom.at < ttl) {
       const b = action(this.custom.file.name, 'play-code', () => this.play(this.custom.track));
       b.id = 'playCustom';
-      body.append(b);
+      const favorite = action(t('ذخیرهٔ صدا و انتخاب رنگ', 'Save sound & choose color'), 'heart', () =>
+        this.pads.editor({
+          id: this.custom.track,
+          file: this.custom.file,
+          name: this.custom.file.name.replace(/\.[^.]+$/, ''),
+        }),
+      );
+      favorite.id = 'saveCustom';
+      body.append(b, favorite);
     }
     const items = this.items();
     this.count = items.length;
