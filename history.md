@@ -8,7 +8,8 @@ This is the public change record for the [pilot](https://fj.jx3.ir/). It describ
 - Added a local SVG displacement map for backdrop edges, lighter reflections and contrast fallbacks. No extra script, permission, PHP change or database migration from 9.4.x.
 - Fixed the green connection indicator in both languages, aligned the room clock and grouped actions, standardized round audio tracks and refined admin, tool and chat spacing. Fixed dialogs opening outside the viewport from a scrolled page. Only the inner content scrolls.
 - Added checks for travel, geometry over 24 phases, title clearance, reduced motion, a scrolled footer, text spacing and package contents. Checked mobile and desktop layouts, themes, accounts, audio and reconnection in Chromium. Mobile viewports are emulated. GPU effects, native mobile scrolling and carrier behavior still need device coverage.
-- Reviewed the public description, homepage, topics, MIT license, contribution and reporting links, Discussions and custom GitHub social preview. The product identity is unchanged.
+- Updated the GitHub description and reviewed the homepage, topics, MIT license, contribution and reporting links, Discussions and custom social preview. The product identity is unchanged.
+- On HTTPS the connection gap measured 8 CSS pixels in two connected Chromium sessions with synthetic audio and a test relay. In Playwright 1.56 the test itself restarted animations after a motion preference change. Sampling the same 24 positions synchronously preserves CSS control. This test correction changes no deployed files.
 
 ## 9.4.1 · Music and shortcuts
 

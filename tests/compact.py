@@ -40,7 +40,8 @@ with sync_playwright() as pw:
     const rect=e=>e.getBoundingClientRect()
     let worst=0, clearance=Infinity
     const travel=new Map(points.map(point=>[point,[]]))
-    for(const a of moving)a.pause()
+    // Sample in one synchronous frame. Calling play() here can detach an
+    // animation from the CSS media query in older Chromium versions.
     const steps=moving.length?24:1
     for(let i=0;i<steps;i++){
       for(const a of moving)a.currentTime=a.effect.getTiming().duration*i/steps
@@ -60,13 +61,12 @@ with sync_playwright() as pw:
         }
       }
     }
-    for(const a of moving)a.play()
     const span=Math.min(...[...travel.values()].map(xs=>Math.max(...xs)-Math.min(...xs)))
     return {worst, clearance, span, count:points.length, moving:moving.length}
    }""")
-   assert result['count']==(5 if w>880 else 2),(w,l,result)
-   assert result['moving']==(5 if motion=='no-preference' and w>880 else 0),(w,l,result)
-   if result['moving']:assert result['span']>1.95,(w,l,result)
+   assert result['count']==(5 if w>880 else 2),(w,l,motion,result)
+   assert result['moving']==(5 if motion=='no-preference' and w>880 else 0),(w,l,motion,result)
+   if result['moving']:assert result['span']>1.95,(w,l,motion,result)
    assert result['worst']<1.5 and result['clearance']>=0,(w,l,motion,result)
  print('Orbit travel, centers and title clearance OK')
  # The author action is below the fold on a short screen.
