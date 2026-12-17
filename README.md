@@ -24,9 +24,11 @@
   <sub>English · <a href="./docs/phase9-home390.webp">فارسی روی موبایل</a> · <a href="./docs/phase9-home360.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 9.4
+## FJRoom 9.4.1
 
-[Read the release notes](./docs/releases/v9.4.0.md) · [See the phone layout](./docs/phase9-home360.webp) · [Try the live site](https://fj.jx3.ir/)
+Unmuting at zero restores the previous listening level. Soundboard shortcuts accept Persian and Arabic digits.
+
+[Read the release notes](./docs/releases/v9.4.1.md) · [See the phone layout](./docs/phase9-home360.webp) · [Try the live site](https://fj.jx3.ir/)
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
 

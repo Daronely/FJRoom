@@ -1,4 +1,7 @@
 <h1 align="center">FJRoom</h1>
+
+В 9.4.1 включение музыки восстанавливает прежнюю громкость. Горячие клавиши принимают персидские и арабские цифры.
+
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>Скачать для cPanel</b></a> · <a href="./INSTALL.md">Установка</a> · <a href="./CONTRIBUTING.md">Участие</a> · <a href="https://github.com/Daronely/FJRoom/discussions">Обсуждения</a> · <a href="./LICENSE">MIT</a></p>
 
 <p align="center" dir="ltr">

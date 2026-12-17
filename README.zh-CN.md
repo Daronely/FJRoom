@@ -1,4 +1,7 @@
 <h1 align="center">FJRoom</h1>
+
+9.4.1 恢复音乐静音前的音量，快捷键支持波斯语和阿拉伯语数字。
+
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>下载 cPanel 安装包</b></a> · <a href="./INSTALL.md">安装指南</a> · <a href="./CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Daronely/FJRoom/discussions">讨论区</a> · <a href="./LICENSE">MIT</a></p>
 
 <p align="center" dir="ltr">

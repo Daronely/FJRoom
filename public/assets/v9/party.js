@@ -1,4 +1,4 @@
-import { el, action, notify } from './ui.js?v=9';
+import { el, action, notify, icon } from './ui.js?v=9';
 import { t } from './language.js?v=9';
 import * as audio from './audio.js?v=9';
 const ttl = 3600000;
@@ -12,6 +12,7 @@ export class Party {
       const value = Number(localStorage.getItem('fj-music-volume') ?? 1);
       if (Number.isFinite(value) && value >= 0 && value <= 1) this.volume = value;
     } catch {}
+    this.lastVolume = this.volume || 0.5;
     this.queue = [];
     this.index = 0;
     this.audio.onended = () => {
@@ -69,6 +70,11 @@ export class Party {
     input.oninput = () => {
       audio.unlock();
       this.volume = +input.value / 100;
+      if (this.volume) {
+        this.lastVolume = this.volume;
+        this.listening = true;
+      }
+      this.paintListening();
       try {
         localStorage.setItem('fj-music-volume', String(this.volume));
       } catch {}
@@ -81,6 +87,16 @@ export class Party {
     render(input, amount);
     label.append(el('span', t('موسیقی برای من', 'My music volume')), input, amount);
     return label;
+  }
+  paintListening() {
+    const off = !this.listening || !this.volume;
+    const button = document.getElementById('songMute');
+    if (button) {
+      button.setAttribute('aria-pressed', String(off));
+      button.replaceChildren(icon(off ? 'volume-x' : 'volume-2'),
+        off ? t('شنیدن موسیقی', 'Unmute music') : t('قطع موسیقی برای من', 'Mute music'));
+    }
+    document.querySelector('#studio .record')?.classList.toggle('spinning', !!this.playing && !off);
   }
   control(command, index) {
     const track = this.queue[index];
@@ -105,8 +121,13 @@ export class Party {
     if (!this.ownsQueue || !(other.owner || other.musicRole === 1) || !['play', 'pause'].includes(m.command))
       return;
     const index = this.queue.findIndex((i) => i.id === m.track);
-    if (index < 0 || Date.now() - (this.lastControl || 0) < 225) return;
-    this.lastControl = Date.now();
+    if (index < 0) return;
+    // Allow a quick pause followed by a different song. Limit bursts per controller.
+    const now = performance.now();
+    const recent = (this.commands?.get(other) || []).filter((at) => now - at < 1000);
+    if (recent.length >= 5) return;
+    this.commands ??= new WeakMap();
+    this.commands.set(other, [...recent, now]);
     this.control(m.command, index);
   }
   get live() {
@@ -301,7 +322,7 @@ export class Party {
     body.replaceChildren();
     const host = this.ownsQueue;
     const art = el('div', undefined, 'record');
-    art.classList.toggle('spinning', !!this.playing);
+    art.classList.toggle('spinning', !!this.playing && !!this.volume);
     const sleeve = el('div', undefined, 'sleeve');
     const label = el('div', undefined, 'album-title');
     const dj = this.tools.room.peers.get(this.tools.room.info.dj)?.other.name;
@@ -362,19 +383,21 @@ export class Party {
           );
       }
       if (!host && this.live) {
-        const listen = action(
-          this.listening ? t('قطع موسیقی برای من', 'Mute music') : t('شنیدن موسیقی', 'Unmute music'),
-          this.listening ? 'volume-2' : 'volume-x',
-          () => {
-            audio.unlock();
-            this.listening = !this.listening;
-            audio.playbackState();
-            this.refresh();
-          },
-        );
+        const listen = action('', null, () => {
+          audio.unlock();
+          if (!this.volume) {
+            const slider = document.getElementById('musicVolume');
+            slider.value = Math.round(this.lastVolume * 100);
+            slider.oninput();
+            return;
+          }
+          this.listening = !this.listening;
+          this.paintListening();
+          audio.playbackState();
+        });
         listen.id = 'songMute';
-        listen.setAttribute('aria-pressed', String(!this.listening));
         body.append(listen);
+        this.paintListening();
       } else if (!host) {
         const item = this.offered();
         if (item?.state === 'offer')

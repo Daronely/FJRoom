@@ -4,6 +4,7 @@ import { t } from './language.js?v=9';
 const palette = ['#52ddc5', '#75aaff', '#c7a0ff', '#ff90b6', '#ffb26b', '#99d565'];
 const bindings = /^(?:Ctrl\+Alt|Ctrl\+Shift|Alt\+Shift|Meta\+Shift)\+[A-Z0-9]$/;
 function chord(e) {
+  if (e.getModifierState?.('AltGraph')) return;
   const key = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code)?.[1];
   return (
     key &&
@@ -208,6 +209,7 @@ export class Pads {
     const persist = async (deleting) => {
       const id = current.id;
       const shortcut = key.value
+        .replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) & 15))
         .replace(/\s/g, '')
         .split('+')
         .map((s) => s.slice(0, 1).toUpperCase() + s.slice(1).toLowerCase())

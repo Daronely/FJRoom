@@ -2,6 +2,12 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.4.1 · Music and shortcuts
+
+- Fixed rapid track changes after a remote pause with per-controller rate limits.
+- Restored the last positive listening level on unmute at zero. Moving either music slider above zero clears local mute. The record and mute button reflect the effective state.
+- Normalize Persian and Arabic digits in shortcuts and ignore AltGraph input. Added multi-browser playback and shortcut regression checks. No migration from 9.4.0.
+
 ## 9.4 · Room mixer and soundboard favorites
 
 - [Release v9.4.0](docs/releases/v9.4.0.md) adds personal mic gain, incoming voice and music controls. The source monitor is independent of the outgoing feed.

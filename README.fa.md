@@ -1,4 +1,7 @@
 <h1 align="center">FJRoom</h1>
+
+در ۹.۴.۱ رفع سکوت موزیک، بلندی قبلی صدا را برمی‌گرداند و میانبرها رقم فارسی و عربی می‌پذیرند.
+
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>دریافت نسخهٔ سی‌پنل</b></a> · <a href="./INSTALL.md">راهنمای نصب</a> · <a href="./CONTRIBUTING.md">مشارکت</a> · <a href="https://github.com/Daronely/FJRoom/discussions">گفت‌وگوها</a> · <a href="./LICENSE">MIT</a></p>
 
 <p align="center" dir="ltr">
