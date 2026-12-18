@@ -18,6 +18,10 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 
 For Windows releases test the small icon at multiple DPIs, the system menu reset on a disposable profile and soundboard shortcuts with a focused room and a text field. Preserve the origin restriction and require a user decision for microphone access.
 
+## Android distribution
+
+Follow [Android build and release instructions](android/README.md). Use separate android-X.Y.Z tags and test the signed APK in the disposable emulator. Verify the signer and public hashes before updating the lobby. Keep all credentials outside the repository.
+
 ## Windows distribution
 
 Keep the lobby version, sizes and GitHub targets in `public/assets/v9/app.js` and `tests/compact.py` synchronized with the published desktop assets. Verify the official mirrors against the release before activating the new web bundle. Keep Windows binaries out of the cPanel archive. Never record real codes or recipient addresses in tests or release notes.

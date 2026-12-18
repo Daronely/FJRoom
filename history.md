@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Android 1.0.0
+
+First signed APK for Android 8+ using the system WebView. Added a native loading and offline cover, scoped microphone consent, system documents and reconnection. Verified the APK signature, resource package and alignment. The manual Android workflow tests the public release on an emulator. No database changes. Background calls and screen capture remain platform-dependent.
+
 ## 9.5.2 · Desktop 1.0.2 downloads
 
 Updated both lobby download targets, displayed file sizes and the checksum link. The Windows build remains separate from the server ZIP. Tested the bilingual dialog and retained prior bundles for rollback. No PHP or database changes.

@@ -9,3 +9,10 @@ __pycache__/
 node_modules/
 /config/admin.php
 /dist/
+
+/android/build/
+*.p12
+*.jks
+*.keystore
+*.apk
+*.aab

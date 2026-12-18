@@ -1,0 +1,35 @@
+name: Android release verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check the signed public APK
+        working-directory: android
+        run: |
+          curl -fsSL --retry 3 https://github.com/Daronely/FJRoom/releases/download/android-1.0.0/FJRoom-Android.apk -o FJRoom-Android.apk
+          sha256sum -c SHA256SUMS
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --verbose --print-certs FJRoom-Android.apk | tee signature
+          grep -Fq '62e1946b5babaee6fb1f87613806c3cec6adcdc437f0bc2e8403614fcad752c4' signature
+      - name: Boot a disposable Android device
+        run: |
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager "emulator" "$image" "platform-tools"
+          echo no | avdmanager create avd -n fj -k "$image" --force
+          emulator -avd fj -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          for n in {1..90}; do
+            if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+            sleep 3
+          done
+          adb shell input keyevent 82
+          adb install android/FJRoom-Android.apk
+          bash android/smoke.sh
