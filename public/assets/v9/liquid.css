@@ -411,6 +411,7 @@ footer .live {
   line-height: 1.8;
   font-size: 13px;
 }
+.desktop-links { flex-wrap: wrap; gap: 4px; }
 .desktop-links a {
   padding: 10px;
   color: var(--mint);
@@ -506,8 +507,7 @@ footer .live {
 }
 @media (max-width: 440px) {
   #appDownloads:not([hidden]) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
     gap: 8px;
   }
   #appDownloads button {

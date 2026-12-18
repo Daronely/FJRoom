@@ -22,9 +22,9 @@ For Windows releases test the small icon at multiple DPIs, the system menu reset
 
 Follow [Android build and release instructions](android/README.md). Use separate android-X.Y.Z tags and test the signed APK in the disposable emulator. Verify the signer and public hashes before updating the lobby. Keep all credentials outside the repository.
 
-For the Android Myket review branch read [MYKET.md](android/MYKET.md) first. Build 3 uses Myket exclusively. Keep browser and Windows billing separate. Do not mark real purchases verified until the marketplace test is complete.
+For Android Myket read [MYKET.md](android/MYKET.md) first. Build 3 uses Myket exclusively. Keep browser and Windows billing separate. Do not mark real purchases verified until the marketplace test is complete.
 
-The owner prefers Iranian stores and has no Play Console account. Start with [the Bazaar checklist](android/BAZAAR.md). No store submission is confirmed. Preserve ir.jx3.fjroom and verify signing against android/cert/FJRoom-signing.der. Version 1.0.1 uses code 2. Public certificates cannot sign updates. Use android/bundle.sh if a store requests an AAB. Keep the live APK checksum distinct from fresh rebuilds. Do not treat an emulator host crash as evidence of an app crash. Test both languages via tests/apps.py and verify real calls on physical devices before making compatibility claims.
+The owner prefers Iranian stores and has no Play Console account. Start with [the Bazaar checklist](android/BAZAAR.md). No store submission is confirmed. Preserve ir.jx3.fjroom and verify signing against android/cert/FJRoom-signing.der. Standard 1.0.1 uses code 2. Myket 1.0.2 uses code 3. Keep both release tags and use a higher code for future APKs. Public certificates cannot sign updates. Use android/bundle.sh if a store requests an AAB. Keep the live APK checksum distinct from fresh rebuilds. Do not treat an emulator host crash as evidence of an app crash. Test both languages via tests/apps.py and verify real calls on physical devices before making compatibility claims.
 
 ## Windows distribution
 

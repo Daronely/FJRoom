@@ -451,7 +451,13 @@ async function init() {
   }
   $('account').disabled = $('start').disabled = false;
 }
-$('appDownloads').hidden = inApp;
+// Use the platform, not the viewport. Android tablets and narrow desktop windows differ.
+const androidDevice = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Android';
+const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+$('desktopDownload').hidden = androidDevice;
+$('androidDownload').hidden = !androidDevice;
+$('appDownloads').hidden = inApp || appleMobile;
 $('retryApp').onclick = () => {
   if (!room) init();
 };
@@ -475,7 +481,7 @@ function downloads(android) {
   const box = el('div', undefined, 'desktop-downloads');
   const platform = el(
     'div',
-    (android ? 'Android 8+ · v' : 'Windows 10 / 11 · x64 · v') + version,
+    android ? 'FJRoom · Android 8+' : 'Windows 10 / 11 · x64 · v' + version,
     'desktop-platform',
   );
   platform.dir = 'ltr';
@@ -483,17 +489,19 @@ function downloads(android) {
   mark.src = 'assets/v9/voice93.svg';
   mark.alt = '';
   platform.prepend(mark);
-  const file = (name, label) => {
+  const myketBase = official ? 'assets/v9/android-myket-1.0.2-' : releases + 'download/android-myket-1.0.2/';
+  const file = (name, label, from = base) => {
     const link = el('a', label);
-    link.href = base + name;
+    link.href = from + name;
     link.download = name;
     return link;
   };
   const setup = file('FJRoom-Setup-x64.exe', t('دانلود نصب‌کننده', 'Download installer'));
   const portable = file('FJRoom-Portable-x64.zip', t('نسخهٔ پرتابل', 'Portable app'));
-  const apk = file('FJRoom-Android.apk', t('دریافت برنامه', 'Download app'));
+  const apk = file('FJRoom-Android.apk', t('نسخهٔ عادی', 'Standard edition'));
+  const myket = file('FJRoom-Myket.apk', t('نسخهٔ مایکت', 'Myket edition'), myketBase);
   for (const [link, symbol, size] of android
-    ? [[apk, 'download', 'APK · 41 KiB']]
+    ? [[apk, 'download', '1.0.1 · 41 KiB'], [myket, 'download', '1.0.2 · 57 KiB']]
     : [
         [setup, 'download', 'EXE · 383 KiB'],
         [portable, 'archive', 'ZIP · 280 KiB'],
@@ -509,15 +517,20 @@ function downloads(android) {
   release.href = releases + 'tag/' + tag;
   release.target = '_blank';
   release.rel = 'noopener noreferrer';
-  links.append(file('SHA256SUMS', 'SHA-256'), release);
+  if (android) {
+    links.append(file('SHA256SUMS', t('هش عادی', 'Standard hash')),
+      file('Myket.sha256', t('هش مایکت', 'Myket hash'), myketBase));
+    release.href = releases + 'tag/android-myket-1.0.2';
+  } else links.append(file('SHA256SUMS', 'SHA-256'));
+  links.append(release);
   box.prepend(platform);
   box.append(
     el(
       'p',
       android
         ? t(
-            'این نسخهٔ امضاشده به اینترنت و WebView به‌روز نیاز دارد. برنامه به fj.jx3.ir وصل می‌شود. انتشار مستقیم است و اندروید ممکن است منبع نصب را بررسی کند.',
-            'This signed APK connects to fj.jx3.ir and requires internet and an up-to-date Android System WebView. Android may check the installation source.',
+            'خرید Pro در نسخهٔ عادی از طریق تلگرام و در نسخهٔ مایکت فقط با برنامهٔ مایکت انجام می‌شود. این دو نسخه هم‌زمان نصب نمی‌شوند. برای بازگشت به نسخهٔ عادی ممکن است لازم باشد برنامه را حذف کنید.',
+            'Standard uses Telegram for Pro. Myket purchases require the Myket app. The editions replace each other. Returning to Standard may require uninstalling the app.',
           )
         : t(
             'این برنامه به fj.jx3.ir وصل می‌شود و به اینترنت و WebView2 نیاز دارد. فایل‌ها امضای دیجیتال ندارند و ممکن است ویندوز هشدار بدهد.',

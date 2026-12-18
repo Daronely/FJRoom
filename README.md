@@ -1,6 +1,6 @@
 <p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/v9/voice93.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>Download for Android · APK</b></a> · <a href="./android/README.md">Android 8+</a> · <a href="android/cert/FJRoom-signing.pem">Android signing certificate</a></p>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>Download for Android · APK</b></a> · <a href="https://github.com/Daronely/FJRoom/releases/tag/android-myket-1.0.2"><b>Android · Myket</b></a> · <a href="./android/README.md">Android 8+</a> · <a href="android/cert/FJRoom-signing.pem">Android signing certificate</a></p>
 <p align="center"><a href="./desktop/README.md"><strong>Windows 10/11 desktop app · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 <p align="center"><strong>Self-hosted voice rooms for 2–6 people.</strong><br />Talk, draw, code and watch together in your browser. Guests can join with one link.</p>
 <p align="center">
@@ -26,15 +26,15 @@
   <sub>English · <a href="./docs/phase95-mobile-fa.webp">فارسی روی موبایل</a> · <a href="./docs/phase95-mobile-en.webp">Light theme on a phone</a></sub>
 </p>
 
-## FJRoom 9.6.1
+## FJRoom 9.6.2
 
-Choose **Download for Android** for the signed [APK](https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1). Both native clients show connection progress and a retry screen. Download links appear only in the browser.
+Android browsers offer [Standard 1.0.1](https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1) with Telegram orders and [Myket 1.0.2](https://github.com/Daronely/FJRoom/releases/tag/android-myket-1.0.2) with Myket checkout. The editions share a package ID and replace each other. Both native clients show connection progress and a retry screen. Download links appear only in the browser.
 
 Choose **Download for Windows** at the bottom of the [lobby](https://fj.jx3.ir/) for the [installer, portable ZIP and checksums](https://github.com/Daronely/FJRoom/releases/tag/desktop-1.1.1). Desktop 1.1.1 includes a built-in connection screen and microphone settings under **Alt+Space**. The app uses WebView2 and the official service. Both builds are unsigned.
 
 Sign-in emails now include a selectable six-digit code in a bilingual design with a plain-text alternative. Paste directly into the sign-in field, even if your mail app added spaces or direction marks. Your device controls automatic code suggestions.
 
-[Read the release notes](./docs/releases/v9.6.1.md) · [See the phone layout](./docs/phase95-mobile-en.webp) · [Try the live site](https://fj.jx3.ir/)
+[Read the release notes](./docs/releases/v9.6.2.md) · [See the phone layout](./docs/phase95-mobile-en.webp) · [Try the live site](https://fj.jx3.ir/)
 
 FJRoom is for small groups who want to work on one problem while talking. Open a room, share the link and sketch the plan. A teammate can explain a bug on screen, another can edit the example and everyone can vote on what to try next. A guest can join the whole session without an email address.
 

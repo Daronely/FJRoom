@@ -1,6 +1,8 @@
 # FJRoom for Android
 
-[Myket 1.0.2 review APK](FJRoom-Android.apk) · [Myket setup](MYKET.md) · [SHA256SUMS](SHA256SUMS)
+[Standard 1.0.1](https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1) · [Myket 1.0.2](https://github.com/Daronely/FJRoom/releases/tag/android-myket-1.0.2) · [Myket setup](MYKET.md) · [SHA256SUMS](SHA256SUMS)
+
+The current Android sources and SHA256SUMS are for Myket. Use tag `android-1.0.1` to build Standard. These editions share an ID and a signer. Downgrading can require uninstalling and clearing local data.
 
 Android 8 or newer with a current Android System WebView and internet access. Java uses the system renderer. The app connects to https://fj.jx3.ir/ and stores site data in its own profile. It requests the microphone when the site asks to capture audio. Windows and other browsers have separate permissions. Android’s system picker handles imports and exports. No tracking SDK or broad storage permission is included.
 

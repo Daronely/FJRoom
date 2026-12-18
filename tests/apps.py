@@ -7,7 +7,7 @@ url=os.getenv('FJ_TEST_URL','http://127.0.0.1:3012/')
 out=Path(os.environ['FJ_SHOTS'])
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    for name,width,version in [('Android',360,'1.0.1'), ('Windows',1280,'1.1.1')]:
+    for name,width,version in [('Android',360,'1.0.1'), ('Android',360,'1.0.2'), ('Windows',1280,'1.1.1')]:
         for lang in ('fa','en'):
             ctx=browser.new_context(locale=lang,viewport={'width':width,'height':740},
                 user_agent='Mozilla/5.0 FJRoom'+name+'/'+version)
@@ -32,21 +32,27 @@ with sync_playwright() as pw:
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             print(name,lang,'offline, retry, recovery and app footer passed')
             ctx.close()
-    for size,lang in [(320,'en'),(375,'fa'),(768,'en'),(1280,'fa')]:
-        page=browser.new_page(locale=lang,viewport={'width':size,'height':780})
+    for size,lang,platform in [(320,'en','Android'),(375,'fa','Android'),(1280,'fa','Android'),(375,'fa','Windows'),(1280,'en','Windows'),(390,'fa','iPhone')]:
+        page=browser.new_page(locale=lang,viewport={'width':size,'height':780},user_agent=f'Mozilla/5.0 ({platform})')
         page.goto(url)
         expect(page.locator('#start')).to_be_enabled(timeout=30000)
-        expect(page.locator('#desktopDownload')).to_be_visible()
-        expect(page.locator('#androidDownload')).to_be_visible()
+        if platform=='iPhone':
+            expect(page.locator('#appDownloads')).to_be_hidden()
+            page.close()
+            continue
+        android=platform=='Android'
+        button='#androidDownload' if android else '#desktopDownload'
+        expect(page.locator('#desktopDownload' if android else '#androidDownload')).to_be_hidden()
+        expect(page.locator(button)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.screenshot(path=out/f'buttons{size}.png',full_page=True)
-        page.click('#androidDownload')
-        expect(page.locator('.desktop-platform')).to_contain_text('Android')
-        link=page.locator('a[download="FJRoom-Android.apk"]')
-        base='assets/v9/android-1.0.1-' if url.startswith('https://fj.jx3.ir/') else 'https://github.com/Daronely/FJRoom/releases/download/android-1.0.1/'
-        expect(link).to_have_attribute('href',base+'FJRoom-Android.apk')
+        page.click(button)
+        expect(page.locator('.desktop-platform')).to_contain_text(platform)
+        pairs=[('android-1.0.1','FJRoom-Android.apk'),('android-myket-1.0.2','FJRoom-Myket.apk')] if android else [('desktop-1.1.1','FJRoom-Setup-x64.exe'),('desktop-1.1.1','FJRoom-Portable-x64.zip')]
+        for tag,name in pairs:
+            base='assets/v9/'+tag+'-' if url.startswith('https://fj.jx3.ir/') else 'https://github.com/Daronely/FJRoom/releases/download/'+tag+'/'
+            expect(page.locator(f'a[download="{name}"]')).to_have_attribute('href',base+name)
         assert page.locator('#content').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-        page.screenshot(path=out/f'apk{size}.png')
+        page.screenshot(path=out/f'{platform}{size}.png')
         page.close()
-        print(size,lang,'Android links OK')
+        print(size,lang,platform,'links OK',flush=True)
     browser.close()
