@@ -15,6 +15,7 @@ import java.util.*;
 
 public final class RoomActivity extends Activity {
     private static final String HOME = "https://fj.jx3.ir/";
+    private Billing billing;
     private static final int MIC = 8, PICK = 9;
     private WebView web;
     private Export export;
@@ -126,6 +127,7 @@ public final class RoomActivity extends Activity {
         return u != null && "https".equals(u.getScheme()) && "fj.jx3.ir".equals(u.getEncodedAuthority());
     }
     private void external(Uri u) {
+        if ("t.me".equalsIgnoreCase(u.getHost()) && u.getQueryParameter("text") != null) return;
         if (!"https".equals(u.getScheme()) || u.getHost() == null || u.getUserInfo() != null) return;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE));
@@ -160,7 +162,7 @@ public final class RoomActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " FJRoomAndroid/1.0.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " FJRoomAndroid/1.0.2");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest r) {
@@ -173,6 +175,8 @@ public final class RoomActivity extends Activity {
                 if (failed || !trusted(Uri.parse(url))) return;
                 if (export != null) export.close();
                 export = new Export(RoomActivity.this, v, HOME);
+                if (billing != null) billing.close();
+                billing = new Billing(RoomActivity.this,v,HOME);
             }
             @Override public void onPageCommitVisible(WebView v, String url) {
                 if (failed || !trusted(Uri.parse(url))) return;
@@ -244,6 +248,7 @@ public final class RoomActivity extends Activity {
     }
     @Override protected void onActivityResult(int id, int result, Intent data) {
         super.onActivityResult(id, result, data);
+        if (id == Billing.REQUEST) { if (billing != null) billing.result(result,data); return; }
         if (id == Export.SAVE && export != null) {
             export.selected(result == RESULT_OK && data != null ? data.getData() : null);
             return;
@@ -283,6 +288,7 @@ public final class RoomActivity extends Activity {
         super.onStop();
     }
     @Override protected void onDestroy() {
+        if (billing != null) billing.close();
         main.removeCallbacksAndMessages(null);
         if (export != null) export.close();
         if (pending != null) pending.deny();
