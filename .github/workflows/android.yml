@@ -34,7 +34,7 @@ jobs:
           emulator -list-avds | grep -Fx fj
           echo "::notice::Starting emulator"
           adb start-server
-          emulator -avd fj -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd fj -netdelay none -netspeed full -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           for n in {1..60}; do
             kill -0 "$pid"
@@ -42,6 +42,9 @@ jobs:
             sleep 3
           done
           echo "::notice::Emulator state $(adb get-state)"
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
           adb shell input keyevent 82
           adb install android/FJRoom-Android.apk
           bash android/smoke.sh
