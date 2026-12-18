@@ -2,6 +2,12 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Android 1.0.1 · Distribution verification
+
+- Rebuilt from source with Android SDK 36 and the existing signing identity. The six APK payload entries matched the published build. The exact downloads from the pilot and GitHub matched android/SHA256SUMS. Repackaging can change ZIP timestamps, so the original signed downloads remain in place.
+- Added the [public signing certificate](android/cert/FJRoom-signing.pem), DER and checksums, [Bazaar handoff](android/BAZAAR.md), and a signed AAB build with pinned bundletool 1.18.3. Validated the bundle, generated a universal APK and checked its signer and DEX against the public APK. The AAB was built locally. No store submission, key change, server migration or web release.
+- Checked both app user agents in Persian and English against the pilot with simulated network loss and recovery. Verified browser download links at 320, 375, 768 and 1280 pixels. Bounded emulator checks and kept diagnostic frames after the Android 15 host emulator crashed. Real device calls, Bluetooth and store review remain open. Repository metadata and issue forms were checked. The private social preview settings were not verified.
+
 ## 9.6.1 · Android update
 
 The lobby now points to Android 1.0.1 and its matching checksum. Keep the old assets for rollback. No server or database change.

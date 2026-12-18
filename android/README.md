@@ -9,3 +9,11 @@ Build the unsigned APK with JDK 17 or 21, SDK platform 36, Build Tools 36.0.0 an
 ## Releases
 
 Keep the package ID and signing identity stable. Increment versionCode, versionName and the Android user-agent suffix. Review the manifest, run apksigner and zipalign, update SHA256SUMS and the workflow, and verify the public release with Android release verification. Check real calls, Bluetooth, the system file picker and process recovery on physical phones. Keep the app foregrounded for calls. Android can limit background audio and screen capture. Google Play distribution is separate.
+
+## Distribution and signing
+
+[Persian Bazaar checklist and store copy](BAZAAR.md) · [Public certificate](cert/FJRoom-signing.pem) · [Binary DER](cert/FJRoom-signing.der)
+
+Compare the certificate SHA-256 printed by `apksigner verify --print-certs FJRoom-Android.apk` with `sha256sum android/cert/FJRoom-signing.der`. Check the download itself against [SHA256SUMS](SHA256SUMS). A public certificate cannot sign updates.
+
+To produce a store bundle, use the signing environment above, Python 3 and Bash. Set BUNDLETOOL to the absolute path of [bundletool-all-1.18.3.jar](https://github.com/google/bundletool/releases/tag/1.18.3) and run `bash android/bundle.sh`. It checks the tool digest, builds the companion APK, signs and validates the AAB, and writes checksums under android/build/. Archive the exact uploaded files. Packaging timestamps can change hashes on rebuild. Verify the final store signing identity before offering updates to direct APK users.

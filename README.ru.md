@@ -1,5 +1,5 @@
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>Скачать для Android · APK</b></a> · <a href="./android/README.md">Android 8+</a></p>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>Скачать для Android · APK</b></a> · <a href="./android/README.md">Android 8+</a> · <a href="android/cert/FJRoom-signing.pem">Сертификат подписи Android</a></p>
 <p align="center"><a href="./desktop/README.md"><strong>Приложение для Windows 10 и 11 · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 
 В [версии 9.6.1](./docs/releases/v9.6.1.md) приложения для Android и Windows доступны внизу [главной страницы](https://fj.jx3.ir/). Доступ к микрофону можно изменить в меню Alt+Space. В письме можно выделить весь код входа сразу. Поле принимает код с пробелами или дефисом.

@@ -22,6 +22,8 @@ For Windows releases test the small icon at multiple DPIs, the system menu reset
 
 Follow [Android build and release instructions](android/README.md). Use separate android-X.Y.Z tags and test the signed APK in the disposable emulator. Verify the signer and public hashes before updating the lobby. Keep all credentials outside the repository.
 
+The owner prefers Iranian stores and has no Play Console account. Start with [the Bazaar checklist](android/BAZAAR.md). No store submission is confirmed. Preserve ir.jx3.fjroom and verify signing against android/cert/FJRoom-signing.der. Version 1.0.1 uses code 2. Public certificates cannot sign updates. Use android/bundle.sh if a store requests an AAB. Keep the live APK checksum distinct from fresh rebuilds. Do not treat an emulator host crash as evidence of an app crash. Test both languages via tests/apps.py and verify real calls on physical devices before making compatibility claims.
+
 ## Windows distribution
 
 Keep the lobby version, sizes and GitHub targets in `public/assets/v9/app.js` and `tests/compact.py` synchronized with the published desktop assets. Verify the official mirrors against the release before activating the new web bundle. Keep Windows binaries out of the cPanel archive. Never record real codes or recipient addresses in tests or release notes.

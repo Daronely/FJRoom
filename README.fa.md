@@ -1,5 +1,5 @@
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>دانلود برای اندروید · APK</b></a> · <a href="./android/README.md">Android 8+</a></p>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>دانلود برای اندروید · APK</b></a> · <a href="./android/README.md">Android 8+</a> · <a href="android/cert/FJRoom-signing.pem">گواهی امضای اندروید</a> · <a href="android/BAZAAR.md">راهنمای بازار</a></p>
 <p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 
 در [نسخهٔ ۹.۶.۱](./docs/releases/v9.6.1.md) از پایین [صفحهٔ اصلی](https://fj.jx3.ir/) نسخهٔ اندروید یا ویندوز را بگیر. هر دو برنامه صفحهٔ اتصال و تلاش دوباره دارند. در نسخهٔ ۱.۱.۱ دسترسی میکروفون از منوی نوار عنوان قابل تغییر است. کد ورود در ایمیل فارسی و انگلیسی یک‌تکه و قابل انتخاب است. موقع چسباندن کد، رقم‌های فارسی و عربی، فاصله و خط تیره هم پشتیبانی می‌شوند.
