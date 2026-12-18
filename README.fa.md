@@ -1,8 +1,8 @@
 <h1 align="center">FJRoom</h1>
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.0"><b>دانلود برای اندروید · APK</b></a> · <a href="./android/README.md">Android 8+</a></p>
-<p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Portable-x64.zip">ZIP</a></p>
+<p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.0/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.0/FJRoom-Portable-x64.zip">ZIP</a></p>
 
-در [نسخهٔ ۹.۵.۲](./docs/releases/v9.5.2.md) از پایین [صفحهٔ اصلی](https://fj.jx3.ir/) نسخهٔ نصبی یا پرتابل ویندوز را بگیر. در نسخهٔ ۱.۰.۲ دسترسی میکروفون از منوی نوار عنوان قابل تغییر است. کد ورود در ایمیل فارسی و انگلیسی یک‌تکه و قابل انتخاب است. موقع چسباندن کد، رقم‌های فارسی و عربی، فاصله و خط تیره هم پشتیبانی می‌شوند.
+در [نسخهٔ ۹.۵.۲](./docs/releases/v9.5.2.md) از پایین [صفحهٔ اصلی](https://fj.jx3.ir/) نسخهٔ نصبی یا پرتابل ویندوز را بگیر. در نسخهٔ ۱.۱.۰ دسترسی میکروفون از منوی نوار عنوان قابل تغییر است. کد ورود در ایمیل فارسی و انگلیسی یک‌تکه و قابل انتخاب است. موقع چسباندن کد، رقم‌های فارسی و عربی، فاصله و خط تیره هم پشتیبانی می‌شوند.
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>دریافت نسخهٔ سی‌پنل</b></a> · <a href="./INSTALL.md">راهنمای نصب</a> · <a href="./CONTRIBUTING.md">مشارکت</a> · <a href="https://github.com/Daronely/FJRoom/discussions">گفت‌وگوها</a> · <a href="./LICENSE">MIT</a></p>
 

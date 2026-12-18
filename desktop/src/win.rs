@@ -32,6 +32,17 @@ unsafe fn resize(hwnd: HWND, controller: &ICoreWebView2Controller) -> windows::c
 const MIC_ACCESS: usize = 0x1100;
 const MIC_RESET: usize = 0x1110;
 const MIC_ERROR: u32 = WM_APP + 1;
+const CONNECTION_ERROR: u32 = WM_APP + 2;
+
+unsafe fn connection(web: &ICoreWebView2, failed: bool) -> windows::core::Result<()> {
+    let html = include_str!("connect.html")
+        .replace(
+            "MARK_SVG",
+            include_str!("../../public/assets/v9/voice93.svg"),
+        )
+        .replace("LOAD_ERROR", if failed { "true" } else { "false" });
+    web.NavigateToString(&HSTRING::from(html))
+}
 
 unsafe fn title_icon(hwnd: HWND) {
     let size = GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForWindow(hwnd));
@@ -124,6 +135,14 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 let _ = PostMessageW(Some(hwnd), MIC_ERROR, WPARAM(0), LPARAM(0));
             }
         }
+        CONNECTION_ERROR => {
+            let controller = VIEW.with(|s| s.borrow().clone());
+            if let Some(c) = controller {
+                if let Ok(web) = c.CoreWebView2() {
+                    let _ = connection(&web, true);
+                }
+            }
+        }
         MIC_ERROR => {
             MessageBoxW(Some(hwnd),w!("Could not save the permission. Update WebView2 and try again.\nذخیره نشد. WebView2 را به‌روز کن."),w!("FJRoom"),MB_OK|MB_ICONWARNING);
         }
@@ -197,14 +216,44 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
     settings.SetAreHostObjectsAllowed(false)?;
     settings.SetIsWebMessageEnabled(false)?;
     settings.SetIsStatusBarEnabled(false)?;
+    settings.SetIsBuiltInErrorPageEnabled(false)?;
+    let ua_settings = settings.cast::<ICoreWebView2Settings2>()?;
+    let mut agent = PWSTR::null();
+    ua_settings.UserAgent(&mut agent)?;
+    ua_settings.SetUserAgent(&HSTRING::from(format!(
+        "{} FJRoomWindows/{}",
+        take_pwstr(agent),
+        env!("CARGO_PKG_VERSION")
+    )))?;
     let mut token = 0;
+    web.add_NavigationCompleted(
+        &NavigationCompletedEventHandler::create(Box::new(move |_, args| {
+            if let Some(args) = args {
+                let mut success = BOOL::default();
+                args.IsSuccess(&mut success)?;
+                let mut status = COREWEBVIEW2_WEB_ERROR_STATUS_UNKNOWN;
+                args.WebErrorStatus(&mut status)?;
+                let mut http = 0;
+                if let Ok(a) = args.cast::<ICoreWebView2NavigationCompletedEventArgs2>() {
+                    let _ = a.HttpStatusCode(&mut http);
+                }
+                if (!success.as_bool() || http >= 400)
+                    && status != COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED
+                {
+                    let _ = PostMessageW(Some(hwnd), CONNECTION_ERROR, WPARAM(0), LPARAM(0));
+                }
+            }
+            Ok(())
+        })),
+        &mut token,
+    )?;
     web.add_NavigationStarting(
         &NavigationStartingEventHandler::create(Box::new(|_, args| {
             if let Some(a) = args {
                 let mut uri = PWSTR::null();
                 a.Uri(&mut uri)?;
                 let uri = take_pwstr(uri);
-                if !trusted(&uri) {
+                if uri != "about:blank" && !trusted(&uri) {
                     a.SetCancel(true)?;
                     let mut clicked = BOOL::default();
                     a.IsUserInitiated(&mut clicked)?;
@@ -276,7 +325,7 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
     resize(hwnd, &c)?;
     c.SetIsVisible(true)?;
     VIEW.with(|s| s.replace(Some(c)));
-    web.Navigate(&HSTRING::from(HOME))?;
+    connection(&web, false)?;
     Ok(())
 }
 

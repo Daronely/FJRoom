@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Desktop 1.1.0
+
+Embedded a bilingual startup and retry page with the voice logo. Failed navigation and HTTP errors can recover without restarting. The WebView2 user agent identifies the client for app-only presentation. The marker grants no privileges. Built both Windows packages and ran the Rust tests. No database change.
+
 ## Android 1.0.0
 
 First signed APK for Android 8+ using the system WebView. Added a native loading and offline cover, scoped microphone consent, system documents and reconnection. Verified the APK signature, resource package and alignment. The manual Android workflow tests the public release on an emulator. No database changes. Background calls and screen capture remain platform-dependent.
