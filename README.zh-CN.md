@@ -2,7 +2,7 @@
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>下载 Android 版 · APK</b></a> · <a href="./android/README.md">Android 8+</a></p>
 <p align="center"><a href="./desktop/README.md"><strong>Windows 10 / 11 桌面应用 · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 
-在 [9.6.0 版](./docs/releases/v9.6.0.md) 中，可以从[首页](https://fj.jx3.ir/)底部下载 Android 和 Windows 应用。可在 Alt+Space 菜单中设置麦克风权限。登录邮件中的六位验证码可以一次选中，粘贴时会自动去掉空格和连字符。
+在 [9.6.1 版](./docs/releases/v9.6.1.md) 中，可以从[首页](https://fj.jx3.ir/)底部下载 Android 和 Windows 应用。可在 Alt+Space 菜单中设置麦克风权限。登录邮件中的六位验证码可以一次选中，粘贴时会自动去掉空格和连字符。
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>下载 cPanel 安装包</b></a> · <a href="./INSTALL.md">安装指南</a> · <a href="./CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Daronely/FJRoom/discussions">讨论区</a> · <a href="./LICENSE">MIT</a></p>
 

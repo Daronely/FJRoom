@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.6.1 · Android update
+
+The lobby now points to Android 1.0.1 and its matching checksum. Keep the old assets for rollback. No server or database change.
+
 ## Android 1.0.1
 
 The first offline test reached the retry screen but WebView could still report a disconnected network on recovery. Wait for the active network, retry with bounded delays, suppress the browser error view for accessibility, and stop retries on success or backgrounding. The APK uses the same certificate and versionCode 2.

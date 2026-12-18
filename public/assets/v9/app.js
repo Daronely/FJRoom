@@ -467,7 +467,7 @@ $('author').onclick = about;
 $('desktopDownload').onclick = () => downloads(false);
 $('androidDownload').onclick = () => downloads(true);
 function downloads(android) {
-  const version = android ? '1.0.0' : '1.1.1';
+  const version = android ? '1.0.1' : '1.1.1';
   const tag = (android ? 'android-' : 'desktop-') + version;
   const releases = 'https://github.com/Daronely/FJRoom/releases/';
   const official = location.origin === 'https://fj.jx3.ir';

@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         page.click('#androidDownload')
         expect(page.locator('.desktop-platform')).to_contain_text('Android')
         link=page.locator('a[download="FJRoom-Android.apk"]')
-        base='assets/v9/android-1.0.0-' if url.startswith('https://fj.jx3.ir/') else 'https://github.com/Daronely/FJRoom/releases/download/android-1.0.0/'
+        base='assets/v9/android-1.0.1-' if url.startswith('https://fj.jx3.ir/') else 'https://github.com/Daronely/FJRoom/releases/download/android-1.0.1/'
         expect(link).to_have_attribute('href',base+'FJRoom-Android.apk')
         assert page.locator('#content').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         page.screenshot(path=out/f'apk{size}.png')
