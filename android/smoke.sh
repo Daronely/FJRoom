@@ -13,6 +13,7 @@ visible() {
     sleep 2
   done
   grep -oE 'text="[^"]+"' "$RUNNER_TEMP/ui.xml" | head -8 | sed 's/^/::notice::/' || true
+  adb shell dumpsys connectivity | grep -E 'Active default network|VALIDATED' | head -3 | cut -c1-105 | sed 's/^/::notice::/' || true
   echo "::error::Missing expected screen $1"
   return 1
 }
@@ -22,7 +23,10 @@ open_app
 visible 'Try again'
 echo '::notice::Cold offline launch shows the retry control'
 adb shell cmd connectivity airplane-mode disable
+adb shell svc wifi enable
+adb shell svc data enable
 sleep 6
+echo "::notice::Emulator radio state $(adb shell settings get global airplane_mode_on), Wi-Fi $(adb shell settings get global wifi_on)"
 visible 'Create room|ساخت اتاق'
 echo '::notice::The lobby loaded after network recovery'
 adb shell am force-stop "$app"

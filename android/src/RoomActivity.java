@@ -25,9 +25,24 @@ public final class RoomActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private boolean failed, ready, watching;
     private ConnectivityManager network;
+    private int attempt;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable reconnect = () -> {
+        if (watching && failed && web != null && network.getActiveNetwork() != null) start();
+    };
+    private void networkReady() {
+        // A Wi-Fi or cellular link can appear before WebView has updated its DNS state.
+        if (!watching || !failed || web == null) return;
+        main.removeCallbacks(reconnect);
+        main.postDelayed(reconnect, 1200);
+    }
     private final ConnectivityManager.NetworkCallback changes = new ConnectivityManager.NetworkCallback() {
         @Override public void onAvailable(Network n) {
-            runOnUiThread(() -> { if (failed && web != null) start(); });
+            main.post(RoomActivity.this::networkReady);
+        }
+        @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities caps) {
+            if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+                main.post(RoomActivity.this::networkReady);
         }
     };
     private final Runnable timeout = () -> {
@@ -75,10 +90,12 @@ public final class RoomActivity extends Activity {
         retry.setMinHeight(dp(48));
         retry.setMinWidth(dp(154));
         retry.setFocusable(true);
-        retry.setOnClickListener(v -> start());
+        retry.setOnClickListener(v -> { attempt = 0; start(); });
         root.addView(cover);
     }
     private void start() {
+        main.removeCallbacks(reconnect);
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         ready = failed = false;
         cover.setVisibility(View.VISIBLE);
         progress.setVisibility(View.VISIBLE);
@@ -86,10 +103,15 @@ public final class RoomActivity extends Activity {
         label.setText(text("در حال اتصال…", "Connecting…"));
         web.removeCallbacks(timeout);
         web.postDelayed(timeout, 30000);
+        if (network.getActiveNetwork() == null) { error(); return; }
         web.loadUrl(HOME);
     }
     private void error() {
         failed = true;
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        main.removeCallbacks(reconnect);
+        // Limit retry traffic. No automatic reload once the lobby or a live call is visible.
+        if (attempt < 4) main.postDelayed(reconnect, 1800L << attempt++);
         ready = false;
         web.removeCallbacks(timeout);
         cover.setVisibility(View.VISIBLE);
@@ -138,7 +160,7 @@ public final class RoomActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " FJRoomAndroid/1.0.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " FJRoomAndroid/1.0.1");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest r) {
@@ -155,6 +177,9 @@ public final class RoomActivity extends Activity {
             @Override public void onPageCommitVisible(WebView v, String url) {
                 if (failed || !trusted(Uri.parse(url))) return;
                 ready = true;
+                attempt = 0;
+                main.removeCallbacks(reconnect);
+                v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
                 v.removeCallbacks(timeout);
                 cover.setVisibility(View.GONE);
             }
@@ -249,13 +274,16 @@ public final class RoomActivity extends Activity {
         super.onStart();
         network.registerDefaultNetworkCallback(changes);
         watching = true;
+        if (network.getActiveNetwork() != null) networkReady();
     }
     @Override protected void onStop() {
         if (watching) network.unregisterNetworkCallback(changes);
         watching = false;
+        main.removeCallbacks(reconnect);
         super.onStop();
     }
     @Override protected void onDestroy() {
+        main.removeCallbacksAndMessages(null);
         if (export != null) export.close();
         if (pending != null) pending.deny();
         if (chooser != null) chooser.onReceiveValue(null);

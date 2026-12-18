@@ -13,7 +13,7 @@ jobs:
       - name: Check the signed public APK
         working-directory: android
         run: |
-          curl -fsSL --retry 3 https://github.com/Daronely/FJRoom/releases/download/android-1.0.0/FJRoom-Android.apk -o FJRoom-Android.apk
+          curl -fsSL --retry 3 https://github.com/Daronely/FJRoom/releases/download/android-1.0.1/FJRoom-Android.apk -o FJRoom-Android.apk
           sha256sum -c SHA256SUMS
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$tools" verify --verbose --print-certs FJRoom-Android.apk | tee signature

@@ -1,6 +1,6 @@
 # FJRoom for Android
 
-[Download the signed APK](https://github.com/Daronely/FJRoom/releases/download/android-1.0.0/FJRoom-Android.apk) · [SHA256SUMS](SHA256SUMS)
+[Download the signed APK](https://github.com/Daronely/FJRoom/releases/download/android-1.0.1/FJRoom-Android.apk) · [SHA256SUMS](SHA256SUMS)
 
 Android 8 or newer with a current Android System WebView and internet access. Java uses the system renderer. The app connects to https://fj.jx3.ir/ and stores site data in its own profile. It requests the microphone when the site asks to capture audio. Windows and other browsers have separate permissions. Android’s system picker handles imports and exports. No tracking SDK or broad storage permission is included.
 

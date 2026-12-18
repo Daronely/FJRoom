@@ -1,6 +1,6 @@
 <p align="center"><a href="https://fj.jx3.ir/"><img src="./public/assets/v9/voice93.svg" width="66" alt="FJRoom sound wave" /></a></p>
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.0"><b>Download for Android · APK</b></a> · <a href="./android/README.md">Android 8+</a></p>
+<p align="center"><a href="https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1"><b>Download for Android · APK</b></a> · <a href="./android/README.md">Android 8+</a></p>
 <p align="center"><a href="./desktop/README.md"><strong>Windows 10/11 desktop app · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip">ZIP</a></p>
 <p align="center"><strong>Self-hosted voice rooms for 2–6 people.</strong><br />Talk, draw, code and watch together in your browser. Guests can join with one link.</p>
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## FJRoom 9.6.0
 
-Choose **Download for Android** for the signed [APK](https://github.com/Daronely/FJRoom/releases/tag/android-1.0.0). Both native clients show connection progress and a retry screen. Download links appear only in the browser.
+Choose **Download for Android** for the signed [APK](https://github.com/Daronely/FJRoom/releases/tag/android-1.0.1). Both native clients show connection progress and a retry screen. Download links appear only in the browser.
 
 Choose **Download for Windows** at the bottom of the [lobby](https://fj.jx3.ir/) for the [installer, portable ZIP and checksums](https://github.com/Daronely/FJRoom/releases/tag/desktop-1.1.1). Desktop 1.1.1 includes a built-in connection screen and microphone settings under **Alt+Space**. The app uses WebView2 and the official service. Both builds are unsigned.
 
