@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Android 1.0.2 · Myket review build
+
+Signed build 3 adds native Myket-only billing and restore, with a separate Android price list. Two new PHP files verify signed receipts and grant Pro once per token. Timed plans extend existing access and active permanent rooms. The server creates myket_orders on the first authenticated order. Existing web, Windows and admin flows retain their pricing. See [setup and outstanding marketplace checks](android/MYKET.md). Tested with generated signatures and mocked checkout messages. No real payment was made.
+
 ## Android 1.0.1 · Distribution verification
 
 [Android 13 emulator verification](https://github.com/Daronely/FJRoom/actions/runs/50284397403) passed with the signed GitHub APK. Online launch, native offline retry control, lobby recovery after reconnecting and online restart passed with host GPU acceleration disabled.

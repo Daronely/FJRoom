@@ -48,6 +48,8 @@ final class Myket
                 if ($until===false) throw new Failure(403,'owner');
                 $end=$sku==='20'?Site::LIFETIME:min(Site::LIFETIME,max(time(),(int)$until)+2592000*(int)$sku);
                 $db->run('UPDATE accounts SET pro_until=?,version=version+1 WHERE id=?',[$end,$this->id]);
+                $db->run('UPDATE rooms SET expires=? WHERE permanent=1 AND creator=? AND expires>?',
+                    [$end,$this->id,time()]);
             });
         }
         return ['paid'=>true,'consume'=>$sku!=='20'];
