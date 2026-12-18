@@ -23,18 +23,18 @@ jobs:
           trap 'echo "::error::emulator check failure at line $LINENO"; tail -6 "$RUNNER_TEMP/emulator.log" 2>/dev/null | sed "s/^/::notice::/"' ERR
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          image='system-images;android-34;google_apis;x86_64'
+          image='system-images;android-33;google_apis;x86_64'
           sdkmanager "emulator" "$image" "platform-tools"
           command -v adb emulator avdmanager
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n fj -k "$image" -p "$ANDROID_AVD_HOME/fj.avd" --force
           test -f "$ANDROID_AVD_HOME/fj.avd/config.ini"
-          printf 'avd.ini.encoding=UTF-8\npath=%s/fj.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" >"$ANDROID_AVD_HOME/fj.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/fj.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" >"$ANDROID_AVD_HOME/fj.ini"
           emulator -list-avds | grep -Fx fj
           echo "::notice::Starting emulator"
           adb start-server
-          emulator -avd fj -memory 3072 -cores 2 -netdelay none -netspeed full -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -feature -Vulkan >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd fj -memory 3072 -cores 2 -netdelay none -netspeed full -no-window -no-audio -no-boot-anim -no-snapshot -gpu off -feature -Vulkan >"$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           for n in {1..60}; do
             kill -0 "$pid"
