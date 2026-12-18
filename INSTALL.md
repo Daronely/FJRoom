@@ -16,7 +16,7 @@ Use **FJRoom-v9.6.2-cPanel.zip** from [Releases](https://github.com/Daronely/FJR
 
 Back up your private configuration, provider rules, release directory and a consistent SQLite snapshot first. Extract the new ZIP separately. Never extract over a running site. Preserve `config/local.php`, `config/admin.php`, the original database, any customizations and provider-generated PHP handler blocks. Read the applicable [upgrade steps](https://github.com/Daronely/FJRoom/blob/main/docs/deployment.md) before switching.
 
-From 9.6.1, stage `public/myket.php`, `src/Myket.php`, `public/assets/room962.min.css` and `public/assets/v9/start962.min.js` before `public/index.html`. Keep the prior bundle and switch back to the old index for rollback. No database changes.
+From 9.6.1, stage `public/myket.php`, `src/Myket.php`, `public/assets/room962.min.css` and `public/assets/v9/start962.min.js` before `public/index.html`. Keep the prior bundle and switch back to the old index for rollback. Myket creates its order table on first use.
 
 From 9.5.2, upload `public/assets/room962.min.css` and `public/assets/v9/start96.min.js` before `public/index.html`. Restore the old index to roll back. No migration. Both Android and Windows clients connect to the official service. Other domains use GitHub links and need no APK or Windows binaries.
 
