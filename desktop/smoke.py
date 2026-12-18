@@ -25,6 +25,9 @@ def measure(command, label):
             children = host.children(recursive=True)
             views = ui.windows(process=app.pid)
             labels = [e.window_text() for view in views for e in view.descendants(control_type="Button")]
+            if label=="FJRoom" and attempt in (3, 9) and "Try again" in labels:
+                print("::notice::Retrying through the embedded connection screen")
+                next(b for w in views for b in w.descendants(control_type="Button") if b.window_text()=="Try again").invoke()
             if attempt in (1, 8, 15):
                 print(f"::notice::Window titles {[w.window_text() for w in views]}, child count {len(children)}, buttons {labels[:8]}", flush=True)
                 if not labels:
@@ -85,6 +88,12 @@ def measure(command, label):
             app.kill()
 
 
+from urllib.request import urlopen
+try:
+    with urlopen("https://fj.jx3.ir/",timeout=12) as page:
+        print("::notice::Public origin HTTP",page.status)
+except Exception as exc:
+    print("::notice::Public origin",str(exc)[:125])
 measure([str(exe)], "FJRoom")
 edge = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft/Edge/Application/msedge.exe"
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:

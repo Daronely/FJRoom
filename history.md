@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Client verification
+
+Check emulator tools explicitly and record boot failures. Exercise the desktop retry button after a failed request and check reachability independently from the Windows runner.
+
 ## Desktop 1.1.1
 
 The Windows runner found that the first 1.1.0 candidate could remain on a blank screen. Allow the embedded document only during host-initiated loading, and use a one-shot native timer for the first request. Browser links still have the same origin restrictions.

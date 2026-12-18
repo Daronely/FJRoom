@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run only on the disposable emulator in the manual workflow.
 set -eu
-test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+[[ "$(adb get-serialno)" == emulator-* ]]
 app=ir.jx3.fjroom
 trap 'adb shell cmd connectivity airplane-mode disable; adb uninstall "$app"' EXIT
 open_app() { adb shell am start -W -n "$app/.RoomActivity"; }
@@ -12,6 +12,7 @@ visible() {
     if grep -Eq "$1" "$RUNNER_TEMP/ui.xml"; then return 0; fi
     sleep 2
   done
+  grep -oE 'text="[^"]+"' "$RUNNER_TEMP/ui.xml" | head -8 | sed 's/^/::notice::/' || true
   echo "::error::Missing expected screen $1"
   return 1
 }
