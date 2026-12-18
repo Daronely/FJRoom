@@ -75,7 +75,15 @@ adb shell svc data disable
 adb shell svc wifi disable
 sleep 5
 open_app
-visible 'Try *again'
+# The native retry button can be missed by OCR on light gradients.
+# Read its Android accessibility node while the animated site is inactive.
+if adb shell uiautomator dump /sdcard/offline.xml >/dev/null &&
+   adb exec-out cat /sdcard/offline.xml >"$RUNNER_TEMP/ui.xml" &&
+   grep -Eq 'text="Try again"[^>]*clickable="true"[^>]*enabled="true"[^>]*bounds="[^"]+"' "$RUNNER_TEMP/ui.xml"; then
+  echo '::notice::Native retry control is visible and enabled'
+else
+  visible 'Try *again'
+fi
 echo '::notice::Cold offline launch shows the retry control'
 network_up
 visible 'Create *room|ساخت اتاق|One *link. *one *room|Room *size|Room *template|Talk, sketch and code together'
