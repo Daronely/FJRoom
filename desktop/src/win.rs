@@ -19,6 +19,7 @@ use windows::{
 };
 
 thread_local! {
+    static INTERNAL: Cell<bool> = const { Cell::new(false) };
     static VISIBLE: Cell<bool> = const { Cell::new(true) };
     static VIEW: RefCell<Option<ICoreWebView2Controller>> = const { RefCell::new(None) };
 }
@@ -41,6 +42,7 @@ unsafe fn connection(web: &ICoreWebView2, failed: bool) -> windows::core::Result
             include_str!("../../public/assets/v9/voice93.svg"),
         )
         .replace("LOAD_ERROR", if failed { "true" } else { "false" });
+    INTERNAL.with(|flag| flag.set(true));
     web.NavigateToString(&HSTRING::from(html))
 }
 
@@ -133,6 +135,17 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
         WM_SYSCOMMAND if matches!(wp.0 & 0xfff0, MIC_ACCESS | MIC_RESET) => {
             if set_mic(hwnd, wp.0 & 0xfff0 == MIC_RESET).is_err() {
                 let _ = PostMessageW(Some(hwnd), MIC_ERROR, WPARAM(0), LPARAM(0));
+            }
+        }
+        WM_TIMER if wp.0 == 73 => {
+            let _ = KillTimer(Some(hwnd), 73);
+            let controller = VIEW.with(|s| s.borrow().clone());
+            if let Some(c) = controller {
+                if let Ok(web) = c.CoreWebView2() {
+                    if web.Navigate(&HSTRING::from(HOME)).is_err() {
+                        let _ = connection(&web, true);
+                    }
+                }
             }
         }
         CONNECTION_ERROR => {
@@ -253,7 +266,13 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
                 let mut uri = PWSTR::null();
                 a.Uri(&mut uri)?;
                 let uri = take_pwstr(uri);
-                if uri != "about:blank" && !trusted(&uri) {
+                // NavigateToString can report an internal data URI. Only accept the
+                // next host-initiated document, never a data link from the page.
+                let local = INTERNAL.with(|flag| flag.replace(false));
+                if local && (uri == "about:blank" || uri.starts_with("data:text/html")) {
+                    return Ok(());
+                }
+                if !trusted(&uri) {
                     a.SetCancel(true)?;
                     let mut clicked = BOOL::default();
                     a.IsUserInitiated(&mut clicked)?;
@@ -325,7 +344,10 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
     resize(hwnd, &c)?;
     c.SetIsVisible(true)?;
     VIEW.with(|s| s.replace(Some(c)));
-    connection(&web, false)?;
+    // Own the first navigation even if local script execution is restricted.
+    if connection(&web, false).is_err() || SetTimer(Some(hwnd), 73, 420, None) == 0 {
+        web.Navigate(&HSTRING::from(HOME))?;
+    }
     Ok(())
 }
 

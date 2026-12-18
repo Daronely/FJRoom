@@ -1,6 +1,6 @@
-# FJRoom Desktop 1.1.0 · Windows 10 / 11 x64
+# FJRoom Desktop 1.1.1 · Windows 10 / 11 x64
 
-[Setup](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.0/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.0/FJRoom-Portable-x64.zip) · [Instructions and checksums](https://github.com/Daronely/FJRoom/tree/desktop-1.1.0/desktop)
+[Setup](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip) · [Instructions and checksums](https://github.com/Daronely/FJRoom/tree/desktop-1.1.1/desktop)
 
 ## فارسی
 

@@ -1,6 +1,6 @@
-# FJRoom Desktop 1.1.0
+# FJRoom Desktop 1.1.1
 
-[Windows 10/11 x64 installer](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.0/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.0/FJRoom-Portable-x64.zip) · [Checksums](SHA256SUMS)
+[Windows 10/11 x64 installer](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.1.1/FJRoom-Portable-x64.zip) · [Checksums](SHA256SUMS)
 
 A Rust window hosts the live FJRoom service with Microsoft Edge WebView2. The OS supplies the rendering engine. There is no bundled Chromium, Node server or native bridge exposed to the site. Separate preview windows and external HTTPS links open in the default browser when clicked. An internet connection is required.
 

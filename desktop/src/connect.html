@@ -35,16 +35,16 @@ function failure(){
     (fa?"اتصال به سرویس برقرار نشد":"Could not reach FJRoom");
   retry.hidden=false;
 }
-function connect(){
+function connect(initial=false){
   document.body.className="";
   retry.hidden=true;
   msg.textContent=fa?"در حال اتصال…":"Connecting…";
   if(!navigator.onLine){failure();return}
-  setTimeout(()=>location.replace("https://fj.jx3.ir/"),160);
+  if(initial!==true)setTimeout(()=>location.replace("https://fj.jx3.ir/"),160);
   setTimeout(()=>{if(retry.hidden){msg.textContent=fa?"اتصال بیشتر از معمول طول کشید":"Still connecting…";retry.hidden=false}},12000);
 }
 retry.onclick=connect;
 window.addEventListener("online",connect);
 window.addEventListener("offline",failure);
-if(LOAD_ERROR)failure();else connect();
+if(LOAD_ERROR)failure();else connect(true);
 </script></html>
