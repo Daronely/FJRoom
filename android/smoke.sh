@@ -2,7 +2,7 @@
 # Run only on the disposable emulator in the manual workflow.
 set -Eeuo pipefail
 # Bound every adb call, including diagnostics and exit cleanup.
-adb() { timeout --kill-after=4 18 "$(type -P adb)" "$@"; }
+adb() { timeout --kill-after=3 10 "$(type -P adb)" "$@"; }
 trap 'echo "::error::Android command failed on line $LINENO"; adb logcat -d -b crash | tail -10 | cut -c1-155 | sed "s/^/::notice::/"' ERR
 [[ "$(adb get-serialno)" == emulator-* ]]
 app=ir.jx3.fjroom
@@ -19,7 +19,8 @@ visible() {
     sleep 3
     # Animated pages can prevent UIAutomator from reaching its idle state.
     # Also check the pixels actually painted by the system WebView.
-    adb exec-out screencap -p >"$RUNNER_TEMP/screen.png" || continue
+    adb exec-out screencap -p >"$RUNNER_TEMP/next.png" || { adb get-state || return 1; continue; }
+    mv "$RUNNER_TEMP/next.png" "$RUNNER_TEMP/screen.png"
     [[ -s "$RUNNER_TEMP/screen.png" ]] || continue
     echo "::notice::Frame $i size $(wc -c <"$RUNNER_TEMP/screen.png")"
     rm -f "$RUNNER_TEMP/screen.txt"
