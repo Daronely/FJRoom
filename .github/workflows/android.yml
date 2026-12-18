@@ -26,7 +26,12 @@ jobs:
           image='system-images;android-35;google_apis;x86_64'
           sdkmanager "emulator" "$image" "platform-tools"
           command -v adb emulator avdmanager
-          echo no | avdmanager create avd -n fj -k "$image" --force
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n fj -k "$image" -p "$ANDROID_AVD_HOME/fj.avd" --force
+          test -f "$ANDROID_AVD_HOME/fj.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/fj.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" >"$ANDROID_AVD_HOME/fj.ini"
+          emulator -list-avds | grep -Fx fj
           echo "::notice::Starting emulator"
           adb start-server
           emulator -avd fj -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
