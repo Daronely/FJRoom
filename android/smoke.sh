@@ -12,6 +12,11 @@ open_app() {
   adb shell wm dismiss-keyguard || true
   adb shell am start -W -n "$app/.RoomActivity" | sed 's/^/::notice::/'
   sleep 5
+  if ! adb shell pidof "$app" >/dev/null; then
+    adb shell dumpsys activity exit-info "$app" | head -25 || true
+    adb logcat -d | grep -E "ir.jx3.fjroom|AndroidRuntime|Fatal signal|lmkd|FATAL" | tail -40 | cut -c1-205 || true
+    return 1
+  fi
   echo "::notice::Android process $(adb shell pidof "$app"), foreground $(adb shell dumpsys window | grep mCurrentFocus | head -1)"
 }
 visible() {
