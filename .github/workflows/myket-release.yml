@@ -1,0 +1,23 @@
+name: Publish signed Myket APK
+on:
+  push:
+    tags: ['android-myket-1.0.2']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - working-directory: android
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs FJRoom-Android.apk | grep -F '62e1946b5babaee6fb1f87613806c3cec6adcdc437f0bc2e8403614fcad752c4'
+          cp FJRoom-Android.apk FJRoom-Myket.apk
+          sha256sum FJRoom-Myket.apk > Myket.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest=false --title 'FJRoom Android 1.0.2 · Myket' --notes-file myket-release.md FJRoom-Myket.apk Myket.sha256
