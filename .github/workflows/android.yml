@@ -46,5 +46,9 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
           adb shell input keyevent 82
+          adb shell settings put system screen_off_timeout 900000
+          adb shell wm size 1080x2200
+          adb shell wm density 420
+          command -v tesseract || sudo apt-get install -y --no-install-recommends tesseract-ocr
           adb install android/FJRoom-Android.apk
           bash android/smoke.sh

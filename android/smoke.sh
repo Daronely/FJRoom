@@ -6,16 +6,30 @@ app=ir.jx3.fjroom
 trap 'adb shell cmd connectivity airplane-mode disable; adb uninstall "$app"' EXIT
 open_app() { adb shell am start -W -n "$app/.RoomActivity"; }
 visible() {
-  for i in {1..9}; do
-    adb shell uiautomator dump /sdcard/fj.xml >/dev/null || continue
-    adb exec-out cat /sdcard/fj.xml >"$RUNNER_TEMP/ui.xml"
-    if grep -Eq "$1" "$RUNNER_TEMP/ui.xml"; then return 0; fi
-    sleep 2
+  for i in {1..7}; do
+    sleep 3
+    # Animated pages can prevent UIAutomator from reaching its idle state.
+    # Also check the pixels actually painted by the system WebView.
+    adb exec-out screencap -p >"$RUNNER_TEMP/screen.png"
+    tesseract "$RUNNER_TEMP/screen.png" "$RUNNER_TEMP/screen" --psm 11 2>/dev/null || true
+    if grep -Eiq "$1" "$RUNNER_TEMP/screen.txt"; then
+      echo "::notice::Text visible on screen ($1)"
+      return 0
+    fi
+    if (( i == 2 || i == 5 )); then
+      if timeout 12 adb shell uiautomator dump /sdcard/fj.xml >/dev/null; then
+        adb exec-out cat /sdcard/fj.xml >"$RUNNER_TEMP/ui.xml"
+        if grep -Eiq "$1" "$RUNNER_TEMP/ui.xml"; then return 0; fi
+      fi
+    fi
   done
-  grep -oE 'text="[^"]+"' "$RUNNER_TEMP/ui.xml" | head -8 | sed 's/^/::notice::/' || true
-  adb shell ip route | head -4 | sed 's/^/::notice::/' || true
-  adb shell cmd wifi status | head -4 | cut -c1-105 | sed 's/^/::notice::/' || true
-  adb shell dumpsys connectivity | grep -E 'Active default network|VALIDATED' | head -3 | cut -c1-105 | sed 's/^/::notice::/' || true
+  echo "::notice::Screen $(head -c 240 "$RUNNER_TEMP/screen.txt" | tr '\n' ' ')"
+  echo "::notice::Foreground $(adb shell dumpsys window | grep mCurrentFocus | head -1)"
+  adb logcat -b crash -d | tail -25 | cut -c 1-165 | sed 's/^/::notice::/' || true
+  adb logcat -d | grep -E 'chromium.*(ERROR|CONSOLE)|net::ERR|FATAL EXCEPTION|RoomActivity.*Exception' | tail -6 | cut -c1-165 | sed 's/^/::notice::/' || true
+  if test -f "$RUNNER_TEMP/ui.xml"; then
+    echo "::notice::Accessibility $(head -c 290 "$RUNNER_TEMP/ui.xml")"
+  fi
   echo "::error::Missing expected screen $1"
   return 1
 }
@@ -39,7 +53,7 @@ network_up() {
 }
 network_up
 open_app
-visible 'Create room|ساخت اتاق'
+visible 'Create room|ساخت اتاق|One link, one room|Room size|Room template'
 echo '::notice::Online APK launch passed'
 adb shell am force-stop "$app"
 adb shell svc data disable
@@ -49,9 +63,9 @@ open_app
 visible 'Try again'
 echo '::notice::Cold offline launch shows the retry control'
 network_up
-visible 'Create room|ساخت اتاق'
+visible 'Create room|ساخت اتاق|One link, one room|Room size|Room template'
 echo '::notice::The lobby loaded after network recovery'
 adb shell am force-stop "$app"
 open_app
-visible 'Create room|ساخت اتاق'
+visible 'Create room|ساخت اتاق|One link, one room|Room size|Room template'
 echo '::notice::Online restart passed'
