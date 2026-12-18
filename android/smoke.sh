@@ -68,19 +68,19 @@ adb shell settings put secure show_ime_with_hard_keyboard 0
 network_up
 sleep 12
 open_app
-visible 'Create room|ساخت اتاق|One link. One room|Room size|Room template'
+visible 'Create *room|ساخت اتاق|One *link. *one *room|Room *size|Room *template|Talk, sketch and code together'
 echo '::notice::Online APK launch passed'
 adb shell am force-stop "$app"
 adb shell svc data disable
 adb shell svc wifi disable
 sleep 5
 open_app
-visible 'Try again'
+visible 'Try *again'
 echo '::notice::Cold offline launch shows the retry control'
 network_up
-visible 'Create room|ساخت اتاق|One link. One room|Room size|Room template'
+visible 'Create *room|ساخت اتاق|One *link. *one *room|Room *size|Room *template|Talk, sketch and code together'
 echo '::notice::The lobby loaded after network recovery'
 adb shell am force-stop "$app"
 open_app
-visible 'Create room|ساخت اتاق|One link. One room|Room size|Room template'
+visible 'Create *room|ساخت اتاق|One *link. *one *room|Room *size|Room *template|Talk, sketch and code together'
 echo '::notice::Online restart passed'
