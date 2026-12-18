@@ -34,7 +34,7 @@ jobs:
           emulator -list-avds | grep -Fx fj
           echo "::notice::Starting emulator"
           adb start-server
-          emulator -avd fj -netdelay none -netspeed full -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd fj -memory 3072 -cores 2 -netdelay none -netspeed full -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
           pid=$!
           for n in {1..60}; do
             kill -0 "$pid"
@@ -47,8 +47,8 @@ jobs:
           adb shell settings put global animator_duration_scale 0
           adb shell input keyevent 82
           adb shell settings put system screen_off_timeout 900000
-          adb shell wm size 1080x2200
-          adb shell wm density 420
+          adb shell wm size 720x1440
+          adb shell wm density 300
           command -v tesseract || sudo apt-get install -y --no-install-recommends tesseract-ocr
           adb install android/FJRoom-Android.apk
           bash android/smoke.sh

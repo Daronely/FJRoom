@@ -1,24 +1,34 @@
 #!/bin/bash
 # Run only on the disposable emulator in the manual workflow.
-set -eu
+set -Eeu
+trap 'echo "::error::Android command failed on line $LINENO"; adb logcat -d -b crash | tail -10 | cut -c1-155 | sed "s/^/::notice::/"' ERR
 [[ "$(adb get-serialno)" == emulator-* ]]
 app=ir.jx3.fjroom
 trap 'adb shell cmd connectivity airplane-mode disable; adb uninstall "$app"' EXIT
-open_app() { adb shell am start -W -n "$app/.RoomActivity"; }
+open_app() {
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell wm dismiss-keyguard || true
+  adb shell am start -n "$app/.RoomActivity" | sed 's/^/::notice::/'
+  sleep 5
+  echo "::notice::Android process $(adb shell pidof "$app"), foreground $(adb shell dumpsys window | grep mCurrentFocus | head -1)"
+}
 visible() {
   for i in {1..7}; do
     sleep 3
     # Animated pages can prevent UIAutomator from reaching its idle state.
     # Also check the pixels actually painted by the system WebView.
-    adb exec-out screencap -p >"$RUNNER_TEMP/screen.png"
+    timeout 10 adb exec-out screencap -p >"$RUNNER_TEMP/screen.png" || continue
     tesseract "$RUNNER_TEMP/screen.png" "$RUNNER_TEMP/screen" --psm 11 2>/dev/null || true
+    if (( i == 1 || i == 4 )); then
+      echo "::notice::Frame $i $(head -c 185 "$RUNNER_TEMP/screen.txt" | tr '\n' ' ')"
+    fi
     if grep -Eiq "$1" "$RUNNER_TEMP/screen.txt"; then
       echo "::notice::Text visible on screen ($1)"
       return 0
     fi
     if (( i == 2 || i == 5 )); then
       if timeout 12 adb shell uiautomator dump /sdcard/fj.xml >/dev/null; then
-        adb exec-out cat /sdcard/fj.xml >"$RUNNER_TEMP/ui.xml"
+        adb exec-out cat /sdcard/fj.xml >"$RUNNER_TEMP/ui.xml" || continue
         if grep -Eiq "$1" "$RUNNER_TEMP/ui.xml"; then return 0; fi
       fi
     fi
