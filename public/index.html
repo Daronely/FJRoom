@@ -18,10 +18,10 @@
   <link rel="manifest" href="app.webmanifest?v=9.4">
   <link rel="apple-touch-icon" href="assets/v9/voice93-192.png">
   <link rel="icon" href="assets/v9/voice93.svg">
-  <link rel="modulepreload" href="assets/v9/start952.min.js?v=9.5.2" fetchpriority="high">
-  <link rel="stylesheet" href="assets/room951.min.css?v=9.5.1">
+  <link rel="modulepreload" href="assets/v9/start96.min.js?v=9.6" fetchpriority="high">
+  <link rel="stylesheet" href="assets/room96.min.css?v=9.6">
   <link rel="preload" href="assets/fonts/vazir.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="assets/v9/start952.min.js?v=9.5.2"></script>
+  <script type="module" src="assets/v9/start96.min.js?v=9.6"></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="optics">
@@ -160,7 +160,11 @@
     </section>
     <aside class="glass" id="studio" hidden></aside>
   </main>
-  <footer><button id="author" dir="ltr">Daronely<span class="dot">.</span>Dev</button><button type="button" id="desktopDownload" dir="auto"><i data-i="download"></i>دانلود برای ویندوز</button><span class="live"><b></b><span id="health">در حال بررسی اتصال</span></span></footer>
+  <footer><button id="author" dir="ltr">Daronely<span class="dot">.</span>Dev</button><span id="appDownloads" hidden>
+    <button type="button" id="desktopDownload" dir="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z"/></svg>دانلود برای ویندوز</button>
+    <button type="button" id="androidDownload" dir="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l2 3m10-3-2 3M2 17a10 10 0 0120 0Z" fill="currentColor" stroke="currentColor"/><path d="M8 13h.2m7.6 0h.2" stroke="#0c2131" stroke-width="2.5" stroke-linecap="round"/></svg>دانلود برای اندروید</button>
+  </span><span class="live"><b></b><span id="health">در حال بررسی اتصال</span></span></footer>
+  <div role="status" id="appState" hidden><span id="appMessage"></span><button id="retryApp" type="button">تلاش دوباره</button></div>
   <dialog class="glass" id="modal" aria-labelledby="modalTitle">
     <div class="room-head"><h2 id="modalTitle"></h2><button id="close" class="soft icon" aria-label="بستن"><i data-i="x"></i></button></div>
     <div id="content"></div>

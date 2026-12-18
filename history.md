@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.6.0 · Android and Windows
+
+The public lobby offers separate Android and Windows downloads. The two app markers hide both buttons and enable localized connection and retry feedback. The Android export channel streams data to a system-selected destination with per-chunk acknowledgement. No page receives filesystem paths or blanket storage access. Checked layout, simulated network failure and recovery in both languages. No database changes.
+
 ## Client verification
 
 Check emulator tools explicitly and record boot failures. Exercise the desktop retry button after a failed request and check reachability independently from the Windows runner.

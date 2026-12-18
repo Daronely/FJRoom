@@ -1,10 +1,10 @@
 # FJRoom on cPanel · نصب در سی‌پنل
 
-Use **FJRoom-v9.5.2-cPanel.zip** from [Releases](https://github.com/Daronely/FJRoom/releases/latest). The ZIP includes compiled assets, all migrations and a sample configuration. You need an HTTPS domain, a private directory and file access. Node.js, Composer, Redis and a persistent server process are unnecessary on the host.
+Use **FJRoom-v9.6.0-cPanel.zip** from [Releases](https://github.com/Daronely/FJRoom/releases/latest). The ZIP includes compiled assets, all migrations and a sample configuration. You need an HTTPS domain, a private directory and file access. Node.js, Composer, Redis and a persistent server process are unnecessary on the host.
 
 ## Fresh installation
 
-1. Check the ZIP against `SHA256SUMS` with `sha256sum -c SHA256SUMS` in the download directory. On Windows use `Get-FileHash .\FJRoom-v9.5.2-cPanel.zip -Algorithm SHA256` and compare the value.
+1. Check the ZIP against `SHA256SUMS` with `sha256sum -c SHA256SUMS` in the download directory. On Windows use `Get-FileHash .\FJRoom-v9.6.0-cPanel.zip -Algorithm SHA256` and compare the value.
 2. In **File Manager** enable **Show Hidden Files**. Upload the ZIP to a private folder outside `public_html` and every other document root. Extract it once. You should see `FJRoom/public/.htaccess` and sibling `config/`, `src/`, `migrations/` and `var/` directories. Delete the uploaded ZIP after extraction.
 3. In **Domains** create a dedicated domain, uncheck **Share document root** and point it to the extracted **FJRoom/public** directory. Only this folder may be web-accessible. If cPanel restricts this path, ask the host to set a private parent and a public child before continuing. Enable AutoSSL and **Force HTTPS Redirect** after the certificate is ready.
 4. In **MultiPHP Manager** choose PHP 8.4. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl, a local filesystem with reliable locks and Apache-compatible `.htaccess` with mod_headers. Preserve cPanel-generated PHP settings. The PHP account needs write access to `var/`. Prefer owner-only permissions for private files and directories. Do not set permissions to 777.
@@ -15,6 +15,8 @@ Use **FJRoom-v9.5.2-cPanel.zip** from [Releases](https://github.com/Daronely/FJR
 ## Upgrading an existing installation
 
 Back up your private configuration, provider rules, release directory and a consistent SQLite snapshot first. Extract the new ZIP separately. Never extract over a running site. Preserve `config/local.php`, `config/admin.php`, the original database, any customizations and provider-generated PHP handler blocks. Read the applicable [upgrade steps](https://github.com/Daronely/FJRoom/blob/main/docs/deployment.md) before switching.
+
+From 9.5.2, upload `public/assets/room96.min.css` and `public/assets/v9/start96.min.js` before `public/index.html`. Restore the old index to roll back. No migration. Both Android and Windows clients connect to the official service. Other domains use GitHub links and need no APK or Windows binaries.
 
 From 9.5.1, upload `public/assets/v9/start952.min.js` before `public/index.html`. Keep the old bundle and restore the previous index to roll back. No database or PHP changes. Earlier releases should first upgrade to 9.5.1.
 
@@ -43,3 +45,5 @@ For 9.3 → 9.5, stage the files listed above, including `start941.min.js`, plus
 ۸. برای ارتقا از ۹.۵.۰ ابتدا `public/assets/room951.min.css` و `public/assets/v9/start951.min.js`، بعد `src/Accounts.php` و در آخر `public/index.html` را بارگذاری کن. پایگاه داده تغییر ندارد. برای بازگشت، فایل‌های قبلی PHP و HTML را برگردان. نسخهٔ ویندوز به سرویس رسمی متصل می‌شود و روی دامنه‌های دیگر فایل‌هایش از گیت‌هاب دریافت می‌شوند.
 
 ۹. برای ارتقا از ۹.۵.۱ ابتدا `public/assets/v9/start952.min.js` و بعد `public/index.html` را بارگذاری کن. فایل قبلی را نگه دار. برای بازگشت، صفحهٔ قبلی را برگردان.
+
+۱۰. از نسخهٔ ۹.۵.۲ ابتدا `public/assets/room96.min.css` و `public/assets/v9/start96.min.js` و بعد `public/index.html` را بارگذاری کن. برای بازگشت فایل اصلی قبلی را برگردان. برنامه‌های ویندوز و اندروید به سرویس رسمی وصل می‌شوند.

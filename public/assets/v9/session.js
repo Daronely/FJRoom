@@ -1,3 +1,4 @@
+import { saveAndroid } from './native.js?v=9';
 import { zipSync, strToU8 } from 'fflate';
 import { $, action, el, notify } from './ui.js?v=9';
 import { t } from './language.js?v=9';
@@ -5,9 +6,11 @@ import { t } from './language.js?v=9';
 export function download(name, content) {
   const a = el('a');
   a.download = name;
-  a.href = URL.createObjectURL(
-    new Blob([content], { type: name.endsWith('.zip') ? 'application/zip' : 'text/markdown;charset=utf-8' }),
-  );
+  const file = new Blob([content], {
+    type: name.endsWith('.zip') ? 'application/zip' : 'text/markdown;charset=utf-8',
+  });
+  if (saveAndroid(name, file)) return;
+  a.href = URL.createObjectURL(file);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }

@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as private:
         z.extractall(private)
     for rel in ['LICENSE', 'THIRD_PARTY.md', 'INSTALL.md', 'public/.htaccess',
                 'public/admin/.htaccess', 'public/assets/v9/.htaccess', 'public/preview/.htaccess',
-                'public/assets/room951.min.css', 'public/assets/v9/start952.min.js', 'public/assets/v9/lens95.svg', 'public/admin/panel8.css',
+                'public/assets/room96.min.css', 'public/assets/v9/start96.min.js', 'public/assets/v9/lens95.svg', 'public/admin/panel8.css',
                 'public/assets/v9/php.part02', 'public/assets/v9/quickjs.wasm', 'public/assets/v9/micropython.wasm']:
         assert (app / rel).read_bytes() == Path(rel).read_bytes(), rel
     with socket.socket() as sock:

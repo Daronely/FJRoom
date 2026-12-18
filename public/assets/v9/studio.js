@@ -1,3 +1,4 @@
+import { saveAndroid } from './native.js?v=9';
 import { zipSync, strToU8 } from 'fflate';
 import { Revisions } from './revisions.js?v=9';
 import { Board } from './board.js?v=9';
@@ -26,7 +27,9 @@ function button(name, symbol, label, click) {
 function saveFile(name, content) {
   const link = el('a');
   link.download = name.replace(/[\\/<>:"|?*]/g, '_') + (/\.[a-z0-9]+$/i.test(name) ? '' : '.txt');
-  link.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+  const file = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  if (saveAndroid(link.download, file)) return;
+  link.href = URL.createObjectURL(file);
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1500);
 }

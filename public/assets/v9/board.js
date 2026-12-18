@@ -1,3 +1,4 @@
+import { saveAndroid } from './native.js?v=9';
 import { el, action, icon, modal, notify, $ } from './ui.js?v=9';
 import { t } from './language.js?v=9';
 const kinds = ['pen', 'box', 'oval', 'arrow', 'text', 'erase'];
@@ -356,6 +357,12 @@ export class Board {
     const a = el('a');
     a.download = 'FJBoard.png';
     a.href = canvas.toDataURL();
+    if (/FJRoomAndroid\//.test(navigator.userAgent)) {
+      canvas.toBlob((blob) => {
+        if (blob) saveAndroid(a.download, blob);
+      });
+      return;
+    }
     a.click();
   }
   unmount() {

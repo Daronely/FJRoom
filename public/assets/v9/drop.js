@@ -1,3 +1,4 @@
+import { saveAndroid } from './native.js?v=9';
 import { $, el, action, icon, notify } from './ui.js?v=9';
 import { t, locale } from './language.js?v=9';
 const MB = 1048576,
@@ -383,7 +384,7 @@ export class Drop {
           if (Date.now() - i.at >= TTL) {
             e.preventDefault();
             this.remove(i);
-          }
+          } else if (saveAndroid(i.name, i.file)) e.preventDefault();
         };
         bar.append(a);
       }

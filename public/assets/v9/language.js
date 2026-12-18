@@ -1,4 +1,6 @@
 const labels = {
+  'دانلود برای اندروید': 'Download for Android',
+  'تلاش دوباره': 'Try again',
   'دانلود برای ویندوز': 'Download for Windows',
   'قالب اتاق': 'Room template',
   'انتخاب قالب': 'Choose template',

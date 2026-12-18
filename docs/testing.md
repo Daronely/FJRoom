@@ -177,3 +177,7 @@ With motion enabled, resize the lobby across 880 px and rotate a phone. Try dark
 ## Windows links and email in 9.5.1
 
 Run `tests/compact.py` on loopback to verify both labels, GitHub links and modal width. On the official origin save each file from the dialog into an empty folder and run `sha256sum -c SHA256SUMS`. Compare the sums file with the desktop release. On a private loopback install, use the capture transport above and run `tests/accounts.py`. Check the two MIME parts, subject, selectable digits, invalid and reused codes and user-initiated paste. Use a fictitious code for screenshots. Automatic copy actions are mail-client features.
+
+## Native clients in 9.6
+
+With the test server running, run `python3 tests/apps.py`. The suite simulates Android and Windows user agents, an unavailable API, a manual retry and an offline/online event. It also verifies the browser-only download controls. Run the separate Windows and Android workflows to exercise published packages. On real hardware, test microphone denial and grant, text entry, headset routing and export to a chosen document. Keep the app in the foreground.

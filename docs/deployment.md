@@ -1,6 +1,6 @@
 # Shared hosting deployment
 
-For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.5.2](#version-952).
+For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.6.0](#version-960).
 
 1. Reserve an isolated HTTPS subdomain and a directory outside any existing public site. Set its document root to the release's `public/` folder. Keep `src/`, `config/`, `migrations/` and `var/` in the parent directory. Avoid placing the entire repository under a shared public root.
 2. Select a supported PHP 8.4 version for that subdomain. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl and a local filesystem with reliable locks. The release uses the default SQLite journal. Do not enable WAL on network storage.
@@ -122,6 +122,10 @@ Use a real, authorized `mail_from` mailbox. For simple addresses on Unix the app
 ## Version 9.5.2
 
 From 9.5.1 keep the prior assets and back up the index. On the official host verify the desktop mirrors using the procedure above with prefix `desktop-1.0.2-`. Deploy `public/assets/v9/start952.min.js` before the index. Restore the previous index to roll back. Independent hosts need only the web files.
+
+## Version 9.6.0
+
+Follow the upgrade order in [INSTALL.md](../INSTALL.md). The official host mirrors Windows assets with the `desktop-1.1.1-` prefix and Android assets with `android-1.0.0-` in public/assets/v9. Verify hashes against GitHub and the APK certificate against the release. Independent sites use GitHub URLs. The signed binaries are distributed separately. Keep all private signing material outside the repository and every web root.
 
 ## Publishing a release
 

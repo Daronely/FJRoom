@@ -1,3 +1,4 @@
+import { inApp, connection } from './native.js?v=9';
 import { about } from './store.js?v=9';
 import { setupOutput } from './output.js?v=9';
 import { setupSocial, options, drawOptions, visibility } from './social.js?v=9';
@@ -354,12 +355,15 @@ async function enter(info, resume) {
 }
 async function connect() {
   try {
+    connection('loading');
     ice = await bootstrap();
+    connection('ready');
     health(true);
     loadAccount();
     return true;
   } catch {
     health(false);
+    connection('error');
     return false;
   }
 }
@@ -447,20 +451,33 @@ async function init() {
   }
   $('account').disabled = $('start').disabled = false;
 }
-window.addEventListener('offline', () => health(false));
+$('appDownloads').hidden = inApp;
+$('retryApp').onclick = () => {
+  if (!room) init();
+};
+window.addEventListener('offline', () => {
+  health(false);
+  connection(room ? 'offline' : 'error');
+});
 window.addEventListener('online', () => {
   if (!room) connect();
+  else connection('ready');
 });
 $('author').onclick = about;
-$('desktopDownload').onclick = () => {
-  const version = '1.0.2';
+$('desktopDownload').onclick = () => downloads(false);
+$('androidDownload').onclick = () => downloads(true);
+function downloads(android) {
+  const version = android ? '1.0.0' : '1.1.1';
+  const tag = (android ? 'android-' : 'desktop-') + version;
   const releases = 'https://github.com/Daronely/FJRoom/releases/';
   const official = location.origin === 'https://fj.jx3.ir';
-  const base = official
-    ? 'assets/v9/desktop-' + version + '-'
-    : releases + 'download/desktop-' + version + '/';
+  const base = official ? 'assets/v9/' + tag + '-' : releases + 'download/' + tag + '/';
   const box = el('div', undefined, 'desktop-downloads');
-  const platform = el('div', 'Windows 10 / 11 · x64 · v' + version, 'desktop-platform');
+  const platform = el(
+    'div',
+    (android ? 'Android 8+ · v' : 'Windows 10 / 11 · x64 · v') + version,
+    'desktop-platform',
+  );
   platform.dir = 'ltr';
   const mark = el('img');
   mark.src = 'assets/v9/voice93.svg';
@@ -474,10 +491,13 @@ $('desktopDownload').onclick = () => {
   };
   const setup = file('FJRoom-Setup-x64.exe', t('دانلود نصب‌کننده', 'Download installer'));
   const portable = file('FJRoom-Portable-x64.zip', t('نسخهٔ پرتابل', 'Portable app'));
-  for (const [link, symbol, size] of [
-    [setup, 'download', 'EXE · 379 KiB'],
-    [portable, 'archive', 'ZIP · 276 KiB'],
-  ]) {
+  const apk = file('FJRoom-Android.apk', t('دریافت برنامه', 'Download app'));
+  for (const [link, symbol, size] of android
+    ? [[apk, 'download', 'APK · 41 KiB']]
+    : [
+        [setup, 'download', 'EXE · 383 KiB'],
+        [portable, 'archive', 'ZIP · 280 KiB'],
+      ]) {
     const meta = el('small', size);
     meta.dir = 'ltr';
     link.prepend(icon(symbol));
@@ -486,7 +506,7 @@ $('desktopDownload').onclick = () => {
   }
   const links = el('div', undefined, 'desktop-links');
   const release = el('a', 'GitHub');
-  release.href = releases + 'tag/desktop-' + version;
+  release.href = releases + 'tag/' + tag;
   release.target = '_blank';
   release.rel = 'noopener noreferrer';
   links.append(file('SHA256SUMS', 'SHA-256'), release);
@@ -494,15 +514,25 @@ $('desktopDownload').onclick = () => {
   box.append(
     el(
       'p',
-      t(
-        'این برنامه به fj.jx3.ir وصل می‌شود و به اینترنت و WebView2 نیاز دارد. فایل‌ها امضای دیجیتال ندارند و ممکن است ویندوز هشدار بدهد.',
-        'The app connects to fj.jx3.ir and requires internet access and WebView2. The files are unsigned, so Windows may show a warning.',
-      ),
+      android
+        ? t(
+            'این نسخهٔ امضاشده به اینترنت و WebView به‌روز نیاز دارد. برنامه به fj.jx3.ir وصل می‌شود. انتشار مستقیم است و اندروید ممکن است منبع نصب را بررسی کند.',
+            'This signed APK connects to fj.jx3.ir and requires internet and an up-to-date Android System WebView. Android may check the installation source.',
+          )
+        : t(
+            'این برنامه به fj.jx3.ir وصل می‌شود و به اینترنت و WebView2 نیاز دارد. فایل‌ها امضای دیجیتال ندارند و ممکن است ویندوز هشدار بدهد.',
+            'The app connects to fj.jx3.ir and requires internet access and WebView2. The files are unsigned, so Windows may show a warning.',
+          ),
     ),
     links,
   );
-  modal(t('نسخهٔ ویندوز FJRoom', 'FJRoom for Windows'), box);
-};
+  modal(
+    android
+      ? t('نسخهٔ اندروید FJRoom', 'FJRoom for Android')
+      : t('نسخهٔ ویندوز FJRoom', 'FJRoom for Windows'),
+    box,
+  );
+}
 setupOutput();
 setupVisuals();
 setupSocial({
@@ -547,7 +577,7 @@ document.addEventListener('localechange', () => {
   renderTalk();
 });
 init();
-if ('serviceWorker' in navigator)
+if (!inApp && 'serviceWorker' in navigator)
   window.addEventListener('load', () =>
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {}),
   );
