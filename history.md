@@ -2,6 +2,10 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.5.2 · Desktop 1.0.2 downloads
+
+Updated both lobby download targets, displayed file sizes and the checksum link. The Windows build remains separate from the server ZIP. Tested the bilingual dialog and retained prior bundles for rollback. No PHP or database changes.
+
 ## Desktop 1.0.2 · Windows controls
 
 - Rebuilt the window icon from the transparent voice mark. Choose a small icon at the monitor DPI and refresh it after a scale change. Verified alpha in all eight sizes.

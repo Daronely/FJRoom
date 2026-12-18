@@ -1,7 +1,7 @@
 <h1 align="center">FJRoom</h1>
 <p align="center"><a href="./desktop/README.md"><strong>Windows 10 / 11 桌面应用 · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Portable-x64.zip">ZIP</a></p>
 
-在 [9.5.1 版](./docs/releases/v9.5.1.md) 中，可以从[首页](https://fj.jx3.ir/)底部下载 Windows 安装程序或便携版。登录邮件中的六位验证码可以一次选中，粘贴时会自动去掉空格和连字符。
+在 [9.5.2 版](./docs/releases/v9.5.2.md) 中，可以从[首页](https://fj.jx3.ir/)底部下载 Windows 安装程序或便携版。可在 Alt+Space 菜单中设置麦克风权限。登录邮件中的六位验证码可以一次选中，粘贴时会自动去掉空格和连字符。
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>下载 cPanel 安装包</b></a> · <a href="./INSTALL.md">安装指南</a> · <a href="./CONTRIBUTING.md">参与贡献</a> · <a href="https://github.com/Daronely/FJRoom/discussions">讨论区</a> · <a href="./LICENSE">MIT</a></p>
 

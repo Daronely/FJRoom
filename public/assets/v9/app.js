@@ -453,7 +453,7 @@ window.addEventListener('online', () => {
 });
 $('author').onclick = about;
 $('desktopDownload').onclick = () => {
-  const version = '1.0.1';
+  const version = '1.0.2';
   const releases = 'https://github.com/Daronely/FJRoom/releases/';
   const official = location.origin === 'https://fj.jx3.ir';
   const base = official
@@ -475,8 +475,8 @@ $('desktopDownload').onclick = () => {
   const setup = file('FJRoom-Setup-x64.exe', t('دانلود نصب‌کننده', 'Download installer'));
   const portable = file('FJRoom-Portable-x64.zip', t('نسخهٔ پرتابل', 'Portable app'));
   for (const [link, symbol, size] of [
-    [setup, 'download', 'EXE · 380 KiB'],
-    [portable, 'archive', 'ZIP · 274 KiB'],
+    [setup, 'download', 'EXE · 379 KiB'],
+    [portable, 'archive', 'ZIP · 276 KiB'],
   ]) {
     const meta = el('small', size);
     meta.dir = 'ltr';

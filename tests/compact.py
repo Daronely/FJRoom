@@ -36,8 +36,8 @@ with sync_playwright() as pw:
   prefix='https://github.com/Daronely/FJRoom/releases/'
   for filename in ('FJRoom-Setup-x64.exe','FJRoom-Portable-x64.zip','SHA256SUMS'):
    anchor=downloads.locator(f'a[download="{filename}"]')
-   expect(anchor).to_have_attribute('href',prefix+'download/desktop-1.0.1/'+filename)
-  expect(downloads.locator('a[target="_blank"]')).to_have_attribute('href',prefix+'tag/desktop-1.0.1')
+   expect(anchor).to_have_attribute('href',prefix+'download/desktop-1.0.2/'+filename)
+  expect(downloads.locator('a[target="_blank"]')).to_have_attribute('href',prefix+'tag/desktop-1.0.2')
   assert p.locator('#content').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(w,l)
   p.screenshot(path=out/('download'+str(w)+'.png'),animations='disabled')
   p.click('#close')

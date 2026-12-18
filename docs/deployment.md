@@ -1,6 +1,6 @@
 # Shared hosting deployment
 
-For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.5.1](#version-951).
+For a first installation use the [cPanel quick start](../INSTALL.md). For a recent upgrade see [version 9.5.2](#version-952).
 
 1. Reserve an isolated HTTPS subdomain and a directory outside any existing public site. Set its document root to the release's `public/` folder. Keep `src/`, `config/`, `migrations/` and `var/` in the parent directory. Avoid placing the entire repository under a shared public root.
 2. Select a supported PHP 8.4 version for that subdomain. Confirm PDO SQLite, SQLite 3.24+, mbstring, intl and a local filesystem with reliable locks. The release uses the default SQLite journal. Do not enable WAL on network storage.
@@ -118,6 +118,10 @@ From version eight through 9.1, the changes are client-only. Keep the existing a
 Follow [the upgrade order](../INSTALL.md#upgrading-an-existing-installation). No migration is needed from 9.5.0. The client always opens the official service. Independent sites use GitHub links. Only on the official host, mirror the three original desktop release files in `public/assets/v9/` with a `desktop-1.0.1-` prefix before switching the index. Verify their bytes against the public release. Browser downloads restore the original filenames for checksum verification.
 
 Use a real, authorized `mail_from` mailbox. For simple addresses on Unix the application requests the same envelope sender through sendmail. Confirm provider support. Check every legitimate sender before editing the domain's single SPF record, enable DKIM, verify reverse DNS and check DMARC alignment at a consenting recipient. Do not copy the pilot's DNS values. A successful PHP mail call alone cannot prove delivery.
+
+## Version 9.5.2
+
+From 9.5.1 keep the prior assets and back up the index. On the official host verify the desktop mirrors using the procedure above with prefix `desktop-1.0.2-`. Deploy `public/assets/v9/start952.min.js` before the index. Restore the previous index to roll back. Independent hosts need only the web files.
 
 ## Publishing a release
 

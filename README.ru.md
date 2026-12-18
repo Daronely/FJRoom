@@ -1,7 +1,7 @@
 <h1 align="center">FJRoom</h1>
 <p align="center"><a href="./desktop/README.md"><strong>Приложение для Windows 10 и 11 · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Portable-x64.zip">ZIP</a></p>
 
-В [версии 9.5.1](./docs/releases/v9.5.1.md) установщик и переносная версия для Windows доступны внизу [главной страницы](https://fj.jx3.ir/). В письме можно выделить весь код входа сразу. Поле принимает код с пробелами или дефисом.
+В [версии 9.5.2](./docs/releases/v9.5.2.md) установщик и переносная версия для Windows доступны внизу [главной страницы](https://fj.jx3.ir/). Доступ к микрофону можно изменить в меню Alt+Space. В письме можно выделить весь код входа сразу. Поле принимает код с пробелами или дефисом.
 
 <p align="center"><a href="https://github.com/Daronely/FJRoom/releases/latest"><b>Скачать для cPanel</b></a> · <a href="./INSTALL.md">Установка</a> · <a href="./CONTRIBUTING.md">Участие</a> · <a href="https://github.com/Daronely/FJRoom/discussions">Обсуждения</a> · <a href="./LICENSE">MIT</a></p>
 
