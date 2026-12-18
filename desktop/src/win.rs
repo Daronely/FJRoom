@@ -9,7 +9,12 @@ use windows::{
     Win32::{
         Foundation::*,
         System::{Com::*, LibraryLoader::GetModuleHandleW},
-        UI::{Shell::ShellExecuteW, WindowsAndMessaging::*},
+        UI::{
+            HiDpi::*,
+            Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_MENU, VK_SHIFT},
+            Shell::ShellExecuteW,
+            WindowsAndMessaging::*,
+        },
     },
 };
 
@@ -22,6 +27,58 @@ unsafe fn resize(hwnd: HWND, controller: &ICoreWebView2Controller) -> windows::c
     let mut area = RECT::default();
     GetClientRect(hwnd, &mut area)?;
     controller.SetBounds(area)
+}
+
+const MIC_ACCESS: usize = 0x1100;
+const MIC_RESET: usize = 0x1110;
+const MIC_ERROR: u32 = WM_APP + 1;
+
+unsafe fn title_icon(hwnd: HWND) {
+    let size = GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForWindow(hwnd));
+    if let Ok(handle) = LoadImageW(
+        Some(HINSTANCE(GetModuleHandleW(None).unwrap_or_default().0)),
+        PCWSTR(101 as *const u16),
+        IMAGE_ICON,
+        size,
+        size,
+        LR_SHARED,
+    ) {
+        SendMessageW(
+            hwnd,
+            WM_SETICON,
+            Some(WPARAM(ICON_SMALL as usize)),
+            Some(LPARAM(handle.0 as isize)),
+        );
+    }
+}
+
+unsafe fn set_mic(hwnd: HWND, reset: bool) -> windows::core::Result<()> {
+    let state = if reset {
+        COREWEBVIEW2_PERMISSION_STATE_DEFAULT
+    } else {
+        match MessageBoxW(Some(hwnd),w!("Always allow microphone access for https://fj.jx3.ir?\nYes = allow, No = block, Cancel = keep current setting.\n\nاجازهٔ دائمی میکروفون برای FJRoom؟\nبله برای اجازه، خیر برای مسدود کردن، لغو برای خروج بدون تغییر"),w!("FJRoom · Microphone"),MB_YESNOCANCEL|MB_DEFBUTTON3|MB_ICONQUESTION) {
+            IDYES=>COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+            IDNO=>COREWEBVIEW2_PERMISSION_STATE_DENY,
+            _=>return Ok(())
+        }
+    };
+    let controller = VIEW.with(|s| s.borrow().clone()).ok_or(E_FAIL)?;
+    let profile = controller
+        .CoreWebView2()?
+        .cast::<ICoreWebView2_13>()?
+        .Profile()?
+        .cast::<ICoreWebView2Profile4>()?;
+    profile.SetPermissionState(
+        COREWEBVIEW2_PERMISSION_KIND_MICROPHONE,
+        &HSTRING::from(HOME),
+        state,
+        &SetPermissionStateCompletedHandler::create(Box::new(move |result| {
+            if result.is_err() {
+                let _ = PostMessageW(Some(hwnd), MIC_ERROR, WPARAM(0), LPARAM(0));
+            }
+            Ok(())
+        })),
+    )
 }
 
 unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -62,7 +119,16 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                 }
             }
         }
+        WM_SYSCOMMAND if matches!(wp.0 & 0xfff0, MIC_ACCESS | MIC_RESET) => {
+            if set_mic(hwnd, wp.0 & 0xfff0 == MIC_RESET).is_err() {
+                let _ = PostMessageW(Some(hwnd), MIC_ERROR, WPARAM(0), LPARAM(0));
+            }
+        }
+        MIC_ERROR => {
+            MessageBoxW(Some(hwnd),w!("Could not save the permission. Update WebView2 and try again.\nذخیره نشد. WebView2 را به‌روز کن."),w!("FJRoom"),MB_OK|MB_ICONWARNING);
+        }
         WM_DPICHANGED => {
+            title_icon(hwnd);
             let r = &*(lp.0 as *const RECT);
             let _ = SetWindowPos(
                 hwnd,
@@ -163,7 +229,28 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
         })),
         &mut token,
     )?;
-    // Leave first-party microphone and clipboard prompts to the runtime.
+    // Forward soundboard chords to the focused page without swallowing the DOM event.
+    c.add_AcceleratorKeyPressed(
+        &AcceleratorKeyPressedEventHandler::create(Box::new(|_, args| {
+            if let Some(a) = args {
+                let mut key = 0;
+                a.VirtualKey(&mut key)?;
+                if super::pad_key(
+                    key,
+                    GetKeyState(VK_CONTROL.0 as i32) < 0,
+                    GetKeyState(VK_MENU.0 as i32) < 0,
+                    GetKeyState(VK_SHIFT.0 as i32) < 0,
+                ) {
+                    if let Ok(event) = a.cast::<ICoreWebView2AcceleratorKeyPressedEventArgs2>() {
+                        event.SetIsBrowserAcceleratorKeyEnabled(false)?;
+                    }
+                }
+            }
+            Ok(())
+        })),
+        &mut token,
+    )?;
+    // Leave consent to WebView2. Persist microphone decisions in this app profile only.
     web.add_PermissionRequested(
         &PermissionRequestedEventHandler::create(Box::new(|_, args| {
             if let Some(a) = args {
@@ -171,6 +258,15 @@ unsafe fn attach(hwnd: HWND) -> webview2_com::Result<()> {
                 a.Uri(&mut uri)?;
                 if !trusted(&take_pwstr(uri)) {
                     a.SetState(COREWEBVIEW2_PERMISSION_STATE_DENY)?;
+                } else {
+                    let mut kind = COREWEBVIEW2_PERMISSION_KIND_UNKNOWN_PERMISSION;
+                    a.PermissionKind(&mut kind)?;
+                    if kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE {
+                        if let Ok(request) = a.cast::<ICoreWebView2PermissionRequestedEventArgs3>()
+                        {
+                            request.SetSavesInProfile(true)?;
+                        }
+                    }
                 }
             }
             Ok(())
@@ -220,8 +316,26 @@ unsafe fn window() -> webview2_com::Result<()> {
         Some(instance),
         None,
     )?;
+    title_icon(hwnd);
+    let menu = GetSystemMenu(hwnd, false);
+    if !menu.is_invalid() {
+        AppendMenuW(menu, MF_SEPARATOR, 0, None)?;
+        AppendMenuW(
+            menu,
+            MF_STRING,
+            MIC_ACCESS,
+            w!("Microphone access…  /  دسترسی میکروفون"),
+        )?;
+        AppendMenuW(
+            menu,
+            MF_STRING,
+            MIC_RESET,
+            w!("Ask next time  /  دفعه بعد بپرس"),
+        )?;
+    }
     attach(hwnd)?;
     let _ = ShowWindow(hwnd, SW_SHOW);
+    let _ = windows::Win32::UI::Input::KeyboardAndMouse::SetFocus(Some(hwnd));
     let mut msg = MSG::default();
     while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
         let _ = TranslateMessage(&msg);

@@ -1,4 +1,4 @@
-FJRoom Desktop 1.0.1 | Windows 10 / 11 x64
+FJRoom Desktop 1.0.2 | Windows 10 / 11 x64
 https://fj.jx3.ir/
 
 Install using Setup or extract the entire portable ZIP before starting FJRoom.exe.
@@ -20,3 +20,12 @@ data. To erase sign-ins, settings and saved clips, close the app and remove
 فایل فشرده را کامل استخراج کنید و فایل اجرایی را کنار فایل DLL نگه دارید.
 برای اجرای برنامه به اینترنت و WebView2 نیاز دارید. برای صحبت اجازهٔ میکروفون بدهید.
 تنظیمات و صداهای ذخیره‌شده پس از حذف برنامه روی این دستگاه باقی می‌مانند.
+
+1.0.2 · Press Alt+Space or right-click the title bar, then choose Microphone access.
+Yes remembers permission for fj.jx3.ir, No blocks it, Cancel changes nothing.
+Ask next time resets the decision. Stop the current microphone stream separately.
+Soundboard shortcuts work in the focused room outside text fields. Try Ctrl+Shift+7.
+Windows may reserve combinations. Screen sharing always requires choosing a source.
+
+با Alt+Space یا راست‌کلیک روی نوار عنوان، دسترسی میکروفون را تغییر بده.
+برای پرسش دوباره «دفعه بعد بپرس» را انتخاب کن. برای توقف صدای جاری میکروفون را خاموش کن.

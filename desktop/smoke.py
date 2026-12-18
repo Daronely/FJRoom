@@ -50,6 +50,22 @@ def measure(command, label):
         print(f"::notice::{label} private committed MiB, median of five samples {median(samples):.1f}. Host {host.memory_info().private/2**20:.1f}.")
         if label == "FJRoom":
             window = views[0].handle
+            import ctypes
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            user32.GetSystemMenu.restype = ctypes.c_void_p
+            user32.GetLastActivePopup.restype = ctypes.c_void_p
+            menu = user32.GetSystemMenu(ctypes.c_void_p(window), False)
+            if not menu or any(user32.GetMenuState(ctypes.c_void_p(menu), cmd, 0)==-1 for cmd in (0x1100,0x1110)):
+                raise RuntimeError("Missing microphone controls")
+            if not win32gui.SendMessage(window, 0x007F, 0, 0):
+                raise RuntimeError("Missing small title icon")
+            # Only reset this disposable profile. No media permissions are granted.
+            win32gui.PostMessage(window, 0x0112, 0x1110, 0)
+            time.sleep(1)
+            if user32.GetLastActivePopup(ctypes.c_void_p(window)) != window:
+                raise RuntimeError("WebView2 could not reset the microphone permission")
+            print("::notice::Small title icon, microphone menu and profile reset checked.")
+
             views[0].minimize()
             time.sleep(2)
             if not win32gui.IsIconic(window):

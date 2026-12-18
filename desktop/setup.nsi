@@ -33,7 +33,7 @@ Section "FJRoom"
   CreateShortcut "$SMPROGRAMS\FJRoom.lnk" "$INSTDIR\FJRoom.exe"
   CreateShortcut "$DESKTOP\FJRoom.lnk" "$INSTDIR\FJRoom.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "FJRoom"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.1"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.2"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\FJRoom.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

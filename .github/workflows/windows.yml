@@ -16,7 +16,7 @@ jobs:
         run: |
           foreach ($line in Get-Content SHA256SUMS) {
             $hash, $asset = $line -split '\s+'
-            Invoke-WebRequest "https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/$asset" -OutFile $asset
+            Invoke-WebRequest "https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/$asset" -OutFile $asset
             if ((Get-FileHash $asset).Hash -ne $hash) { throw 'Asset hash mismatch' }
           }
           Expand-Archive FJRoom-Portable-x64.zip portable

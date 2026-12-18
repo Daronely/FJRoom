@@ -1,10 +1,13 @@
-# FJRoom Desktop 1.0.1 · Windows 10 / 11 x64
+# FJRoom Desktop 1.0.2 · Windows 10 / 11 x64
 
-[Setup](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Portable-x64.zip) · [Instructions and checksums](https://github.com/Daronely/FJRoom/tree/desktop-1.0.1/desktop)
+[Setup](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Portable-x64.zip) · [Instructions and checksums](https://github.com/Daronely/FJRoom/tree/desktop-1.0.2/desktop)
 
 ## فارسی
 
-در نسخهٔ ۱.۰.۱ باز کردن دوبارهٔ برنامه همان پنجرهٔ قبلی را بالا می‌آورد. در حالت کمینه روی موتورهای سازگار، برنامه از WebView2 می‌خواهد حافظهٔ کمتری استفاده کند. ارتباط صوتی عمداً به حالت تعلیق نمی‌رود. درخواست‌های تکراری هنگام تغییر اندازهٔ پنجره حذف شده‌اند. برای ارتقا ابتدا برنامه را کامل ببندید، سپس نصب‌کننده را اجرا یا کل محتویات ZIP را جایگزین کنید.
+- پس‌زمینهٔ تیرهٔ آیکون نوار عنوان حذف شد. هشت اندازهٔ شفاف برای نمایشگرهای مختلف در برنامه قرار گرفت.
+- با راست‌کلیک روی نوار عنوان یا Alt+Space وارد «دسترسی میکروفون» شو. بله اجازهٔ سایت رسمی را ذخیره می‌کند، خیر آن را می‌بندد و لغو چیزی را تغییر نمی‌دهد. «دفعه بعد بپرس» انتخاب را پاک می‌کند. برای توقف صدای فعلی میکروفون را خاموش کن.
+- میان‌برهای ساندبورد در پنجرهٔ فعال با میان‌بر مرورگر تداخل کمتری دارند. بیرون از کادر تایپ ترکیب Ctrl+Shift+7 را امتحان کن. محدودیت‌های خود ویندوز و انتخاب منبع اشتراک صفحه همچنان برقرارند.
+- برای ارتقا برنامه را کامل ببند و نسخهٔ نصبی را اجرا کن یا کل پوشهٔ پرتابل را جایگزین کن. برای بازگشت، فایل‌های نسخهٔ قبلی را با هم برگردان.
 
 نسخهٔ مستقل ویندوز با Rust و موتور WebView2 سیستم، سایت زندهٔ FJRoom را در پنجرهٔ خودش اجرا می‌کند. برای نصب فایل Setup را اجرا کنید. برای اجرای بدون نصب، ZIP را کامل استخراج کنید و FJRoom.exe را کنار فایل DLL اجرا کنید. بسته‌ها امضای دیجیتال ندارند. مقدار SHA256 را با فایل SHA256SUMS مقایسه کنید.
 
@@ -12,10 +15,13 @@
 
 ## English
 
-Reopening the app brings back the existing window. Minimize requests WebView2’s low-memory mode when supported. This does not suspend the page. Resizing avoids repeated visibility changes. Startup uses fewer channels and a smaller executable. To upgrade, close FJRoom before installing or replacing the entire portable folder.
+- The title bar uses a transparent icon matched to display scaling. Eight icon sizes are included.
+- Right-click the title bar or press Alt+Space and select Microphone access. Yes remembers access for the official site, No blocks it and Cancel preserves your choice. Ask next time resets the decision. Turn off an active mic separately. Windows privacy controls still apply.
+- Soundboard chords are routed to the focused room on recent WebView2 builds. Try Ctrl+Shift+7 outside an input. Windows may reserve some combinations.
+- Close the app before upgrading. Run Setup again or replace the complete portable folder. Restore the previous build as a pair to roll back.
 
 The Rust desktop client opens the live FJRoom service in a standalone WebView2 window. Run Setup or extract the complete portable ZIP and launch FJRoom.exe. Both downloads are unsigned. Check SHA256SUMS before installation. Internet and the Microsoft WebView2 Evergreen Runtime are required.
 
 Allow microphone access when prompted. Screen sharing, codecs and transcription depend on runtime support. External links and separate previews open in the default browser. Windows Settings removes the installed app. Both editions retain local data in %LOCALAPPDATA%\FJRoom\Profile. Close the app and back up the profile before removing it. See the instructions above for build, removal and upgrade steps.
 
-[Web server installation and cPanel package](https://github.com/Daronely/FJRoom/releases/tag/v9.5.0) · No server migration required.
+[Web server installation and cPanel package](https://github.com/Daronely/FJRoom/releases/tag/v9.5.1) · No server migration required.

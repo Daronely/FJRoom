@@ -2,6 +2,12 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## Desktop 1.0.2 · Windows controls
+
+- Rebuilt the window icon from the transparent voice mark. Choose a small icon at the monitor DPI and refresh it after a scale change. Verified alpha in all eight sizes.
+- Preserve microphone decisions for the official site in WebView2. Added explicit Allow, Block and reset through the title-bar menu. System privacy policy, screen selection and sensitive prompts remain in force.
+- Forward soundboard chords to the focused page on supported runtimes. Added Rust shortcut tests and Windows checks for the small icon, menu and profile reset. Physical devices and reserved shortcuts need testing on Windows 10 and 11. No migration.
+
 ## 9.5.1 · Windows downloads and email codes
 
 - Added a bilingual lobby download dialog for Windows x64. The official service hosts verified copies of the 1.0.1 installer, portable ZIP and SHA256SUMS. Other deployments link to GitHub. No executable is bundled with the server.

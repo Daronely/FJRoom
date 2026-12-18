@@ -1,5 +1,5 @@
 <h1 align="center">FJRoom</h1>
-<p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Portable-x64.zip">ZIP</a></p>
+<p align="center"><a href="./desktop/README.md"><strong>دریافت برنامهٔ ویندوز ۱۰ و ۱۱ · x64</strong></a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Setup-x64.exe">Setup</a> · <a href="https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Portable-x64.zip">ZIP</a></p>
 
 در [نسخهٔ ۹.۵.۱](./docs/releases/v9.5.1.md) از پایین [صفحهٔ اصلی](https://fj.jx3.ir/) نسخهٔ نصبی یا پرتابل ویندوز را بگیر. کد ورود در ایمیل فارسی و انگلیسی یک‌تکه و قابل انتخاب است. موقع چسباندن کد، رقم‌های فارسی و عربی، فاصله و خط تیره هم پشتیبانی می‌شوند.
 

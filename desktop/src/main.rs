@@ -48,3 +48,19 @@ fn navigation_policy() {
         assert!(!external(url, true));
     }
 }
+
+// Only reserve the soundboard's chords, preserving editing, zoom and Alt+F4.
+#[cfg(any(windows, test))]
+fn pad_key(key: u32, ctrl: bool, alt: bool, shift: bool) -> bool {
+    matches!(key,0x30..=0x39|0x41..=0x5a) && (ctrl as u8 + alt as u8 + shift as u8) == 2
+}
+
+#[test]
+fn shortcut_policy() {
+    assert!(pad_key(0x52, true, false, true));
+    assert!(pad_key(0x31, true, true, false));
+    assert!(pad_key(0x41, false, true, true));
+    assert!(!pad_key(0x43, true, false, false));
+    assert!(!pad_key(0x73, false, true, false));
+    assert!(!pad_key(0xbb, true, false, true));
+}

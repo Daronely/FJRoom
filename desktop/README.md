@@ -1,10 +1,18 @@
-# FJRoom Desktop 1.0.1
+# FJRoom Desktop 1.0.2
 
-[Windows 10/11 x64 installer](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.1/FJRoom-Portable-x64.zip) · [Checksums](SHA256SUMS)
+[Windows 10/11 x64 installer](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Setup-x64.exe) · [Portable ZIP](https://github.com/Daronely/FJRoom/releases/download/desktop-1.0.2/FJRoom-Portable-x64.zip) · [Checksums](SHA256SUMS)
 
 A Rust window hosts the live FJRoom service with Microsoft Edge WebView2. The OS supplies the rendering engine. There is no bundled Chromium, Node server or native bridge exposed to the site. Separate preview windows and external HTTPS links open in the default browser when clicked. An internet connection is required.
 
 Opening FJRoom again restores the current window. While minimized the host requests a lower memory target from compatible runtimes and leaves the page running for audio. The runtime decides when to release memory.
+
+## Microphone and keyboard
+
+Right-click the title bar or press **Alt+Space**. Choose **Microphone access** to remember Allow or Block for `https://fj.jx3.ir`. Cancel leaves it unchanged. **Ask next time** clears the saved decision for future requests. Turn the mic off or leave the room to stop a current stream. Both builds use the same Windows user profile. Windows privacy settings and managed-device policies still apply.
+
+For a soundboard shortcut, focus the room, leave any text input and try **Ctrl+Shift+7** on a saved pad. The app lets the page handle supported letter and number combinations. Some shortcuts belong to Windows, the keyboard layout or another app. Screen selection and clipboard prompts remain under system control.
+
+با راست‌کلیک روی نوار عنوان یا Alt+Space، گزینهٔ «دسترسی میکروفون» را باز کن. بله اجازه می‌دهد، خیر مسدود می‌کند و لغو چیزی را تغییر نمی‌دهد. «دفعه بعد بپرس» انتخاب را پاک می‌کند. برای قطع صدای جاری، میکروفون را خاموش کن.
 
 ## Install
 

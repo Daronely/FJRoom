@@ -16,6 +16,8 @@ You are maintaining an existing bilingual voice-room app for Daronely. Continue 
 2. The public repository is [Daronely/FJRoom](https://github.com/Daronely/FJRoom). The pilot is [fj.jx3.ir](https://fj.jx3.ir/). The owner requested publication to main for phases five through nine. Treat later deployment and merge requests according to their current instructions. Preserve independent changes, including the Persian, Russian and Chinese guides.
 3. Work on a disposable local deployment before changing a live site. Keep credentials, mail, real profile data, database copies, invitation URLs, logs and private host configuration out of Git and public screenshots. Obtain credentials through an authorized private mechanism if needed. This document contains none.
 
+For Windows releases test the small icon at multiple DPIs, the system menu reset on a disposable profile and soundboard shortcuts with a focused room and a text field. Preserve the origin restriction and require a user decision for microphone access.
+
 ## Windows distribution
 
 Keep the lobby version, sizes and GitHub targets in `public/assets/v9/app.js` and `tests/compact.py` synchronized with the published desktop assets. Verify the official mirrors against the release before activating the new web bundle. Keep Windows binaries out of the cPanel archive. Never record real codes or recipient addresses in tests or release notes.

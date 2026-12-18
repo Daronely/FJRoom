@@ -9,8 +9,8 @@ body:
   - type: input
     id: setup
     attributes:
-      label: Release, device and browser
-      placeholder: "9.3, Android 15, Chrome, 390 px, Persian RTL"
+      label: Release, device and browser or Windows app
+      placeholder: "Desktop 1.0.2, Windows 11, WebView2 version, 125% scaling, Persian RTL"
     validations:
       required: true
   - type: textarea
