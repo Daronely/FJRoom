@@ -204,45 +204,29 @@ html[lang='en'] #home #lobby #title {
   left: 75%;
   top: 93.301%;
 }
-/* Percentage positions resolve against the live rail, including the
-   first frame after a viewport resize. No second set of path dimensions. */
-@property --orbit-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
+/* The animation follows the painted rail without laying out five children per frame. */
 @keyframes ring-path {
-  from {
-    --orbit-angle: 0deg;
-  }
-  to {
-    --orbit-angle: 360deg;
-  }
+  to { offset-distance: 100%; }
 }
-@supports (left: calc(50% * cos(0deg))) {
-  #lobby .orbit > * {
-    --phase: 180deg;
-    --theta: calc(var(--phase) + var(--orbit-angle, 0deg));
-    left: calc(50% + 50% * cos(var(--theta)));
-    top: calc(50% + 50% * sin(var(--theta)));
-  }
-  #lobby .traces span:nth-child(2) {
-    --phase: 300deg;
-  }
-  #lobby .traces span:nth-child(3) {
-    --phase: 60deg;
-  }
-  #lobby .orbit b + b {
-    --phase: 0deg;
-  }
+@supports (offset-path: ellipse(50% 50% at 50% 50%)) {
   @media (min-width: 881px) and (prefers-reduced-motion: no-preference) {
     #lobby .orbit > * {
-      animation: ring-path 24s linear infinite;
+      top: 0;
+      left: 0;
+      transform: none;
+      offset-path: ellipse(50% 50% at 50% 50%);
+      offset-rotate: 0deg;
+      offset-anchor: center;
+      animation: ring-path 28s linear infinite;
     }
+    #lobby .traces span:first-child { animation-delay: -14s; }
+    #lobby .traces span:nth-child(2) { animation-delay: -23.333s; }
+    #lobby .traces span:nth-child(3) { animation-delay: -4.667s; }
     #lobby .orbit b {
-      animation-duration: 10s;
+      animation-duration: 14s;
       animation-direction: reverse;
     }
+    #lobby .orbit b:first-child { animation-delay: -7s; }
   }
 }
 #lobby .console,

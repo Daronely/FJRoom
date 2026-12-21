@@ -61,7 +61,7 @@ export function health(ok) {
 const glints = matchMedia(
   '(pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)',
 );
-for (const surface of document.querySelectorAll('#lobby,#room,#personal,#sound')) {
+for (const surface of document.querySelectorAll('#personal')) {
   let frame;
   surface.addEventListener(
     'pointermove',

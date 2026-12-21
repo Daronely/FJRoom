@@ -3,7 +3,28 @@ import { t } from './language.js?v=9';
 
 // A display hint only. Never use a user agent for permission or account checks.
 const android = /\bFJRoomAndroid\//.test(navigator.userAgent);
-export const inApp = android || /\bFJRoomWindows\//.test(navigator.userAgent);
+const windowsClient = /\bFJRoom(?:Windows|Desktop)\b/i.test(navigator.userAgent) ||
+  (/Win/i.test(navigator.platform + ' ' + navigator.userAgent) &&
+    (!!window.chrome?.webview || navigator.userAgentData?.brands?.some(b => /WebView2/i.test(b.brand))));
+const standalone = matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)');
+export const inApp = !!(android || windowsClient || standalone.matches || navigator.standalone);
+export function setupDownloads() {
+  const panel = $('appDownloads');
+  // Never leave an installer in a native app, even if a later theme overrides [hidden].
+  if (android || windowsClient) {
+    panel.remove();
+    return;
+  }
+  const androidDevice = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Android';
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('desktopDownload').hidden = androidDevice;
+  $('androidDownload').hidden = !androidDevice;
+  const refresh = () => { panel.hidden = !!(standalone.matches || navigator.standalone || appleMobile); };
+  standalone.addEventListener('change', refresh);
+  window.addEventListener('appinstalled', () => { panel.hidden = true; });
+  refresh();
+}
 let port, transfer;
 if (android) {
   window.addEventListener('message', (event) => {

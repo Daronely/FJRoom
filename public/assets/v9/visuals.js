@@ -281,18 +281,20 @@ export function setupVisuals() {
       if (Math.abs(e.clientX - x) < 6) return;
       drag.active = true;
       bar.setPointerCapture(e.pointerId);
+      drag.rect = bar.getBoundingClientRect();
+      drag.centers = buttons.map(button => {
+        const r = button.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
       bar.classList.add('dragging');
     }
-    const rect = bar.getBoundingClientRect();
+    const rect = drag.rect;
     const half = (rect.width - 8) / buttons.length / 2;
     const offset = Math.max(0, Math.min(rect.width - 8 - 2 * half, e.clientX - rect.x - 4 - half));
     bar.style.setProperty('--slide', offset + 'px');
-    drag.target = buttons
-      .map((button) => {
-        const r = button.getBoundingClientRect();
-        return { button, d: Math.abs(e.clientX - r.left - r.width / 2) };
-      })
-      .sort((a, b) => a.d - b.d)[0].button;
+    const distance = i => Math.abs(e.clientX - drag.centers[i]);
+    const nearest = drag.centers.reduce((best, _, i) => distance(i) < distance(best) ? i : best, 0);
+    drag.target = buttons[nearest];
   });
   function end(e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -304,7 +306,7 @@ export function setupVisuals() {
       swallow = bar;
       setTimeout(() => {
         swallow = null;
-      }, 300);
+      }, 0);
       target.click();
     }
   }
@@ -313,7 +315,8 @@ export function setupVisuals() {
   document.addEventListener(
     'click',
     (e) => {
-      if (e.detail && swallow?.contains(e.target)) {
+      if (!e.detail) return;
+      if (swallow?.contains(e.target)) {
         e.preventDefault();
         e.stopPropagation();
       }

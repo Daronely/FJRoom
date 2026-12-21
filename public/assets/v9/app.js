@@ -1,4 +1,4 @@
-import { inApp, connection } from './native.js?v=9';
+import { inApp, connection, setupDownloads } from './native.js?v=9';
 import { about } from './store.js?v=9';
 import { setupOutput } from './output.js?v=9';
 import { setupSocial, options, drawOptions, visibility } from './social.js?v=9';
@@ -451,13 +451,6 @@ async function init() {
   }
   $('account').disabled = $('start').disabled = false;
 }
-// Use the platform, not the viewport. Android tablets and narrow desktop windows differ.
-const androidDevice = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Android';
-const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-$('desktopDownload').hidden = androidDevice;
-$('androidDownload').hidden = !androidDevice;
-$('appDownloads').hidden = inApp || appleMobile;
 $('retryApp').onclick = () => {
   if (!room) init();
 };
@@ -472,6 +465,7 @@ window.addEventListener('online', () => {
 $('author').onclick = about;
 $('desktopDownload').onclick = () => downloads(false);
 $('androidDownload').onclick = () => downloads(true);
+setupDownloads();
 function downloads(android) {
   const version = android ? '1.0.1' : '1.1.1';
   const tag = (android ? 'android-' : 'desktop-') + version;

@@ -28,6 +28,8 @@ The owner prefers Iranian stores and has no Play Console account. Start with [th
 
 ## Windows distribution
 
+The 9.6.3 web bundle removes the installer panel inside recognized native shells. Keep display detection in public/assets/v9/native.js independent of billing and security. Check tests/apps.py and the Windows workflow against the deployed URL. Edge should show one Windows download and the installed app should show none. Keep the site and embedded clients on the same assets.
+
 Keep the lobby version, sizes and GitHub targets in `public/assets/v9/app.js` and `tests/compact.py` synchronized with the published desktop assets. Verify the official mirrors against the release before activating the new web bundle. Keep Windows binaries out of the cPanel archive. Never record real codes or recipient addresses in tests or release notes.
 
 The Rust client in `desktop/` uses separate `desktop-X.Y.Z` tags and Windows assets. Preserve the latest web release link for cPanel. For client-only releases update desktop version metadata, desktop notes, checksums, the Windows smoke workflow, history and guides. No PHP deployment or web VERSION bump is needed for an unchanged site.

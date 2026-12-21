@@ -47,6 +47,7 @@ export function closeSound() {
     { duration: 150, easing: 'ease-out', fill: 'forwards' },
   );
   animation.onfinish = () => {
+    if (trigger.getAttribute('aria-expanded') === 'true') return;
     finish();
     animation.cancel();
   };
@@ -56,6 +57,7 @@ function openSound() {
   animation?.cancel();
   trigger.setAttribute('aria-expanded', 'true');
   panel.hidden = false;
+  panel.scrollTop = 0;
   panel.removeAttribute('data-processor');
   panel.inert = false;
   panel.dir = t('rtl', 'ltr');
@@ -157,12 +159,14 @@ function openSound() {
   const gainLabel = el('label', t('گین میکروفون', 'Microphone gain'));
   gainLabel.htmlFor = 'gain';
   const gainText = el('output');
+  gainText.setAttribute('for','gain');
   const top = el('div', undefined, 'room-head gain-top');
   top.append(gainLabel, gainText);
   gain.oninput = () => {
     const zero = draft.gain === 0;
     draft.gain = +gain.value;
     gainText.textContent = draft.gain.toLocaleString(locale()) + t('٪', '%');
+    gain.setAttribute('aria-valuetext',gainText.textContent);
     audio.liveGain(draft.gain);
     if (zero !== (draft.gain === 0)) current()?.localChanged();
     gain.style.setProperty('--level', draft.gain / 2 + '%');
@@ -386,13 +390,13 @@ function openSound() {
   if (!reduced()) {
     animation = panel.animate(
       [
-        { opacity: 0, transform: 'translate(2px,-9px) scale(.48,.12)', borderRadius: '46px', offset: 0 },
-        { opacity: 1, transform: 'scale(.976,1.019)', borderRadius: '32px', offset: 0.45 },
-        { transform: 'scale(1.011,.989)', offset: 0.67 },
+        { opacity: 0, transform: 'translateY(-8px) scale(.84,.68)', offset: 0 },
+        { opacity: 1, transform: 'scale(.995,1.012)', offset: 0.45 },
+        { transform: 'scale(1.004,.997)', offset: 0.67 },
         { transform: 'scale(.998,1.003)', offset: 0.83 },
         { transform: 'none', opacity: 1 },
       ],
-      { duration: 510, easing: 'cubic-bezier(.2,.7,.28,1)' },
+      { duration: 350, easing: 'cubic-bezier(.2,.7,.28,1)' },
     );
   }
 }

@@ -32,6 +32,23 @@ with sync_playwright() as pw:
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             print(name,lang,'offline, retry, recovery and app footer passed')
             ctx.close()
+    # Legacy WebView2 without the version marker, and installed browser apps.
+    for mode in ('webview','standalone','legacy'):
+        ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/141.0'
+        page=browser.new_page(user_agent=ua+(' FJRoomDesktop/1.0' if mode=='legacy' else ''))
+        if mode=='webview':
+            page.add_init_script('window.chrome ??= {}; window.chrome.webview = {}')
+        if mode=='standalone':
+            page.add_init_script("""const real = window.matchMedia.bind(window);
+            window.matchMedia=q=>q.startsWith('(display-mode: standalone)') ? real('all') : real(q)""")
+        page.goto(url)
+        expect(page.locator('#start')).to_be_enabled(timeout=30000)
+        for selector in ('#desktopDownload','#androidDownload'):
+            expect(page.locator(selector)).to_be_hidden()
+        page.click('#language')
+        expect(page.locator('#appDownloads')).to_be_hidden()
+        page.close()
+        print(mode,'no installer inside app',flush=True)
     for size,lang,platform in [(320,'en','Android'),(375,'fa','Android'),(1280,'fa','Android'),(375,'fa','Windows'),(1280,'en','Windows'),(390,'fa','iPhone')]:
         page=browser.new_page(locale=lang,viewport={'width':size,'height':780},user_agent=f'Mozilla/5.0 ({platform})')
         page.goto(url)

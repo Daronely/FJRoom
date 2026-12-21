@@ -2,6 +2,12 @@
 
 This is the public change record for the [pilot](https://fj.jx3.ir/). It describes product behavior, technical changes, migrations and test evidence. The Git log preserves individual edits. Dates follow repository commits. Internal credentials, raw logs, invitations and account data are excluded.
 
+## 9.6.3 · Installed app controls and lobby motion
+
+Native shells remove installer controls. Standalone and minimal UI modes hide them, including after installation. WebView2 and legacy Windows markers supplement the versioned app marker. No authorization depends on these hints. The reported footer issue did not reproduce on a clean Windows 1.1.1 install before the change. The Windows check now compares the installed app with Edge.
+
+The five orbit elements follow CSS motion paths. A three-second local Chromium sample at 1280 × 800 recorded 134 layouts before and none after. This is a single idle-lobby measurement. Dragging reads button geometry once per gesture. Shorter audio transitions, theme-aware focus rings and clearer gain feedback are shared by both languages. Checked circle alignment, reduced motion, settings, audio preview, drag and keyboard behavior. No migration or native binary change.
+
 ## 9.6.2 · Platform downloads
 
 Desktop visitors get Windows, Android visitors choose Standard or Myket, and iOS and native shells hide installer controls. The two Android editions have separate release tags and checksums. Merged Myket billing and the promotional branch, keeping the media under docs/media/myket outside the server package. Tested Persian and English, narrow desktops, tablets and both native markers. Real Myket payment remains unverified.
