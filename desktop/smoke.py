@@ -39,6 +39,14 @@ def measure(command, label):
         # Allow startup allocations to settle. Private bytes avoid double-counting
         # shared pages in the browser, renderer and GPU processes.
         time.sleep(8)
+        labels = [e.window_text().strip() for view in ui.windows(process=app.pid)
+                  for e in view.descendants(control_type="Button")]
+        downloads = [text for text in labels if "download for" in text.lower() or "دانلود برای" in text]
+        print(f"::notice::{label} installer controls: {downloads}", flush=True)
+        if label == "FJRoom" and downloads:
+            raise RuntimeError("Installer controls visible inside the Windows client")
+        if label == "Edge" and len(downloads) != 1:
+            raise RuntimeError("Expected one browser installer control")
         samples = []
         for _ in range(5):
             processes = [host, *host.children(recursive=True)]
